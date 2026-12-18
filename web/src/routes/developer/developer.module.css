@@ -1,0 +1,173 @@
+.profile {
+  max-width: 1100px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding-block: 42px;
+}
+.hero h1 {
+  font-size: clamp(44px, 5vw, 72px);
+  line-height: 1.35;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  margin: 14px 0 5px;
+}
+.hero h1:lang(ar) {
+  letter-spacing: normal;
+  font-weight: 720;
+}
+.role {
+  text-wrap: balance;
+  font: 550 clamp(17px, 1.5vw, 21px)/1.7 var(--title);
+  color: var(--gold);
+}
+.bio,
+.field p,
+.focus > p {
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.bio {
+  margin-top: 20px;
+  max-width: 60ch;
+}
+.bio:lang(ar),
+.focus > p:lang(ar) {
+  font-size: 19px;
+}
+.mark {
+  width: 100%;
+  height: auto;
+  max-width: 460px;
+  justify-self: center;
+}
+.focus {
+  background: linear-gradient(115deg, var(--panel) 35%, var(--tint));
+  display: grid;
+  grid-template-columns: minmax(265px, 35%) 1fr;
+  padding: 32px 38px;
+  align-items: center;
+  gap: 36px;
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+}
+.focusHeading,
+.field {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.focusHeading {
+  color: var(--gold);
+  border-inline-end: 1px solid var(--stroke);
+  padding-inline-end: 20px;
+}
+.focusHeading p {
+  font-size: 15px;
+  font-weight: 500;
+}
+.focusHeading h2,
+.expertise h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  color: var(--text);
+}
+.expertise {
+  padding-top: 44px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 58px;
+  margin-top: 20px;
+}
+.field {
+  align-items: flex-start;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+.field span {
+  flex: none;
+}
+.field h3 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.field p:lang(ar) {
+  font-size: 17px;
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .hero :global(.actions) a {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  .fields {
+    gap: 0 24px;
+  }
+  .focus {
+    gap: 22px;
+    padding: 24px;
+  }
+}
+@media (max-width: 730px) {
+  .hero,
+  .focus,
+  .fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .hero {
+    text-align: center;
+    padding-block: 12px 28px;
+  }
+  .mark {
+    grid-row: 1;
+    width: min(63%, 230px);
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-size: clamp(31px, 8vw, 43px);
+  }
+  .bio {
+    margin: 14px auto 0;
+  }
+  .bio:lang(ar),
+  .focus > p:lang(ar) {
+    font-size: 17px;
+  }
+  .hero :global(.actions) {
+    gap: 8px;
+  }
+  .hero :global(.actions) a {
+    padding-inline: 12px;
+    gap: 6px !important;
+    font-size: 13px;
+  }
+  .focusHeading {
+    border: 0;
+    padding: 0 0 12px;
+    gap: 12px;
+  }
+  .focus {
+    padding: 20px;
+  }
+  .expertise {
+    padding-top: 32px;
+  }
+  .fields {
+    margin-top: 12px;
+  }
+  .field {
+    gap: 14px;
+    padding-block: 21px;
+  }
+  .field h3 {
+    font-size: 17px;
+  }
+}

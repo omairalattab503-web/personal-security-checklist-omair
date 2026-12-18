@@ -7,21 +7,25 @@ export const RouterHead = component$(() => {
   const ar = useArabic();
   const head = useDocumentHead();
   const loc = useLocation();
+  const { titleAr, descriptionAr, descriptionEn } = head.frontmatter;
+  const title = ar.value
+    ? typeof titleAr === 'string'
+      ? titleAr
+      : 'NEXARYX | قائمة الأمان الرقمي الشخصي'
+    : head.title || 'NEXARYX | Personal Security Checklist';
+  const description = ar.value
+    ? typeof descriptionAr === 'string'
+      ? descriptionAr
+      : 'دليلك لتأمين حياتك الرقمية وحماية خصوصيتك'
+    : typeof descriptionEn === 'string'
+      ? descriptionEn
+      : 'The ultimate personal security checklist to secure your digital life';
 
   return (
     <>
       {/* Basics */}
-      <title>
-        {ar.value ? 'NEXARYX | قائمة الأمان الرقمي الشخصي' : head.title || 'NEXARYX | Personal Security Checklist'}
-      </title>
-      <meta
-        name="description"
-        content={
-          ar.value
-            ? 'دليلك لتأمين حياتك الرقمية وحماية خصوصيتك'
-            : 'The ultimate personal security checklist to secure your digital life'
-        }
-      />
+      <title>{title}</title>
+      <meta name="description" content={description} />
 
       {/* Site config */}
       <link rel="canonical" href={loc.url.href} />
@@ -34,35 +38,15 @@ export const RouterHead = component$(() => {
       {/* Open Graph / Facebook */}
       <meta property="og:type" content="website" />
       <meta property="og:url" content={loc.url.href} />
-      <meta
-        property="og:title"
-        content={ar.value ? 'NEXARYX | قائمة الأمان الرقمي الشخصي' : 'NEXARYX | Personal Security Checklist'}
-      />
-      <meta
-        property="og:description"
-        content={
-          ar.value
-            ? 'دليلك لتأمين حياتك الرقمية وحماية خصوصيتك'
-            : 'The ultimate personal security checklist to secure your digital life'
-        }
-      />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
       <meta property="og:image" content={new URL('/banner.png', loc.url).href} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content={loc.url.href} />
-      <meta
-        name="twitter:title"
-        content={ar.value ? 'NEXARYX | قائمة الأمان الرقمي الشخصي' : 'NEXARYX | Personal Security Checklist'}
-      />
-      <meta
-        name="twitter:description"
-        content={
-          ar.value
-            ? 'دليلك لتأمين حياتك الرقمية وحماية خصوصيتك'
-            : 'The ultimate personal security checklist to secure your digital life'
-        }
-      />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={new URL('/banner.png', loc.url).href} />
 
       {head.meta

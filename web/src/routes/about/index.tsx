@@ -27,6 +27,7 @@ export default component$(() => {
         <a class="outline-btn" href="/#sections">
           {ar.value ? 'تصفّح الأقسام' : 'Explore checklists'}
         </a>
+        <a href="/developer/">{ar.value ? 'عن المطوّر' : 'Meet the developer'}</a>
         <a href="/notices.txt">{ar.value ? 'الحقوق والتراخيص' : 'Credits & licenses'}</a>
       </div>
     </article>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" fill="none">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#efa637" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#cf9132" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".64" y2="1">
+      <stop stop-color="#966631"/><stop offset=".21" stop-color="#ffedb6"/>
+      <stop offset=".46" stop-color="#d59f4e"/><stop offset=".62" stop-color="#ffe7a6"/>
+      <stop offset=".87" stop-color="#b5792d"/><stop offset="1" stop-color="#ffde88"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".25" y1="0" x2=".82" y2="1">
+      <stop stop-color="#393732"/><stop offset=".45" stop-color="#151517"/><stop offset=".7" stop-color="#080809"/><stop offset="1" stop-color="#242320"/>
+    </linearGradient>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r=".65" fill="#ebcb86" opacity=".32"/>
+    </pattern>
+    <path id="oa" fill-rule="evenodd" d="M-25-77H25L76-26V26L31 71 21 50 55 16V-16L16-56H-16L-55-16V16L-21 50-31 71-76 26V-26ZM0-46L54 80H30L0 8-30 80H-54ZM0 35L12 61H-12Z"/>
+    <g id="point"><circle r="14" fill="url(#light)"/><path d="M0-6 2 0 0 6-2 0Z" fill="#ffeab4"/></g>
+  </defs>
+  <g transform="translate(230 200)">
+    <ellipse rx="223" ry="198" fill="url(#light)"/>
+    <g stroke="#d5ab61">
+      <circle r="181" stroke-dasharray="1 9" opacity=".56"/>
+      <circle r="168" stroke-width=".7" stroke-dasharray="164 50 4 46" opacity=".65"/>
+      <circle r="153" stroke-width="7" pathLength="120" stroke-dasharray=".1 .9" opacity=".58"/>
+      <path d="M-228 0H228M0-196V196M-139-139L139 139M139-139L-139 139" stroke-width=".6" opacity=".32"/>
+      <ellipse rx="219" ry="96" transform="rotate(-29)" stroke-width=".75" opacity=".55"/>
+      <ellipse rx="218" ry="97" transform="rotate(29)" stroke-width=".5" opacity=".35"/>
+    </g>
+    <g stroke="url(#gold)">
+      <circle r="136" fill="#070707" stroke-width="2"/>
+      <circle r="128" fill="url(#face)" stroke-width=".75"/>
+      <circle r="122" fill="url(#dots)" stroke-dasharray="1 5"/>
+    </g>
+    <g fill="#f0c879">
+      <circle cx="-168" r="3"/><circle cx="168" r="3"/>
+      <circle cx="0" cy="-168" r="3"/><circle cx="0" cy="168" r="3"/>
+    </g>
+    <use href="#oa" fill="#060606" y="6"/>
+    <use href="#oa" fill="#785028" y="3"/>
+    <use href="#oa" fill="url(#gold)" stroke="#ffe8b4" stroke-width=".7"/>
+    <use href="#point" x="191" y="-106"/><use href="#point" x="-191" y="106"/>
+    <use href="#point" x="-119" y="-119"/><use href="#point" x="119" y="119"/>
+  </g>
+</svg>

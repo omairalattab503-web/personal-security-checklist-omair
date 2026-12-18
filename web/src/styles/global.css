@@ -148,7 +148,7 @@ body svg {
 .topbar nav {
   display: flex;
   align-items: stretch;
-  gap: clamp(24px, 3vw, 48px);
+  gap: clamp(18px, 2.25vw, 38px);
   height: 100%;
 }
 .topbar nav a {
@@ -226,7 +226,9 @@ body svg {
   font-size: 16px;
 }
 .footlinks {
-  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
 }
 .intro {
   display: grid;
@@ -717,7 +719,7 @@ body progress::-moz-progress-bar {
     padding-inline-end: 18px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .burger {
     display: flex;
   }

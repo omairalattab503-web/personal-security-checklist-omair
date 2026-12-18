@@ -16,6 +16,7 @@ export default component$(() => {
     ['/checklist/', 'قوائم الأمان', 'Checklists'],
     ['/article/', 'المقالات', 'Articles'],
     ['/about/', 'عن المنصة', 'About'],
+    ['/developer/', 'عن المطوّر', 'Developer'],
   ];
   const mode = ar.value ? 'تبديل المظهر' : 'Switch theme';
   const settings = ar.value ? 'الإعدادات' : 'Settings';
