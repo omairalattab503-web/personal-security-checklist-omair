@@ -1,7 +1,7 @@
 import { useArabic } from '~/store/language';
 import { component$, useContext } from '@builder.io/qwik';
 import { useLocation, type StaticGenerateHandler } from '@builder.io/qwik-city';
-import { marked } from 'marked';
+import {render} from '~/data/markdown.mjs';
 
 import Icon from '~/components/core/glyph';
 import checklistData from '~/data/checklist';
@@ -19,7 +19,7 @@ export default component$(() => {
   const section: Section | undefined = checklists.value.find((item: Section) => item.slug === slug);
 
   const parseMarkdown = (text: string | undefined): string => {
-    return (marked.parse(text || '', { async: false }) as string) || '';
+    return render(text || '') as string;
   };
 
   return (

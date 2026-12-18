@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>إدارة المحتوى | NEXARYX</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <a href="/admin/" class="brand" dir="ltr"><img src="logo.svg" width="34" alt="" />NEXARYX</a
+        ><span class="line"></span><b>لوحة الإدارة</b><a href="/" target="_blank" class="away">عرض الموقع ↗</a
+        ><button hidden id="logout">خروج</button>
+      </div>
+    </header>
+    <main>
+      <section id="gate" class="card">
+        <div class="seal">
+          <svg><use href="/icons.svg#lock" /></svg>
+        </div>
+        <h1 id="welcome">إدارة المحتوى</h1>
+        <p id="hint">جارٍ الاتصال بالخادم…</p>
+        <form id="login" hidden>
+          <label
+            >كلمة مرور المدير<input
+              type="password"
+              dir="ltr"
+              id="password"
+              autocomplete="current-password"
+              required
+              maxlength="256" /></label
+          ><button class="gold" id="enter">تسجيل الدخول</button>
+        </form>
+      </section>
+      <section hidden id="dashboard">
+        <div class="row hero">
+          <div>
+            <small>NEXARYX STUDIO</small>
+            <h1>إدارة المحتوى</h1>
+          </div>
+          <button id="add" class="gold">＋ مقال جديد</button>
+        </div>
+        <nav>
+          <button data-tab="article">
+            <svg><use href="/icons.svg#book" /></svg>المقالات <span></span></button
+          ><button data-tab="item">
+            <svg><use href="/icons.svg#shield" /></svg>قوائم الأمان <span></span></button
+          ><button data-tab="draft">
+            <svg><use href="/icons.svg#list" /></svg>المسودات <span></span>
+          </button>
+        </nav>
+        <div class="row tools">
+          <label class="search"
+            ><svg><use href="/icons.svg#search" /></svg
+            ><input id="query" type="search" placeholder="ابحث بالعنوان أو الوصف…" aria-label="بحث"
+          /></label>
+          <select id="sections" aria-label="قسم الأمان" hidden></select
+          ><button id="sectionEdit" hidden>تعديل القسم</button
+          ><select id="filter" aria-label="الحالة">
+            <option value="">كل الحالات</option>
+            <option value="live">منشور</option>
+            <option value="hidden">مخفي</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </section>
+      <section id="editor" hidden>
+        <div class="row hero">
+          <div>
+            <button class="back" id="back">→ العودة إلى المحتوى</button>
+            <h1 id="heading"></h1>
+          </div>
+          <div class="row"><button id="save">حفظ مسودة</button><button id="publish" class="gold">نشر</button></div>
+        </div>
+        <div class="columns">
+          <div class="card">
+            <div class="row">
+              <button data-lang="ar">العربية</button><button data-lang="en">English</button
+              ><button class="away" id="preview">معاينة</button>
+            </div>
+            <div id="fields">
+              <label>العنوان<input id="title" maxlength="240" /></label>
+              <label id="descLabel"
+                >الوصف المختصر<textarea id="description" rows="2" maxlength="1000"></textarea>
+              </label>
+              <label>المحتوى <span dir="ltr">Markdown</span><textarea id="body" rows="14"></textarea></label>
+              <label id="warningLabel">تنبيه اختياري<input id="warning" maxlength="1000" /></label>
+            </div>
+            <article hidden id="result"></article>
+          </div>
+          <aside class="card">
+            <h2>إعدادات النشر</h2>
+            <p id="note"></p>
+            <label id="slugLabel"
+              >رابط المقال<input dir="ltr" id="slug" maxlength="90" placeholder="my-article"
+            /></label>
+            <label id="summaryLabel"><input type="checkbox" id="summary" /> العربية ملخص للنسخة الإنجليزية</label>
+            <label id="levelLabel"
+              >الأولوية<select id="level">
+                <option value="Essential">أساسي</option>
+                <option value="Optional">اختياري</option>
+                <option value="Advanced">متقدم</option>
+              </select></label
+            >
+            <button id="toggle"></button><button class="danger" id="discard">حذف المسودة</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <div id="message" role="status" hidden></div>
+  </body>
+</html>

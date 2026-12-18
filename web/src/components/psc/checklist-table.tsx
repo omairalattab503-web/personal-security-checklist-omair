@@ -5,7 +5,7 @@ import { useCSSTransition } from 'qwik-transition';
 
 import Icon from '~/components/core/glyph';
 import type { Priority, Section, Checklist } from '../../types/PSC';
-import { marked } from 'marked';
+import {render} from '~/data/markdown.mjs';
 import { useLocalStorage } from '~/hooks/useLocalStorage';
 import styles from './psc.module.css';
 
@@ -45,7 +45,7 @@ export default component$((props: { section: Section }) => {
   };
 
   const parseMarkdown = (text: string | undefined): string => {
-    return (marked.parse(text || '', { async: false }) as string) || '';
+    return render(text || '') as string;
   };
 
   const isIgnored = (pointId: string) => {

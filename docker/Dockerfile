@@ -24,6 +24,15 @@ COPY web/adapters/static adapters/static
 COPY web/public public
 COPY web/src src
 
+FROM build AS studio
+COPY web/admin admin
+RUN mkdir /data && chown -R node:node /app/web /data
+ENV NEXARYX_CONTAINER=1 NEXARYX_DATA=/data PORT=8080
+USER node
+EXPOSE 8080
+CMD ["node","admin/server.mjs"]
+
+FROM build AS static
 ARG SITE_ORIGIN
 RUN yarn build.ssg
 
@@ -40,7 +49,7 @@ LABEL org.opencontainers.image.title="NEXARYX" \
 ENV NGINX_ENTRYPOINT_QUIET_LOGS=1
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/web/dist /usr/share/nginx/html
+COPY --from=static /app/web/dist /usr/share/nginx/html
 
 # Files stay owned by root, so the server can read the site but not modify it
 USER 101

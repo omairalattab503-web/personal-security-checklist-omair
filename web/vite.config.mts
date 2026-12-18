@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type UserConfig } from 'vite';
 import { qwikVite } from '@builder.io/qwik/optimizer';
 import { qwikCity } from '@builder.io/qwik-city/vite';
@@ -7,6 +8,14 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 export default defineConfig((): UserConfig => {
   return {
     plugins: [
+      {
+        name: 'published-content',
+        enforce: 'pre',
+        load(id) {
+          if (process.env.NEXARYX_UPDATES && id.endsWith('/src/data/updates.json'))
+            return readFileSync(process.env.NEXARYX_UPDATES, 'utf8');
+        },
+      },
       qwikCity(),
       qwikVite(),
       tsconfigPaths(),

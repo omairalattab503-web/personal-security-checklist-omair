@@ -10,7 +10,13 @@ export default component$(() => {
       <h1 class="page-title">{ar.value ? 'المقالات والأدلة' : 'Articles & guides'}</h1>
       <div class="tiles">
         {articles.map((article) => (
-          <a key={article.slug} class="tile" href={'/article/' + article.slug + '/'}>
+          <a
+            dir={article.only ? (article.only === 'ar' ? 'rtl' : 'ltr') : undefined}
+            lang={article.only}
+            key={article.slug}
+            class="tile"
+            href={'/article/' + article.slug + '/'}
+          >
             <div class="between">
               <span class="medallion">
                 <Glyph icon="book" size={24} />

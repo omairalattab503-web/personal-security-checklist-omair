@@ -2,7 +2,7 @@
 import { useArabic } from '~/store/language';
 import { component$ } from '@builder.io/qwik';
 import { type DocumentHead, type StaticGenerateHandler, useLocation } from '@builder.io/qwik-city';
-import { marked } from 'marked';
+import { render } from '~/data/markdown.mjs';
 
 import articles from '~/data/articles';
 
@@ -15,41 +15,21 @@ export default component$(() => {
   const slug = location.params.slug;
   const article = articles.find((a) => a.slug === slug);
 
-  const parseMarkdown = (text: string | undefined): string => {
-    if (!text) return '';
-
-    // Custom renderer
-    const renderer = new marked.Renderer();
-
-    // Override function to handle headings
-    renderer.heading = function ({ tokens, depth }) {
-      const text = this.parser.parseInline(tokens);
-      const escapedText = text.toLowerCase().replace(/[^\w]+/g, '-');
-      return `<h${depth} id="${escapedText}">${text}</h${depth}>`;
-    };
-
-    // Sanitize the input to remove <script> tags
-    const sanitizeHtml = (html: string): string => {
-      return html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-    };
-
-    // Parse the markdown, then sanitize the HTML to remove <script> tags
-    const rawHtml = marked.parse(text, { async: false, renderer }) as string;
-    const sanitizedHtml = sanitizeHtml(rawHtml);
-
-    return sanitizedHtml;
-  };
-
   if (!article) return <div>{ar.value ? 'المقال غير موجود' : '404 Article Not Found'}</div>;
   const originals = import.meta.glob<string>('../../../../../articles/[0-9]*.md', {
     query: '?raw',
     import: 'default',
     eager: true,
   });
-  const content = originals['../../../../../articles/' + article.markdown];
-  const warning = ar.value ? article.ar.warning : article.warningMessage;
+  const arabic = article.only ? article.only === 'ar' : ar.value;
+  const content = article.body ?? originals['../../../../../articles/' + article.markdown].replace(/^# [^\n]*\n/, '');
+  const warning = arabic ? article.ar.warning : article.warningMessage;
   return (
-    <article class={['wrap content-box reading prose', styles.psc_article]}>
+    <article
+      lang={arabic ? 'ar' : 'en'}
+      dir={arabic ? 'rtl' : 'ltr'}
+      class={['wrap content-box reading prose', styles.psc_article]}
+    >
       {warning && (
         <div role="alert" class="alert alert-warning opacity-75 mb-4">
           <svg
@@ -71,31 +51,31 @@ export default component$(() => {
         </div>
       )}
 
-      {ar.value ? (
-        <>
-          <h1>{article.ar.title}</h1>
-          <p>نسخة عربية مختصرة</p>
-          <div dangerouslySetInnerHTML={marked.parse(article.ar.body, { async: false }) as string} />
-          <details>
-            <summary class="link">المقال الكامل والمراجع بالإنجليزية</summary>
-            <div lang="en" dir="ltr" dangerouslySetInnerHTML={parseMarkdown(content)} />
-          </details>
-        </>
-      ) : (
-        <div dangerouslySetInnerHTML={parseMarkdown(content)} />
+      <h1>{arabic ? article.ar.title : article.title}</h1>
+      {arabic && article.summary && <p>نسخة عربية مختصرة</p>}
+      <div dangerouslySetInnerHTML={render(arabic ? article.ar.body : content) as string} />
+      {arabic && article.summary && (
+        <details>
+          <summary class="link">المقال الكامل والمراجع بالإنجليزية</summary>
+          <div lang="en" dir="ltr" dangerouslySetInnerHTML={render(content) as string} />
+        </details>
       )}
     </article>
   );
 });
 
-export const head: DocumentHead = {
-  title: 'NEXARYX | Articles',
-  meta: [
-    {
-      name: 'description',
-      content: '',
-    },
-  ],
+export const head: DocumentHead = ({ params }) => {
+  const a = articles.find((a) => a.slug === params.slug);
+  return a
+    ? {
+        title: a.title + ' | NEXARYX',
+        frontmatter: {
+          titleAr: a.ar.title + ' | NEXARYX',
+          descriptionAr: a.ar.description,
+          descriptionEn: a.description,
+        },
+      }
+    : {};
 };
 
 export const onStaticGenerate: StaticGenerateHandler = () => ({
