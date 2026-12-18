@@ -1,22 +1,24 @@
-import { $, component$, useStore, useSignal } from '@builder.io/qwik';
+import { useArabic, priorityLabel } from '~/store/language';
+import { ChecklistContext } from '~/store/checklist-context';
+import { useContext, $, component$, useStore, useSignal } from '@builder.io/qwik';
 import { useCSSTransition } from 'qwik-transition';
 
-import Icon from '~/components/core/icon';
+import Icon from '~/components/core/glyph';
 import type { Priority, Section, Checklist } from '../../types/PSC';
 import { marked } from 'marked';
 import { useLocalStorage } from '~/hooks/useLocalStorage';
 import styles from './psc.module.css';
 
 export default component$((props: { section: Section }) => {
-  const [completed, setCompleted] = useLocalStorage('PSC_PROGRESS', {});
-  const [ignored, setIgnored] = useLocalStorage('PSC_IGNORED', {});
+  const ar = useArabic();
+  const checklists = useContext(ChecklistContext);
+  const [completed, setCompleted] = useLocalStorage('PSC_PROGRESS', {}, checklists);
+  const [ignored, setIgnored] = useLocalStorage('PSC_IGNORED', {}, checklists);
 
   const showFilters = useSignal(false);
   const { stage } = useCSSTransition(showFilters, { timeout: 300 });
 
   const sortState = useStore({ column: '', ascending: true });
-
-  const checklist = useSignal<Checklist[]>(props.section.checklist);
 
   const originalFilters = {
     show: 'all', // 'all', 'remaining', 'completed'
@@ -27,7 +29,7 @@ export default component$((props: { section: Section }) => {
     },
   };
 
-  const filterState = useStore(originalFilters);
+  const filterState = useStore({ ...originalFilters, levels: { ...originalFilters.levels } });
 
   const getBadgeClass = (priority: Priority, precedeClass: string = '') => {
     switch (priority.toLocaleLowerCase()) {
@@ -40,10 +42,6 @@ export default component$((props: { section: Section }) => {
       default:
         return `${precedeClass}neutral`;
     }
-  };
-
-  const generateId = (title: string) => {
-    return title.toLowerCase().replace(/ /g, '-');
   };
 
   const parseMarkdown = (text: string | undefined): string => {
@@ -59,8 +57,8 @@ export default component$((props: { section: Section }) => {
     return completed.value[pointId] || false;
   };
 
-  const filteredChecklist = checklist.value.filter((item) => {
-    const itemId = generateId(item.point);
+  const filteredChecklist = props.section.checklist.filter((item) => {
+    const itemId = item.id;
     const itemCompleted = isChecked(itemId);
     const itemIgnored = isIgnored(itemId);
     const itemLevel = item.priority;
@@ -77,10 +75,10 @@ export default component$((props: { section: Section }) => {
     const getValue = (item: Checklist) => {
       switch (sortState.column) {
         case 'done':
-          if (isIgnored(generateId(item.point))) {
+          if (isIgnored(item.id)) {
             return 2;
           }
-          return isChecked(generateId(item.point)) ? 0 : 1;
+          return isChecked(item.id) ? 0 : 1;
         case 'advice':
           return item.point;
         case 'level':
@@ -92,13 +90,11 @@ export default component$((props: { section: Section }) => {
     const valueA = getValue(a);
     const valueB = getValue(b);
 
-    if (valueA === valueB) {
-      return 0;
-    } else if (sortState.ascending) {
-      return valueA < valueB ? -1 : 1;
-    } else {
-      return valueA > valueB ? -1 : 1;
-    }
+    const order =
+      typeof valueA === 'string'
+        ? valueA.localeCompare(String(valueB), ar.value ? 'ar' : 'en')
+        : valueA - Number(valueB);
+    return sortState.ascending ? order : -order;
   };
 
   const handleSort = $((column: string) => {
@@ -113,10 +109,9 @@ export default component$((props: { section: Section }) => {
   });
 
   const resetFilters = $(() => {
-    checklist.value = props.section.checklist;
     sortState.column = '';
     sortState.ascending = true;
-    filterState.levels = originalFilters.levels;
+    filterState.levels = { ...originalFilters.levels };
     filterState.show = originalFilters.show;
   });
 
@@ -126,7 +121,7 @@ export default component$((props: { section: Section }) => {
     let total = 0;
 
     props.section.checklist.forEach((item) => {
-      const itemId = generateId(item.point);
+      const itemId = item.id;
       if (isIgnored(itemId)) {
         disabled += 1;
       } else if (isChecked(itemId)) {
@@ -137,8 +132,8 @@ export default component$((props: { section: Section }) => {
       }
     });
 
-    const percent = Math.round((done / total) * 100);
-    return { done, total: props.section.checklist.length, percent, disabled };
+    const percent = total ? Math.round((done / total) * 100) : 0;
+    return { done, total, percent, disabled };
   };
 
   const { done, total, percent, disabled } = calculateProgress();
@@ -149,15 +144,17 @@ export default component$((props: { section: Section }) => {
         <div>
           <progress class="progress w-64" value={percent} max="100"></progress>
           <p class="text-xs text-center">
-            {done} out of {total} ({percent}%) complete, {disabled} ignored
+            {ar.value
+              ? `أنجزت ${done} من ${total} (${percent}٪) وتجاهلت ${disabled}`
+              : `${done} out of ${total} (${percent}%) complete, ${disabled} ignored`}
           </p>
         </div>
 
         <div class="flex flex-wrap gap-2 justify-end my-4">
           {(sortState.column || JSON.stringify(filterState) !== JSON.stringify(originalFilters)) && (
             <button class="btn btn-sm hover:btn-primary" onClick$={resetFilters}>
-              <Icon width={18} height={16} icon="clear" />
-              Reset Filters
+              <Icon size={17} icon="clear" />
+              <span>{ar.value ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
             </button>
           )}
           <button
@@ -166,8 +163,16 @@ export default component$((props: { section: Section }) => {
               showFilters.value = !showFilters.value;
             }}
           >
-            <Icon width={18} height={16} icon="filters" />
-            {showFilters.value ? 'Hide' : 'Show'} Filters
+            <Icon size={17} icon="filters" />
+            <span>
+              {ar.value
+                ? showFilters.value
+                  ? 'إخفاء الفلاتر'
+                  : 'إظهار الفلاتر'
+                : showFilters.value
+                  ? 'Hide Filters'
+                  : 'Show Filters'}
+            </span>
           </button>
         </div>
       </div>
@@ -178,35 +183,50 @@ export default component$((props: { section: Section }) => {
           style={{ opacity: stage.value === 'enterTo' ? 1 : 0, height: stage.value === 'enterTo' ? 'auto' : 0 }}
         >
           {/* Filter by completion */}
-          <div class="flex justify-end items-center gap-1">
-            <p class="font-bold text-sm">Show</p>
+          <div class="flex flex-wrap justify-end items-center gap-1">
+            <p class="font-bold text-sm">{ar.value ? 'عرض' : 'Show'}</p>
             <label
               onClick$={() => (filterState.show = 'all')}
               class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2"
             >
-              <span class="text-sm">All</span>
-              <input type="radio" name="show" class="radio radio-sm checked:radio-info" checked />
+              <span class="text-sm">{ar.value ? 'الكل' : 'All'}</span>
+              <input
+                type="radio"
+                name="show"
+                class="radio radio-sm checked:radio-info"
+                checked={filterState.show === 'all'}
+              />
             </label>
             <label
               onClick$={() => (filterState.show = 'remaining')}
               class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2"
             >
-              <span class="text-sm">Remaining</span>
-              <input type="radio" name="show" class="radio radio-sm checked:radio-error" />
+              <span class="text-sm">{ar.value ? 'المتبقي' : 'Remaining'}</span>
+              <input
+                type="radio"
+                name="show"
+                class="radio radio-sm checked:radio-error"
+                checked={filterState.show === 'remaining'}
+              />
             </label>
             <label
               onClick$={() => (filterState.show = 'completed')}
               class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2"
             >
-              <span class="text-sm">Completed</span>
-              <input type="radio" name="show" class="radio radio-sm checked:radio-success" />
+              <span class="text-sm">{ar.value ? 'المكتمل' : 'Completed'}</span>
+              <input
+                type="radio"
+                name="show"
+                class="radio radio-sm checked:radio-success"
+                checked={filterState.show === 'completed'}
+              />
             </label>
           </div>
           {/* Filter by level */}
-          <div class="flex justify-end items-center gap-1">
-            <p class="font-bold text-sm">Filter</p>
+          <div class="flex flex-wrap justify-end items-center gap-1">
+            <p class="font-bold text-sm">{ar.value ? 'المستوى' : 'Filter'}</p>
             <label class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2">
-              <span class="text-sm">Basic</span>
+              <span class="text-sm">{ar.value ? 'أساسي' : 'Basic'}</span>
               <input
                 type="checkbox"
                 checked={filterState.levels.essential}
@@ -215,7 +235,7 @@ export default component$((props: { section: Section }) => {
               />
             </label>
             <label class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2">
-              <span class="text-sm">Optional</span>
+              <span class="text-sm">{ar.value ? 'اختياري' : 'Optional'}</span>
               <input
                 type="checkbox"
                 checked={filterState.levels.optional}
@@ -224,7 +244,7 @@ export default component$((props: { section: Section }) => {
               />
             </label>
             <label class="p-2 rounded-sm hover:bg-front transition-all cursor-pointer flex gap-2">
-              <span class="text-sm">Advanced</span>
+              <span class="text-sm">{ar.value ? 'متقدم' : 'Advanced'}</span>
               <input
                 type="checkbox"
                 checked={filterState.levels.advanced}
@@ -240,29 +260,29 @@ export default component$((props: { section: Section }) => {
         <thead>
           <tr>
             {[
-              { id: 'done', text: 'Done?' },
-              { id: 'advice', text: 'Advice' },
-              { id: 'level', text: 'Level' },
+              { id: 'done', text: ar.value ? 'تم؟' : 'Done?' },
+              { id: 'advice', text: ar.value ? 'التوصية' : 'Advice' },
+              { id: 'level', text: ar.value ? 'المستوى' : 'Level' },
             ].map((item) => (
               <th key={item.id} class="cursor-pointer" onClick$={() => handleSort(item.id)}>
                 <span class="flex items-center gap-0.5 hover:text-primary transition">
-                  <Icon width={12} height={14} icon="sort" />
-                  {item.text}
+                  <Icon size={14} icon="sort" />
+                  <span>{item.text}</span>
                 </span>
               </th>
             ))}
-            <th>Details</th>
+            <th>{ar.value ? 'التفاصيل' : 'Details'}</th>
           </tr>
         </thead>
         <tbody>
-          {filteredChecklist.sort(sortChecklist).map((item, index) => {
+          {filteredChecklist.sort(sortChecklist).map((item) => {
             const badgeColor = getBadgeClass(item.priority);
-            const itemId = generateId(item.point);
+            const itemId = item.id;
             const isItemCompleted = isChecked(itemId);
             const isItemIgnored = isIgnored(itemId);
             return (
               <tr
-                key={index}
+                key={itemId}
                 class={[
                   'rounded-xs transition-all',
                   isItemCompleted ? `bg-${badgeColor}/10` : '',
@@ -284,7 +304,7 @@ export default component$((props: { section: Section }) => {
                     }}
                   />
                   <label for={`ignore-${itemId}`} class="text-small block opacity-50 mt-2">
-                    Ignore
+                    {ar.value ? 'تجاهل' : 'Ignore'}
                   </label>
                   <input
                     type="checkbox"
@@ -311,9 +331,19 @@ export default component$((props: { section: Section }) => {
                   </label>
                 </td>
                 <td>
-                  <div class={`badge gap-2 badge-${badgeColor}`}>{item.priority}</div>
+                  <div class={`badge gap-2 badge-${badgeColor}`}>
+                    {ar.value ? priorityLabel(item.priority) : item.priority}
+                  </div>
                 </td>
-                <td class={styles.checklistItemDescription} dangerouslySetInnerHTML={parseMarkdown(item.details)}></td>
+                <td class={styles.checklistItemDescription}>
+                  <div dangerouslySetInnerHTML={parseMarkdown(item.details)} />
+                  {item.original && (
+                    <details>
+                      <summary class="link text-xs">النص الإنجليزي والمراجع</summary>
+                      <div lang="en" dir="ltr" dangerouslySetInnerHTML={parseMarkdown(item.original)} />
+                    </details>
+                  )}
+                </td>
               </tr>
             );
           })}

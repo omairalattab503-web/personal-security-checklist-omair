@@ -1,6 +1,11 @@
-import { $, type QRL, useOnWindow, useStore } from '@builder.io/qwik';
+import type { Sections } from '~/types/PSC';
+import { type Signal, $, type QRL, useOnWindow, useStore } from '@builder.io/qwik';
 
-export function useLocalStorage(key: string, initialState: any): [any, QRL<(value: any) => void>] {
+export function useLocalStorage(
+  key: string,
+  initialState: any,
+  sections?: Signal<Sections>,
+): [any, QRL<(value: any) => void>] {
   const store = useStore({ value: initialState });
 
   useOnWindow(
@@ -11,7 +16,18 @@ export function useLocalStorage(key: string, initialState: any): [any, QRL<(valu
         if (!item) {
           window.localStorage.setItem(key, JSON.stringify(initialState));
         }
-        store.value = item ? JSON.parse(item) : initialState;
+        const saved = item ? JSON.parse(item) : initialState;
+        if (key === 'PSC_PROGRESS' || key === 'PSC_IGNORED') {
+          // A legacy key represented every occurrence of a repeated title.
+          for (const section of sections?.value ?? []) {
+            for (const { id } of section.checklist) {
+              if (!id.includes(':')) continue;
+              const legacy = id.slice(id.indexOf(':') + 1);
+              if (!(id in saved) && legacy in saved) saved[id] = saved[legacy];
+            }
+          }
+        }
+        store.value = saved;
       } catch (error) {
         console.log(error);
         store.value = initialState;

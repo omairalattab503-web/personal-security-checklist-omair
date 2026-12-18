@@ -1,29 +1,21 @@
+import artwork from '~/media/nexaryx.svg?url';
 import { component$ } from '@builder.io/qwik';
-
+import { useArabic } from '~/store/language';
 export default component$(() => {
-  const ghLink = 'https://github.com/Lissy93/personal-security-checklist/';
-  const licenseLink = 'https://github.com/Lissy93/personal-security-checklist/blob/master/LICENSE';
-  const authorLink = 'https://aliciasykes.com';
-  const currentYear = new Date().getFullYear();
-
+  const ar = useArabic();
   return (
-    <footer class="footer footer-center px-4 py-2 mt-4 text-base-content bg-base-200/25">
-      <aside>
-        <p>
-          Licensed under{' '}
-          <a href={licenseLink} class="link link-primary">
-            MIT
-          </a>{' '}
-          - ©{' '}
-          <a href={authorLink} class="link link-primary">
-            Alicia Sykes
-          </a>{' '}
-          2019 - {currentYear} - View source on{' '}
-          <a href={ghLink} class="link link-primary">
-            GitHub
-          </a>
-        </p>
-      </aside>
+    <footer class="site-foot">
+      <div class="wrap between">
+        <a class="wordmark" href="/" dir="ltr">
+          <img src={artwork} width="25" height="22" alt="" />
+          NEXARYX
+        </a>
+        <div class="footlinks">
+          <a href="/about/">{ar.value ? 'عن المنصة' : 'About'}</a>
+          <a href="https://github.com/omairalattab503-web/personal-security-checklist-omair">GitHub</a>
+          <a href="/notices.txt">{ar.value ? 'الحقوق والتراخيص' : 'Credits & licenses'}</a>
+        </div>
+      </div>
     </footer>
   );
 });

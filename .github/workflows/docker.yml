@@ -158,7 +158,7 @@ jobs:
       - name: 🏷️ Resolve image names
         id: image
         env:
-          DH_REPO: ${{ vars.DOCKER_REPO || 'lissy93/personal-security-checklist' }}
+          DH_REPO: ${{ vars.DOCKER_REPO || github.repository }}
         run: |
           echo "ghcr=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "dockerhub=${DH_REPO,,}" >> "$GITHUB_OUTPUT"

@@ -1,189 +1,77 @@
-<h1 align="center">Personal Security Checklist</h1>
+# NEXARYX
 
-<p align="center">
-<b><i>The ultimate list of tips to secure your digital life</i></b>
-<br />
-<b>🌐 <a href="https://digital-defense.io/">digital-defense.io</a></b><br />
-<br />
-<a href="https://personal-security-checklist.as93.net"><img src="https://i.ibb.co/Rb6P6h6/shield.png" width="64" /><br /></a>
-<br />
-<kbd><br />👉 <a href="https://github.com/Lissy93/personal-security-checklist/blob/HEAD/CHECKLIST.md"><b>Read the Checklist</b></a> 👈<br /><br /></kbd>
-<br />
-</p>
+![NEXARYX — Personal Security Checklist](../web/public/banner.png)
 
-<details>
-    <summary><b>Contents</b></summary>
-    
-- [The Checklist](#the-checklist)
-- [The Website](#the-website)
-- [The API](#the-api)
-- [Contributing](#contributing)
-- [Credits](#credits)
-- [License](#license)
+<div dir="rtl">
 
-</details>
+## أمانك الرقمي، خطوة بخطوة
 
----
+**NEXARYX** منصة تفاعلية بالعربية والإنجليزية تضم **258 توصية في 12 قسمًا**. اختر قسمًا مثل المصادقة أو تصفّح الويب، وابدأ بالخطوات الأساسية. حدّد ما أنجزته وتجاهل ما لا ينطبق عليك ليُستبعد من حساب التقدّم.
 
-## The Checklist
+### ما الجديد في هذه النسخة؟
 
-You can read the full checklist in [`CHECKLIST.md`](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/CHECKLIST.md).<br>
-<sub>To view/edit the raw data, see [`personal-security-checklist.yml`](https://github.com/Lissy93/personal-security-checklist/blob/master/personal-security-checklist.yml)</sub>
+- **واجهة ثنائية اللغة** تتبدّل بين العربية والإنجليزية مع اتجاه الكتابة، وتحتفظ بتقدّمك عند التبديل.
+- **بحث في الأقسام وفلاتر للتوصيات** حسب مستوى الأولوية وحالة الإنجاز.
+- **متابعة التقدّم** إجمالًا وبحسب القسم والمستوى، مع عرض مناسب لشاشات الهاتف.
+- **هوية NEXARYX** بالأسود والفحمي والذهبي، مع مظهر فاتح اختياري وخطوط مستضافة محليًا.
+- **خمسة أدلة** مع ملخصات عربية ونصوص إنجليزية ومراجع.
 
----
+يُحفظ التقدّم واللغة والمظهر في المتصفح على جهازك دون تسجيل حساب. لا تتزامن هذه البيانات بين الأجهزة، وقد تفقدها عند مسح بيانات الموقع.
 
-## The Website
+[تصفّح التوصيات بالإنجليزية](../CHECKLIST.md) · [ملف الترجمة العربية](../web/src/data/checklist.ar.json) · [الحقوق والتراخيص](../web/public/notices.txt)
 
-The easiest method for consuming the checklist is via our website: **[digital-defense.io](https://digital-defense.io/)**
+</div>
 
-Here you can browse lists, filter by your threat model and tick items off once complete (plus, there are pretty charts to make you feel good about your progress ☺️).
+## Personal security, step by step
 
-<p align="center">
-<img width="600" src="https://i.ibb.co/jzKn05H/digital-defense.png" />
-</p>
+**NEXARYX** is a bilingual checklist for protecting your accounts, devices and privacy. Search **12 sections**, filter **258 recommendations** by priority or completion, and track progress by section and level. Mark items as done or ignore those that do not apply to you.
 
-### About
-The source for the website is in [`web/`](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/web).<br />
-The site is built with Qwik, using TypeScript and some components from DaisyUI.
+| المستوى | Priority | البنود · Items |
+| --- | --- | ---: |
+| أساسي | Essential | 94 |
+| اختياري | Optional | 102 |
+| متقدم | Advanced | 62 |
 
-### Developing
-To run the app locally, or to make code changes, you'll need Node (20.19+ or 22.12+) and Git installed.
+Switch between Arabic and English without losing progress. The interface supports right-to-left and left-to-right layouts, mobile screens, and dark and light themes. Five guides pair English articles with Arabic summaries.
 
-1. Grab the code: `git clone git@github.com:Lissy93/personal-security-checklist.git`
-2. Navigate into the source: `cd personal-security-checklist/web`
-3. Install dependencies: `yarn`
-4. Start the development server: `yarn dev`
+Progress and preferences stay in the current browser. No account is required. Clearing site data removes saved progress, and there is no cross-device sync.
 
-Alternatively, just open this repo in Code Spaces, where everything is already configured and ready to go.
+## التشغيل المحلي · Local development
 
-### Deploying
+Use Node.js 20.19.x or 22.12+ and Yarn Classic. From the repository root, run
 
-### Option 1) From source
-To deploy the app, follow the developing steps above, then run `yarn build.ssg`. You can then deploy it by copying the `dist/` directory to any CDN, web server or static hosting provider of your choice.
-
-### Option 2) Static host
-Alternatively, fork the repo and import it into any static hosting provider, like Vercel or Netlify.
-
-### Option 3) Docker
-We also have a Docker image published to GHCR and DockerHub ([`lissy93/personal-security-checklist`](hub.docker.com/r/lissy93/personal-security-checklist)).
-It's ~11 MB, runs as a non-root user, works on `amd64`, `arm64` and `armv7`, and gets rebuilt whenever the checklist changes, serving the site with nginx on port 8080.
-
-Either see the [`docker-compose.yml`](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/docker/compose.yml), or just use the following Docker run command:
-
-```bash
-docker run -d -p 8080:8080 lissy93/personal-security-checklist
+```sh
+cd web
+yarn install --frozen-lockfile
+yarn dev
 ```
 
----
+Open the local URL printed by Vite, usually [localhost:5173](http://localhost:5173). Use **العربية** or **English** in the header to switch languages.
 
-## The API
+## الفحص والبناء · Checks and build
 
-We also make all the data available via a free API, which you can use however you wish.
+Run these commands from `web/`. Set `SITE_ORIGIN` to your public URL before creating a production build.
 
-### Usage
-All endpoints are documented in our OpenAPI spec, you can view these and try them out via our [Swagger docs]().
-
-Base: digital-defense.io/api
-
-/api/checklists
-/api/checklists/[name-or-index]
-/api/checklists/[name]/[point-index]
-/api/search/[searchterm]
-
-## Contributing
-All checklist data is stored in [`personal-security-checklist.yml`](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/personal-security-checklist.yml). This is pulled in the website at build-time and referenced by the API, and is also dynamically inserted into the markdown [Checklist page](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/CHECKLIST.md).
-
-So if you only wish to make changes to the data, this is the only file you need to edit.
-
-Important: When submitting your pull request, provide references backing up any information that you're adding/amending/removing.
-
-For modifying the website or API source, see the developing sections above for instructions on running locally.
-
-Before submitting an issue or PR, please ensure you've followed the [community guidelines](https://github.com/Lissy93/personal-security-checklist/blob/master/.github/CONTRIBUTING.md) and followed the [Code of Conduct](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/.github/CODE_OF_CONDUCT.md).
-
----
-
-
-## Credits
-
-### Sponsors
-
-![sponsors badge](https://readme-contribs.as93.net/sponsors/lissy93?avatarSize=80&perRow=10)
-
-### Contributors
-
-![contributors badge](https://readme-contribs.as93.net/contributors/lissy93/personal-security-checklist?perRow=16&limit=96)
-
-
-## Credits
-
-Thank you to all who have contributed to, or sponsored this project!
-
-### Sponsors
-
-
-If you've found this repository helpful, consider sponsoring me on GitHub if you're able 💜
-
-### Contributors
-
-
----
-
-
-## License
-
-> _**[Lissy93/Personal-Security-Checklist](https://github.com/Lissy93/personal-security-checklist)** is licensed under [MIT](https://github.com/Lissy93/personal-security-checklist/blob/HEAD/LICENSE) © [Alicia Sykes](https://aliciasykes.com) 2024._<br>
-> <sup align="right">For information, see <a href="https://tldrlegal.com/license/mit-license">TLDR Legal > MIT</a></sup>
-
-<details>
-<summary>Expand License</summary>
-
-```
-The MIT License (MIT)
-Copyright (c) Alicia Sykes <alicia@omg.com> 
-
-Permission is hereby granted, free of charge, to any person obtaining a copy 
-of this software and associated documentation files (the "Software"), to deal 
-in the Software without restriction, including without limitation the rights 
-to use, copy, modify, merge, publish, distribute, sub-license, and/or sell 
-copies of the Software, and to permit persons to whom the Software is furnished 
-to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included install 
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANT ABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NON INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```sh
+node --test tests/languages.test.mjs
+yarn build.types
+yarn lint
+yarn build.ssg
 ```
 
-</details>
+Serve the generated `web/dist/` directory at the domain root. To build and run with Docker instead, use the following command from the repository root and open [localhost:8080](http://localhost:8080).
 
+```sh
+docker compose -f docker/compose.yml up --build
+```
 
+## المحتوى والمساهمة · Content and contributions
 
+- Edit the [English checklist](../personal-security-checklist.yml) and [Arabic catalog](../web/src/data/checklist.ar.json) together. Keep section slugs stable and update translation keys when renaming English items.
+- The [Markdown checklist](../CHECKLIST.md) is generated by [lib/generate.py](../lib/generate.py). Edit the YAML source to change its recommendations.
+- Update [English guides](../articles) and [Arabic summaries](../web/src/data/articles.ts) together.
+- See the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [optional API specification](../lib/api-spec.yml).
 
-<!-- License + Copyright -->
-<p  align="center">
-  <i>© <a href="https://aliciasykes.com">Alicia Sykes</a> 2024</i><br>
-  <i>Licensed under <a href="https://gist.github.com/Lissy93/143d2ee01ccc5c052a17">MIT</a></i><br>
-  <a href="https://github.com/lissy93"><img src="https://i.ibb.co/4KtpYxb/octocat-clean-mini.png" /></a><br>
-  <sup>Thanks for visiting :)</sup>
-</p>
+## الحقوق والتراخيص · Credits and licenses
 
-<!-- Dinosaurs are Awesome -->
-<!-- 
-                        . - ~ ~ ~ - .
-      ..     _      .-~               ~-.
-     //|     \ `..~                      `.
-    || |      }  }              /       \  \
-(\   \\ \~^..'                 |         }  \
- \`.-~  o      /       }       |        /    \
- (__          |       /        |       /      `.
-  `- - ~ ~ -._|      /_ - ~ ~ ^|      /- _      `.
-              |     /          |     /     ~-.     ~- _
-              |_____|          |_____|         ~ - . _ _~_-_
--->
-
+[License](../LICENSE) · [Attribution, code and font licenses](../web/public/notices.txt) · [Historical contributors](../articles/ATTRIBUTIONS.md)

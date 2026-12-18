@@ -45,8 +45,8 @@ jobs:
         env:
           DATE: ${{ steps.date.outputs.date }}
         run: |
-          git config --global user.name "Liss-Bot"
-          git config --global user.email "alicia-gh-bot@mail.as93.net"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull origin master
           git add CHECKLIST.md
           if git diff --staged --quiet; then

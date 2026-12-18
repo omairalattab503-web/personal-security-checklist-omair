@@ -9,6 +9,7 @@ export interface Section {
   slug: string;
   description: string;
   intro: string;
+  originalIntro?: string;
   icon: string;
   color: string;
   checklist: Checklist[];
@@ -20,6 +21,8 @@ export interface Section {
 export type Priority = 'essential' | 'optional' | 'advanced';
 
 export interface Checklist {
+  id: string;
+  original?: string;
   point: string;
   priority: Priority;
   details: string;

@@ -1,15 +1,17 @@
-# Runs the Digital Defense website, on http://localhost:8080 (or set PORT)
-#   docker compose -f docker/compose.yml up -d            # uses the published image
+# Runs the NEXARYX website, on http://localhost:8080 (or set PORT)
+#   docker compose -f docker/compose.yml up -d            # uses the local image
 #   docker compose -f docker/compose.yml up -d --build    # or builds it from this repo
 
 name: personal-security-checklist
 
 services:
   web:
-    image: ghcr.io/lissy93/personal-security-checklist:latest
+    image: nexaryx:local
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      args:
+        SITE_ORIGIN: ${SITE_ORIGIN:-http://localhost:8080}
     ports:
       - '${PORT:-8080}:8080'
     restart: unless-stopped

@@ -12,7 +12,7 @@ export const useTheme = () => {
   useOnWindow(
     'load',
     $(() => {
-      const storedTheme = theme.value || defaultTheme;
+      const storedTheme = theme.value === 'light' ? 'light' : defaultTheme;
       state.theme = storedTheme;
       document.getElementsByTagName('body')[0].setAttribute('data-theme', storedTheme);
     }),

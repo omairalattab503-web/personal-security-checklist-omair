@@ -1,14 +1,16 @@
+import { useArabic } from '~/store/language';
 import { component$, useContext } from '@builder.io/qwik';
 import { useLocation, type StaticGenerateHandler } from '@builder.io/qwik-city';
 import { marked } from 'marked';
 
-import Icon from '~/components/core/icon';
+import Icon from '~/components/core/glyph';
 import checklistData from '~/data/checklist';
 import { ChecklistContext } from '~/store/checklist-context';
 import type { Section } from '~/types/PSC';
 import Table from '~/components/psc/checklist-table';
 
 export default component$(() => {
+  const ar = useArabic();
   const checklists = useContext(ChecklistContext);
 
   const loc = useLocation();
@@ -21,25 +23,31 @@ export default component$(() => {
   };
 
   return (
-    <div class="md:my-8 md:px-16 sm:px-2 rounded-md">
-      <article class="bg-back p-8 mx-auto w-full max-w-[1200px] rounded-lg shadow-md">
+    <div class="wrap">
+      <article class="content-box">
         <h1 class={['gap-2 text-5xl font-bold capitalize flex']}>
-          <Icon height={36} width={36} icon={section?.icon || 'star'} />
-          {section?.title}
+          <Icon size={36} icon={section?.icon || 'star'} />
+          <span>{section?.title}</span>
         </h1>
-        <p class="py-2" dangerouslySetInnerHTML={parseMarkdown(section?.intro)}></p>
+        <div class="py-2 subtext" dangerouslySetInnerHTML={parseMarkdown(section?.intro)} />
 
+        {section?.originalIntro && (
+          <details class="mb-3">
+            <summary class="link text-sm">المقدمة الإنجليزية والمراجع</summary>
+            <div lang="en" dir="ltr" dangerouslySetInnerHTML={parseMarkdown(section.originalIntro)} />
+          </details>
+        )}
         <div class="overflow-x-auto">{section && <Table section={section} />}</div>
 
         {section && section.softwareLinks && (
           <>
-            <div class="divider my-4">Useful Links</div>
-            <h3 class="text-xl my-2">Recommended Software</h3>
-            <ul class="list-disc pl-4">
+            <div class="divider my-4">{ar.value ? 'روابط مفيدة' : 'Useful Links'}</div>
+            <h3 class="text-xl my-2">{ar.value ? 'موارد وأدوات' : 'Resources & tools'}</h3>
+            <ul class="list-disc ps-4">
               {section.softwareLinks.map((link, index) => (
                 <li key={index}>
                   <a class="link link-primary" href={link.url} title={link.description}>
-                    {link.title}
+                    {link.title} · <bdi dir="ltr">{new URL(link.url).hostname}</bdi>
                   </a>
                 </li>
               ))}

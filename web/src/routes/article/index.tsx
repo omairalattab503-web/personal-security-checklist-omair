@@ -1,27 +1,27 @@
-// src/routes/articles/index.tsx
+import { useArabic } from '~/store/language';
 import { component$ } from '@builder.io/qwik';
 import articles from '~/data/articles';
+import Glyph from '~/components/core/glyph';
 
 export default component$(() => {
+  const ar = useArabic();
   return (
-    <div class="px-8 py-4">
-      <div class="bg-back shadow-md rounded-box min-h-96 px-4 py-8">
-        <h2 class="text-4xl mb-4">Articles</h2>
-        <ul class="flex flex-col gap-4">
-          {articles.map((article) => (
-            <li
-              key={article.slug}
-              class="rounded-box bg-front shadow-md p-4 max-w-96 drop-shadow-md
-            transition hover:drop-shadow-xl hover:scale-105"
-            >
-              <a href={`/article/${article.slug}`}>
-                <h3 class="text-2xl mb-2">{article.title}</h3>
-                <p class="text-lg">{article.description}</p>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <section class="wrap library">
+      <h1 class="page-title">{ar.value ? 'المقالات والأدلة' : 'Articles & guides'}</h1>
+      <div class="tiles">
+        {articles.map((article) => (
+          <a key={article.slug} class="tile" href={'/article/' + article.slug + '/'}>
+            <div class="between">
+              <span class="medallion">
+                <Glyph icon="book" size={24} />
+              </span>
+              <Glyph icon="next" class="flip up-arrow" />
+            </div>
+            <h3>{ar.value ? article.ar.title : article.title}</h3>
+            <p>{ar.value ? article.ar.description : article.description}</p>
+          </a>
+        ))}
       </div>
-    </div>
+    </section>
   );
 });

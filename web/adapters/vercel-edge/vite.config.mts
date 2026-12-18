@@ -15,7 +15,7 @@ export default extendConfig(baseConfig, () => {
       vercelEdgeAdapter({
         ssg: {
           include: ['/*'],
-          origin: 'https://digital-defense.io',
+          origin: process.env.SITE_ORIGIN || 'http://localhost:5173',
         },
       }),
     ],

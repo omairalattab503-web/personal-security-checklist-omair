@@ -17,7 +17,7 @@ updates:
     labels:
       - Dependencies
     assignees:
-      - lissy93
+      - omairalattab503-web
     commit-message:
       prefix: chore
       include: scope
@@ -37,7 +37,7 @@ updates:
     labels:
       - Dependencies
     assignees:
-      - lissy93
+      - omairalattab503-web
     commit-message:
       prefix: chore
       include: scope
@@ -65,7 +65,7 @@ updates:
     labels:
       - Dependencies
     assignees:
-      - lissy93
+      - omairalattab503-web
     commit-message:
       prefix: chore
       prefix-development: chore
@@ -90,7 +90,7 @@ updates:
     labels:
       - Dependencies
     assignees:
-      - lissy93
+      - omairalattab503-web
     commit-message:
       prefix: chore
       include: scope

@@ -17,9 +17,13 @@ export const useChecklist = () => {
   useOnWindow(
     'load',
     $(() => {
-      fetchChecklist().then((checklist) => {
-        state.checklist = checklist as Sections;
-      });
+      fetchChecklist()
+        .then((checklist) => {
+          if (Array.isArray(checklist)) state.checklist = checklist as Sections;
+        })
+        .catch(() => {
+          /* Keep the bundled checklist offline. */
+        });
     }),
   );
 

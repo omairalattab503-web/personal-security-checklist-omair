@@ -1,10 +1,6 @@
-
-This is the source for the https://digital-defense.io website, which displays the checklist data interactively
-
-For build, development and deploy instructions, see the main README
-
-If you wish to make content changes, the only file you need to edit is `personal-security-checklist.yml`, in the repo's root
-
-All code here is licensed under MIT
-
-
+NEXARYX
+Bilingual personal security checklists.
+From web/, run yarn install --frozen-lockfile and yarn dev.
+Set SITE_ORIGIN to the public site URL before running yarn build.ssg.
+The English source is ../personal-security-checklist.yml. Arabic text lives in src/data/checklist.ar.json.
+Run node --test tests/languages.test.mjs to check coverage. See public/notices.txt for licenses.

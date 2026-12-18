@@ -36,8 +36,8 @@
       All your passwords will be encrypted against 1 master password (which you must remember, and it should be
       very strong). Most password managers have browser extensions and mobile apps, so whatever device you are on,
       your passwords can be auto-filled. A good all-rounder is
-      [Bitwarden](https://awesome-privacy.xyz/essentials/password-managers/bitwarden), or see
-      [Recommended Password Managers](https://awesome-privacy.xyz/essentials/password-managers).
+      [Bitwarden](https://bitwarden.com), or see
+      [Recommended Password Managers](https://keepassxc.org).
 
   - point: Avoid Sharing Passwords
     priority: Essential
@@ -53,7 +53,7 @@
       2FA is where you must provide both something you know (a password) and something you have (such as a
       code on your phone) to log in. This means that if anyone has your password (e.g., through phishing,
       malware, or a data breach), they will not be able to log into your account. It's easy to get started,
-      download [an authenticator app](https://github.com/Lissy93/awesome-privacy#2-factor-authentication)
+      download [an authenticator app](https://getaegis.app)
       onto your phone, and then go to your account security settings and follow the steps to enable 2FA. Next
       time you log in on a new device, you will be prompted for the code that is displayed in the app on your phone
       (it works without internet, and the code usually changes every 30 seconds).
@@ -75,9 +75,9 @@
       [Mozilla Monitor](https://monitor.mozilla.org), [Have I Been Pwned](https://haveibeenpwned.com),
       and [DeHashed](https://dehashed.com) allow you to sign up for monitoring, where they will notify you if your
       email address appears in any new data sets. It is useful to know as soon as possible when this happens so
-      that you can change your passwords for the affected accounts. [Have i been pwned](https://awesome-privacy.xyz/security-tools/online-tools/have-i-been-pwned) also has domain-wide
+      that you can change your passwords for the affected accounts. [Have i been pwned](https://haveibeenpwned.com) also has domain-wide
       notification, where you can receive alerts if any email addresses under your entire domain appear (useful if
-      you use aliases for [anonymous forwarding](https://github.com/Lissy93/awesome-privacy#anonymous-mail-forwarding)).
+      you use aliases for [anonymous forwarding](https://simplelogin.io)).
 
   - point: Shield your Password/PIN
     priority: Optional
@@ -147,7 +147,7 @@
     details: >-
       Many password managers are also able to generate 2FA codes. It is best not to use your primary password manager
       as your 2FA authenticator as well, since it would become a single point of failure if compromised. Instead, use a
-      dedicated [authenticator app](https://github.com/Lissy93/awesome-privacy#2-factor-authentication) on your phone or laptop.
+      dedicated [authenticator app](https://getaegis.app) on your phone or laptop.
 
   - point: Avoid Face Unlock
     priority: Advanced
@@ -192,7 +192,7 @@
     priority: Advanced
     details: >-
       For increased security, an encrypted offline password manager will give you full control over your data.
-      [KeePass](https://awesome-privacy.xyz/essentials/password-managers/keepass) is a popular choice, with lots of [plugins](https://keepass.info/plugins.html) and
+      [KeePass](https://keepass.info) is a popular choice, with lots of [plugins](https://keepass.info/plugins.html) and
       community forks with additional compatibility and functionality. Popular clients include: [KeePassXC](https://keepassxc.org)
       (desktop), [KeePassDX](https://www.keepassdx.com) (Android) and [StrongBox](https://apps.apple.com/us/app/strongbox-password-safe/id897283731)
       (iOS). The drawback being that it may be slightly less convenient for some, and it will be up to you to back it up
@@ -205,14 +205,14 @@
       phone number to log in, then it will be significantly harder for anyone trying to gain unauthorised access. The easiest
       method for multiple emails, is using auto-generated aliases for anonymous mail forwarding. This is where
       [anything]@yourdomain.com will arrive in your inbox, allowing you to use a different email for each account (see
-      [Mail Alias Providers](https://github.com/Lissy93/awesome-privacy#mail-forwarding)). Usernames are easier
+      [Mail Alias Providers](https://simplelogin.io)). Usernames are easier
       since you can use your password manager to generate, store, and auto-fill these. Virtual phone numbers can be generated
       through your VOIP provider.
   softwareLinks:
     - title: Password Managers
-      url: https://awesome-privacy.xyz/essentials/password-managers
+      url: https://keepassxc.org
     - title: 2-Factor Authentication
-      url: https://awesome-privacy.xyz/essentials/2-factor-authentication
+      url: https://getaegis.app
 
 - title: Web Browsing
   slug: web-browsing
@@ -242,7 +242,7 @@
     priority: Essential
     details: >-
       Using an ad-blocker can help improve your privacy, by blocking the trackers that ads implement.
-      [uBlock Origin](https://awesome-privacy.xyz/networking/ad-blockers/ublock-origin) is a very
+      [uBlock Origin](https://github.com/gorhill/uBlock) is a very
       efficient and open source browser addon,
       developed by Raymond Hill. When 3rd-party ads are displayed on a webpage, they have the ability to
       track you, gathering personal information about you and your habits, which can then be sold, or used
@@ -256,7 +256,7 @@
       Storing commonly visited sites in your bookmarks is a good way to ensure the URL is easy to find. When
       visiting new websites, look for common signs that it could be unsafe: Browser warnings, redirects,
       on-site spam and pop-ups. You can also check a website using a tool, such as:
-      [Virus Total](https://awesome-privacy.xyz/security-tools/online-tools/virus-total),
+      [Virus Total](https://www.virustotal.com),
       [IsLegitSite](https://www.islegitsite.com), [Google Safe Browsing Status](https://transparencyreport.google.com/safe-browsing/search)
       if you are unsure.
 
@@ -275,20 +275,20 @@
   - point: Use a Privacy-Respecting Browser
     priority: Essential
     details: >-
-      [Firefox](https://awesome-privacy.xyz/essentials/browsers/firefox) (with a few tweaks)
-      and [Brave](https://awesome-privacy.xyz/essentials/browsers/brave-browser)
+      [Firefox](https://www.mozilla.org/firefox/) (with a few tweaks)
+      and [Brave](https://brave.com)
       are secure, private-respecting browsers. Both are fast, open source, user-friendly and available on all
       major operating systems. Your browser has access to everything that you do online, so if possible, avoid
       Google Chrome, Edge and Safari as (without correct configuration) all three of them, collect usage data,
       call home and allow for invasive tracking. Firefox requires a few changes to achieve optimal security,
       for example - [arkenfox](https://github.com/arkenfox/user.js/wiki) or [12byte](https://web.archive.org/web/20260706224556/https://12bytes.org/firefox-configuration-guide-for-privacy-freaks-and-performance-buffs/)'s
-      user.js configs. See more: [Privacy Browsers](https://github.com/Lissy93/awesome-privacy#browsers).
+      user.js configs. See more: [Privacy Browsers](https://www.mozilla.org/firefox/).
 
   - point: Use a Private Search Engine
     priority: Essential
     details: >-
       Using a privacy-preserving, non-tracking search engine, will reduce risk that your search terms are not
-      logged, or used against you. Consider [DuckDuckGo](https://awesome-privacy.xyz/essentials/search-engines/duckduckgo),
+      logged, or used against you. Consider [DuckDuckGo](https://duckduckgo.com),
       or [Qwant](https://www.qwant.com).
       Google implements some [incredibly invasive](https://hackernoon.com/data-privacy-concerns-with-google-b946f2b7afea)
       tracking policies, and have a history of displaying [biased search results](https://www.businessinsider.com/evidence-that-google-search-results-are-biased-2014-10).
@@ -301,7 +301,7 @@
     details: >-
       Extensions are able to see, log or modify anything you do in the browser, and some innocent looking
       browser apps, have malicious intentions. Websites can see which extensions you have installed, and may
-      use this to enhance your fingerprint, to more accurately identify/ track you. Both [Firefox](https://awesome-privacy.xyz/essentials/browsers/firefox) and Chrome
+      use this to enhance your fingerprint, to more accurately identify/ track you. Both [Firefox](https://www.mozilla.org/firefox/) and Chrome
       web stores allow you to check what permissions/access rights an extension requires before you install it.
       Check the reviews. Only install extensions you really need, and removed those which you haven't used in a while.
 
@@ -323,7 +323,7 @@
       (developed by the [EFF](https://www.eff.org/)) used to be a browser extension/addon that automatically
       enabled HTTPS on websites, but as of 2022 is now deprecated. In their [announcement article](https://www.eff.org/)
       the EFF explains that most browsers now integrate such protections. Additionally, it provides instructions
-      for [Firefox](https://awesome-privacy.xyz/essentials/browsers/firefox), Chrome, Edge and Safari browsers on how to enable their HTTPS secure protections.
+      for [Firefox](https://www.mozilla.org/firefox/), Chrome, Edge and Safari browsers on how to enable their HTTPS secure protections.
 
   - point: Use DNS-over-HTTPS
     priority: Essential
@@ -331,7 +331,7 @@
       Traditional DNS makes requests in plain text for everyone to see. It allows for eavesdropping and
       manipulation of DNS data through man-in-the-middle attacks. Whereas DNS-over-HTTPS performs DNS
       resolution via the HTTPS protocol, meaning data between you and your DNS resolver is encrypted.
-      DNS-over-TLS works just as well. Popular options include [Cloudflare](https://awesome-privacy.xyz/networking/dns-providers/cloudflare)'s [1.1.1.1](https://awesome-privacy.xyz/security-tools/mobile-apps/1.1.1.1), [Quad9](https://quad9.net) and [AdGuard DNS](https://awesome-privacy.xyz/networking/dns-providers/adguard), or [compare providers](https://awesome-privacy.xyz/networking/dns-providers) - it is simple to enable in-browser.
+      DNS-over-TLS works just as well. Popular options include [Cloudflare](https://1.1.1.1)'s [1.1.1.1](https://1.1.1.1), [Quad9](https://quad9.net) and [AdGuard DNS](https://adguard-dns.io), or [compare providers](https://quad9.net) - it is simple to enable in-browser.
       Note that DoH comes with its own issues, mostly preventing web filtering.
 
   - point: Compartmentalise Your Browsing
@@ -340,13 +340,13 @@
       Compartmentalisation is really important to keep different aspects of your browsing separate. For
       example, using different profiles for work, general browsing, social media, online shopping etc
       will reduce the number associations that data brokers can link back to you. One option is to make
-      use of [Firefox Containers](https://awesome-privacy.xyz/security-tools/browser-extensions/firefox-multi-account-containers)
+      use of [Firefox Containers](https://addons.mozilla.org/firefox/addon/multi-account-containers/)
       which is designed exactly for this purpose.
       Alternatively, you could
       use different browsers for different tasks
-      ([Brave](https://awesome-privacy.xyz/essentials/browsers/brave-browser),
-      [Firefox](https://awesome-privacy.xyz/essentials/browsers/firefox),
-      [Tor](https://awesome-privacy.xyz/networking/anonymity-networks/tor) etc).
+      ([Brave](https://brave.com),
+      [Firefox](https://www.mozilla.org/firefox/),
+      [Tor](https://www.torproject.org) etc).
 
   - point: Use Incognito
     priority: Essential
@@ -380,9 +380,9 @@
     priority: Essential
     details: >-
       Blocking trackers will help to stop websites, advertisers, analytics and more from tracking you in
-      the background. [Privacy Badger](https://awesome-privacy.xyz/security-tools/browser-extensions/privacy-badger),
-      [DuckDuckGo Privacy Essentials](https://awesome-privacy.xyz/security-tools/browser-extensions/privacy-essentials),
-      [uBlock Origin](https://awesome-privacy.xyz/networking/ad-blockers/ublock-origin) and uMatrix (advanced)
+      the background. [Privacy Badger](https://privacybadger.org),
+      [DuckDuckGo Privacy Essentials](https://duckduckgo.com/duckduckgo-help-pages/),
+      [uBlock Origin](https://github.com/gorhill/uBlock) and uMatrix (advanced)
       are all very effective, open source tracker-blockers available for all major browsers.
 
   - point: Beware of Redirects
@@ -482,7 +482,7 @@
     details: >-
       Canvas Fingerprinting allows websites to identify and track users very accurately. You can use the
       Canvas-Fingerprint-Blocker extension to spoof your fingerprint or
-      use [Tor](https://awesome-privacy.xyz/networking/anonymity-networks/tor).
+      use [Tor](https://www.torproject.org).
 
   - point: Spoof User Agent
     priority: Optional
@@ -521,7 +521,7 @@
     details: >-
       Websites often append additional GET parameters to URLs that you click, to identify information like
       source/referrer. You can sanitize manually,
-      or use an extension like [ClearURLs](https://awesome-privacy.xyz/security-tools/browser-extensions/clearurls) to strip tracking data
+      or use an extension like [ClearURLs](https://github.com/ClearURLs/Addon) to strip tracking data
       from URLs automatically.
 
   - point: First Launch Security
@@ -534,7 +534,7 @@
   - point: Use The Tor Browser
     priority: Advanced
     details: >-
-      The [Tor](https://awesome-privacy.xyz/networking/anonymity-networks/tor) Project provides a browser that encrypts and routes your traffic through multiple nodes, keeping
+      The [Tor](https://www.torproject.org) Project provides a browser that encrypts and routes your traffic through multiple nodes, keeping
       users safe from interception and tracking. The main drawbacks are speed and user experience.
 
   - point: Disable JavaScript
@@ -544,13 +544,13 @@
       But if you really want to go all out, then it will really reduce your attack surface.
   softwareLinks:
     - title: Privacy Browsers
-      url: https://github.com/Lissy93/awesome-privacy#browsers
+      url: https://www.mozilla.org/firefox/
     - title: Search Engines
-      url: https://github.com/Lissy93/awesome-privacy#search-engines
+      url: https://duckduckgo.com
     - title: Browser Extensions
-      url: https://github.com/Lissy93/awesome-privacy#browser-extensions
+      url: https://addons.mozilla.org
     - title: Browser & Bookmark Sync
-      url: https://github.com/Lissy93/awesome-privacy#browser-sync
+      url: https://www.mozilla.org/firefox/features/sync/
   color: emerald
 
 - title: Email
@@ -564,7 +564,7 @@
     infrastructure is. Email-related fraud
     [is on the up](https://www.csoonline.com/article/3247670/email/email-security-in-2018.html),
     and without taking basic measures you could be at risk.
-    
+
 
     If a hacker gets access to your emails, it provides a gateway for your other
     accounts to be compromised (through password resets), therefore email security
@@ -631,9 +631,9 @@
   - point: Consider Switching to a Secure Mail Provider
     priority: Optional
     details: >-
-      Secure and reputable email providers such as [Forward Email](https://awesome-privacy.xyz/communication/mail-forwarding/forward-email),
-      [ProtonMail](https://awesome-privacy.xyz/communication/encrypted-email/protonmail),
-      and [Tutanota](https://awesome-privacy.xyz/communication/encrypted-email/tuta) allow for end-to-end
+      Secure and reputable email providers such as [Forward Email](https://forwardemail.net),
+      [ProtonMail](https://proton.me/mail),
+      and [Tutanota](https://tuta.com) allow for end-to-end
       encryption, full privacy as well as more security-focused features. Unlike typical email providers, your
       mailbox cannot be read by anyone but you, since all messages are encrypted.
 
@@ -722,13 +722,13 @@
   color: teal
   softwareLinks:
     - title: Secure Email Providers
-      url: https://github.com/Lissy93/awesome-privacy#encrypted-email
+      url: https://proton.me/mail
     - title: Mail Forwarding
-      url: https://github.com/Lissy93/awesome-privacy#anonymous-mail-forwarding
+      url: https://simplelogin.io
     - title: Pre-Configured Mail Servers
-      url: https://github.com/Lissy93/awesome-privacy#pre-configured-mail-servers
+      url: https://mailcow.email
     - title: Email Clients
-      url: https://github.com/Lissy93/awesome-privacy#email-clients
+      url: https://www.thunderbird.net
 
 - title: Messaging
   slug: messaging
@@ -860,9 +860,9 @@
       verify that the system running is authentic without back doors.
   softwareLinks:
     - title: Secure Messaging Apps
-      url: https://github.com/Lissy93/awesome-privacy#encrypted-messaging
+      url: https://signal.org
     - title: P2P Messaging Platforms
-      url: https://github.com/Lissy93/awesome-privacy#p2p-messaging
+      url: https://briarproject.org
   color: cyan
 
 - title: Social Media
@@ -971,13 +971,13 @@
 
   softwareLinks:
     - title: Alternative Social Media
-      url: https://github.com/Lissy93/awesome-privacy#social-networks
+      url: https://joinmastodon.org
     - title: Alternative Video Platforms
-      url: https://github.com/Lissy93/awesome-privacy#video-platforms
+      url: https://joinpeertube.org
     - title: Alternative Blogging Platforms
-      url: https://github.com/Lissy93/awesome-privacy#blogging-platforms
+      url: https://writefreely.org
     - title: News Readers and Aggregation
-      url: https://github.com/Lissy93/awesome-privacy#news-readers-and-aggregation
+      url: https://freshrss.org
   color: blue
 
 - title: Networks
@@ -1116,7 +1116,7 @@
   - point: Route all traffic through Tor
     priority: Advanced
     details: >-
-      VPNs have their weaknesses. For increased security, route all your internet traffic through the [Tor](https://awesome-privacy.xyz/networking/anonymity-networks/tor)
+      VPNs have their weaknesses. For increased security, route all your internet traffic through the [Tor](https://www.torproject.org)
       network.
 
   - point: Disable WiFi on all Devices
@@ -1127,21 +1127,21 @@
   color: violet
   softwareLinks:
   - title: Virtual Private Networks
-    url: https://github.com/Lissy93/awesome-privacy#virtual-private-networks
+    url: https://www.wireguard.com
   - title: Mix Networks
-    url: https://github.com/Lissy93/awesome-privacy#mix-networks
+    url: https://nym.com
   - title: Router Firmware
-    url: https://github.com/Lissy93/awesome-privacy#router-firmware
+    url: https://openwrt.org
   - title: Open Source Proxies
-    url: https://github.com/Lissy93/awesome-privacy#proxies
+    url: https://www.squid-cache.org
   - title: DNS Providers
-    url: https://github.com/Lissy93/awesome-privacy#dns
+    url: https://quad9.net
   - title: Firewalls
-    url: https://github.com/Lissy93/awesome-privacy#firewalls
+    url: https://opnsense.org
   - title: Network Analysis Tools
-    url: https://github.com/Lissy93/awesome-privacy#network-analysis
+    url: https://www.wireshark.org
   - title: Self-Hosted Network Security Tools
-    url: https://github.com/Lissy93/awesome-privacy#self-hosted-network-security
+    url: https://pi-hole.net
 
 - title: Mobile Devices
   slug: mobile-devices
@@ -1203,7 +1203,7 @@
   - point: App Permissions
     priority: Essential
     details: >-
-      Don’t grant apps permissions that they don’t need. For Android, [Bouncer](https://awesome-privacy.xyz/security-tools/mobile-apps/bouncer) is an app that allows you to grant
+      Don’t grant apps permissions that they don’t need. For Android, [Bouncer](https://play.google.com/store/apps/details?id=com.samruston.permission) is an app that allows you to grant
       temporary/ 1-off permissions.
 
   - point: Only install Apps from official source
@@ -1249,7 +1249,7 @@
   - point: Monitor Trackers
     priority: Optional
     details: >-
-      [εxodus](https://awesome-privacy.xyz/security-tools/online-tools/εxodus) is a great service which
+      [εxodus](https://exodus-privacy.eu.org) is a great service which
       lets you search for any app and see which trackers are embedded in it.
 
   - point: Use a Mobile Firewall
@@ -1265,12 +1265,12 @@
   - point: Sandbox Mobile Apps
     priority: Optional
     details: >-
-      Prevent permission-hungry apps from accessing your private data with [Island](https://awesome-privacy.xyz/security-tools/mobile-apps/island), a sandbox environment.
+      Prevent permission-hungry apps from accessing your private data with [Island](https://github.com/oasisfeng/island), a sandbox environment.
 
   - point: Tor Traffic
     priority: Advanced
     details: >-
-      [Orbot](https://awesome-privacy.xyz/security-tools/mobile-apps/orbot) provides
+      [Orbot](https://orbot.app) provides
       a system-wide Tor connection, which will help protect you from surveillance and public WiFi threats.
 
   - point: Avoid Custom Virtual Keyboards
@@ -1289,12 +1289,12 @@
     priority: Optional
     details: >-
       SMS should not be used to receive 2FA codes or for communication, instead use an encrypted messaging app,
-      such as [Signal](https://awesome-privacy.xyz/communication/encrypted-messaging/signal).
+      such as [Signal](https://signal.org).
 
   - point: Keep your Number Private
     priority: Optional
     details: >-
-      [MySudo](https://awesome-privacy.xyz/finance/virtual-credit-cards/mysudo) allows
+      [MySudo](https://mysudo.com) allows
       you to create and use virtual phone numbers for different people or groups. This is great for
       compartmentalisation.
 
@@ -1318,11 +1318,11 @@
   color: fuchsia
   softwareLinks:
   - title: Mobile Apps, for Security + Privacy
-    url: https://github.com/Lissy93/awesome-privacy#mobile-apps
+    url: https://f-droid.org
   - title: Encrypted Messaging
-    url: https://github.com/Lissy93/awesome-privacy#encrypted-messaging
+    url: https://signal.org
   - title: Mobile Operation Systems
-    url: https://github.com/Lissy93/awesome-privacy#mobile-operating-systems
+    url: https://grapheneos.org
 
 - title: Personal Computers
   slug: personal-computers
@@ -1349,8 +1349,8 @@
     priority: Essential
     details: >-
       Maintaining encrypted backups prevents loss due to ransomware, theft, or damage. Consider using
-      [Cryptomator](https://awesome-privacy.xyz/security-tools/mobile-apps/cryptomator)
-      for cloud files or [VeraCrypt](https://awesome-privacy.xyz/essentials/file-encryption/veracrypt) for USB drives.
+      [Cryptomator](https://cryptomator.org)
+      for cloud files or [VeraCrypt](https://www.veracrypt.fr) for USB drives.
 
   - point: Be Careful Plugging USB Devices into your Computer
     priority: Essential
@@ -1476,7 +1476,7 @@
     priority: Advanced
     details: >-
       Regularly check for rootkits to detect and mitigate full system control threats using tools like
-      [chkrootkit](https://awesome-privacy.xyz/operating-systems/linux-defenses/chkrootkit).
+      [chkrootkit](https://www.chkrootkit.org).
 
   - point: BIOS Boot Password
     priority: Advanced
@@ -1488,7 +1488,7 @@
     priority: Advanced
     details: >-
       Consider switching to Linux or a security-focused distro like QubeOS or
-      [Tails](https://awesome-privacy.xyz/operating-systems/desktop-operating-systems/tails)
+      [Tails](https://tails.net)
       for enhanced privacy and
       security.
 
@@ -1541,19 +1541,19 @@
   color: pink
   softwareLinks:
   - title: Secure Operating Systems
-    url: https://github.com/Lissy93/awesome-privacy#desktop-operating-systems
+    url: https://www.qubes-os.org
   - title: Linux Defenses
-    url: https://github.com/Lissy93/awesome-privacy#linux-defences
+    url: https://apparmor.net
   - title: Windows Defenses
-    url: https://github.com/Lissy93/awesome-privacy#windows-defences
+    url: https://www.microsoft.com/windows/windows-security
   - title: Mac OS Defenses
-    url: https://github.com/Lissy93/awesome-privacy#mac-os-defences
+    url: https://support.apple.com/guide/security/welcome/web
   - title: Anti-Malware
-    url: https://github.com/Lissy93/awesome-privacy#anti-malware
+    url: https://www.clamav.net
   - title: Firewalls
-    url: https://github.com/Lissy93/awesome-privacy#firewalls-1
+    url: https://www.openbsd.org/faq/pf/
   - title: File Encryption
-    url: https://github.com/Lissy93/awesome-privacy#file-encryption
+    url: https://cryptomator.org
 
 - title: Smart Home
   slug: smart-home
@@ -1655,9 +1655,9 @@
   color: red
   softwareLinks:
   - title: Home Automation
-    url: https://github.com/Lissy93/awesome-privacy#home-automation
+    url: https://www.home-assistant.io
   - title: AI Voice Assistants
-    url: https://github.com/Lissy93/awesome-privacy#ai-voice-assistants
+    url: https://www.home-assistant.io/voice_control/
 
 - title: Personal Finance
   slug: personal-finance
@@ -1690,35 +1690,35 @@
   - point: Use Virtual Cards
     priority: Optional
     details: >-
-      Utilize virtual card numbers for online transactions to protect your real banking details. Services like [Privacy.com](https://awesome-privacy.xyz/finance/virtual-credit-cards/privacy.com) and [MySudo](https://awesome-privacy.xyz/finance/virtual-credit-cards/mysudo) offer such features.
+      Utilize virtual card numbers for online transactions to protect your real banking details. Services like [Privacy.com](https://privacy.com) and [MySudo](https://mysudo.com) offer such features.
 
   - point: Use Cash for Local Transactions
     priority: Optional
     details: >-
-      Pay with [Cash](https://awesome-privacy.xyz/finance/other-payment-methods/cash) for local and everyday purchases to avoid financial profiling by institutions.
+      Pay with [Cash](https://en.wikipedia.org/wiki/Cash) for local and everyday purchases to avoid financial profiling by institutions.
 
   - point: Use Cryptocurrency for Online Transactions
     priority: Advanced
     details: >-
       Most cryptocurrencies, like Bitcoin, record every transaction on a public ledger, and exchanges tie
       purchases to your identity. Privacy-focused coins like
-      [Monero](https://awesome-privacy.xyz/finance/cryptocurrencies/monero) help with this, but have a
+      [Monero](https://www.getmonero.org) help with this, but have a
       steeper learning curve.
 
   - point: Store Crypto Securely
     priority: Advanced
     details: >-
       Securely store cryptocurrencies using offline wallet generation, hardware wallets
-      like [Trezor](https://awesome-privacy.xyz/finance/crypto-wallets/trezor) or
+      like [Trezor](https://trezor.io) or
       [ColdCard](https://coldcard.com), or
       consider long-term storage solutions like
-      [CryptoSteel](https://awesome-privacy.xyz/finance/crypto-wallets/cryptosteel).
+      [CryptoSteel](https://cryptosteel.com).
 
   - point: Buy Crypto Anonymously
     priority: Advanced
     details: >-
       Purchase cryptocurrencies without linking to your identity through services
-      like [Bisq](https://awesome-privacy.xyz/finance/crypto-exchanges/bisq), or Bitcoin ATMs.
+      like [Bisq](https://bisq.network), or Bitcoin ATMs.
 
   - point: Tumble/ Mix Coins
     priority: Advanced
@@ -1737,17 +1737,17 @@
   color: purple
   softwareLinks:
   - title: Virtual Credit Cards
-    url: https://github.com/Lissy93/awesome-privacy#virtual-credit-cards
+    url: https://en.wikipedia.org/wiki/Virtual_card
   - title: Cryptocurrencies
-    url: https://github.com/Lissy93/awesome-privacy#cryptocurrencies
+    url: https://en.wikipedia.org/wiki/Cryptocurrency
   - title: Crypto Wallets
-    url: https://github.com/Lissy93/awesome-privacy#crypto-wallets
+    url: https://en.wikipedia.org/wiki/Cryptocurrency_wallet
   - title: Crypto Exchanges
-    url: https://github.com/Lissy93/awesome-privacy#crypto-exchanges
+    url: https://en.wikipedia.org/wiki/Cryptocurrency_exchange
   - title: Other Payment Methods
-    url: https://github.com/Lissy93/awesome-privacy#other-payment-methods
+    url: https://en.wikipedia.org/wiki/Payment_system
   - title: Budgeting Tools
-    url: https://github.com/Lissy93/awesome-privacy#budgeting-tools
+    url: https://actualbudget.org
 
 - title: Human Aspect
   slug: human-aspect
@@ -1798,7 +1798,7 @@
     priority: Essential
     details: >-
       Only download software from legitimate sources and check files with tools
-      like [Virus Total](https://awesome-privacy.xyz/security-tools/online-tools/virus-total) before installation.
+      like [Virus Total](https://www.virustotal.com) before installation.
 
   - point: Store personal data securely
     priority: Essential

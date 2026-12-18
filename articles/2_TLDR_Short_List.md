@@ -1,4 +1,4 @@
-# Personal Cyber Security | TLDR [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com) [![License](https://img.shields.io/badge/LICENSE-CC_BY_4.0-00a2ff?&style=flat-square)](https://creativecommons.org/licenses/by/4.0/)[![Contributors](https://img.shields.io/github/contributors/lissy93/personal-security-checklist?color=%23ffa900&style=flat-square)](/articles/ATTRIBUTIONS.md#contributors-)
+# Personal Cyber Security | TLDR
 
 #### Contents
 - [Personal Security Checklist](#personal-security-checklist)
@@ -7,12 +7,12 @@
 
 ## PERSONAL SECURITY CHECKLIST
 
-> This checklist of privacy and security tips, is a summarized version of [The Complete Personal Security Checklist](https://github.com/Lissy93/personal-security-checklist/blob/master/CHECKLIST.md). It lays out the most essential steps you should take to protect your digital life.
+> This checklist of privacy and security tips, is a summarized version of [The Complete Personal Security Checklist](/checklist/). It lays out the most essential steps you should take to protect your digital life.
 
 ### Authentication
 - Use a long, strong and unique password for each of your accounts (see [HowSecureIsMyPassword.net](https://howsecureismypassword.net))
-- Use a secure [password manager](https://github.com/Lissy93/awesome-privacy#password-managers), to encrypt, store and fill credentials, such as [BitWarden](https://bitwarden.com) or [KeePass](https://keepass.info) / [KeePassXC](https://keepassxc.org)
-- Enable 2-Factor authentication where available, and use an [authenticator app](https://github.com/Lissy93/awesome-privacy#2-factor-authentication) or [hardware token](/articles/6_Privacy_and-Security_Gadgets.md#fido-u2f-keys)
+- Use a secure [password manager](https://keepassxc.org), to encrypt, store and fill credentials, such as [BitWarden](https://bitwarden.com) or [KeePass](https://keepass.info) / [KeePassXC](https://keepassxc.org)
+- Enable 2-Factor authentication where available, and use an [authenticator app](https://getaegis.app) or [hardware token](/article/privacy-gadgets/#fido-u2f-keys)
 - When you enable multi-factor authentication, you will usually be given several codes that you can use if your 2FA method is lost, broken or unavailable. You should store these on paper or in a safe place on disk (e.g. in offline storage or as in an encrypted file/drive).
 - Sign up for breach alerts (with [Mozilla Monitor](https://monitor.mozilla.org) or [HaveIBeenPwned](https://haveibeenpwned.com)), and update passwords of compromised accounts
 
@@ -23,9 +23,9 @@
 - Block invasive 3rd-party trackers and ads using an extension like [Privacy Badger](https://privacybadger.org) or [uBlock](https://github.com/gorhill/uBlock)
 - Keep your browser up-to-date, explore the privacy settings and remove unnecessary add-ons/ extensions
 - Consider using compartmentalization to separate different areas of your browsing (such as work, social, shopping etc), in order to reduce tracking. This can be done with [Firefox Containers](https://support.mozilla.org/en-US/kb/containers), or by using separate browsers or browser profiles
-- Don't allow your browser to save your passwords or auto-fill personal details (instead use a [password manager](https://github.com/Lissy93/awesome-privacy#password-managers), and [disable your browsers own auto-fill](https://www.computerhope.com/issues/ch001377.htm))
+- Don't allow your browser to save your passwords or auto-fill personal details (instead use a [password manager](https://keepassxc.org), and [disable your browsers own auto-fill](https://www.computerhope.com/issues/ch001377.htm))
 - Clear your cookies, session data and cache regularly. An extension such as [Cookie-Auto-Delete](https://github.com/Cookie-AutoDelete/Cookie-AutoDelete) can be used to automate this
-- Don't sign into your browser, as it can link further data to your identity. If you need to, you can use an open source [bookmark sync](https://github.com/Lissy93/awesome-privacy#browser-sync) app
+- Don't sign into your browser, as it can link further data to your identity. If you need to, you can use an open source [bookmark sync](https://www.mozilla.org/firefox/features/sync/) app
 - Consider using [Decentraleyes](https://decentraleyes.org) to decrease the number of trackable CDN requests your device makes
 - Test your browser using a tool like [Panopticlick](https://panopticlick.eff.org) to ensure there are no major issues. [BrowserLeaks](https://browserleaks.com) and [Am I Unique](https://amiunique.org/fingerprint) are also useful for exploring what device info you are exposing to websites
 - For anonymous browsing use [The Tor Browser](https://www.torproject.org/), and avoid logging into any of your personal accounts
@@ -53,27 +53,27 @@ It's important to protect your email account, as if a hacker gains access to it 
 
 
 ### Secure Messaging
-- Use a [secure messaging app](https://github.com/Lissy93/awesome-privacy#encrypted-messaging) that is both fully open source and end-to-end encrypted with perfect forward secrecy (e.g. [Signal](https://www.signal.org/))
+- Use a [secure messaging app](https://signal.org) that is both fully open source and end-to-end encrypted with perfect forward secrecy (e.g. [Signal](https://www.signal.org/))
 - Ensure that both your device, and that of your recipient(s) is secure (free from malware, encrypted and has a strong password)
 - Disable cloud services, such as web app companion or cloud backup feature, both of which increases attack surface
 - Strip meta data from media before sharing, as this can lead to unintentionally revealing more data than you intended
 - Verify your recipient is who they claim to be, either physically or cryptographically by using an app that offers contact verification
 - Avoid SMS, but if you must use it then encrypt your messages
-- Opt for a stable and actively maintained messaging platform, that is backed by reputable developers and have a transparent revenue model or are able to account for where funding has originated from. It should ideally be based in a friendly jurisdiction and have undergone an independent security audit. 
-- In some situations, it may be appropriate to use an app that supports disappearing messages, and/ or allows for anonymous sign up (without any PII: phone number, email address etc). A [decentralized platform](https://github.com/Lissy93/awesome-privacy#p2p-messaging) can offer additional security and privacy benefits in some circumstances, as there is no single entity governing it, e.g. [Matrix](https://matrix.org/), [Session](https://getsession.org/), [Tox](https://tox.chat/) or [Briar](https://briarproject.org/)
+- Opt for a stable and actively maintained messaging platform, that is backed by reputable developers and have a transparent revenue model or are able to account for where funding has originated from. It should ideally be based in a friendly jurisdiction and have undergone an independent security audit.
+- In some situations, it may be appropriate to use an app that supports disappearing messages, and/ or allows for anonymous sign up (without any PII: phone number, email address etc). A [decentralized platform](https://briarproject.org) can offer additional security and privacy benefits in some circumstances, as there is no single entity governing it, e.g. [Matrix](https://matrix.org/), [Session](https://getsession.org/), [Tox](https://tox.chat/) or [Briar](https://briarproject.org/)
 
 
 ### Networking
-- Use a reputable VPN to keep your IP protected and reduce the amount of browsing data your ISP can log, but understand their [limitations](https://github.com/Lissy93/awesome-privacy#virtual-private-networks).  Good options include [ProtonVPN](https://protonvpn.com) and [Mullvad](https://mullvad.net)
+- Use a reputable VPN to keep your IP protected and reduce the amount of browsing data your ISP can log, but understand their [limitations](https://www.wireguard.com).  Good options include [ProtonVPN](https://protonvpn.com) and [Mullvad](https://mullvad.net)
 - Change your routers default password. Anyone connected to your WiFi is able to listen to network traffic, so in order to prevent people you don't know from connecting, use WPA2 and set a strong password.
-- Use a [secure DNS](https://awesome-privacy.xyz/networking/dns-providers) provider, such as [Cloudflare's 1.1.1.1](https://1.1.1.1/dns/), [Quad9](https://quad9.net) or [AdGuard DNS](https://adguard-dns.io), to reduce tracking. Ideally configure this on your router, but if that's not possible, then it can be done on each device. 
+- Use a [secure DNS](https://quad9.net) provider, such as [Cloudflare's 1.1.1.1](https://1.1.1.1/dns/), [Quad9](https://quad9.net) or [AdGuard DNS](https://adguard-dns.io), to reduce tracking. Ideally configure this on your router, but if that's not possible, then it can be done on each device.
 
 
 ### Backups
 - Keep encrypted backups of your important data, and test that you can restore them. This protects you from ransomware, theft or damage
 
 
-**📜 See More**: [The Complete Personal Security Checklist](https://github.com/Lissy93/personal-security-checklist/blob/master/CHECKLIST.md)
+**📜 See More**: [The Complete Personal Security Checklist](/checklist/)
 
 ----
 
@@ -126,7 +126,7 @@ Switch to alternative open-source, privacy-respecting apps and services, which w
 - Blogging: [Write Freely].
 - Calendar/ Contacts Sync: [ETE Sync]
 
-📜 **See More**: [Complete List of Privacy-Respecting Software](https://github.com/Lissy93/awesome-privacy)
+📜 **See More**: [Complete List of Privacy-Respecting Software](/article/privacy-software/)
 
 ----
 
@@ -142,33 +142,11 @@ There are also some gadgets that can help improve your physical and digital secu
 - **Paranoid Gadgets!** [Hunter-Cat]- Card-skim detector | [Adversarial Fashion]- Anti-facial-recognition clothing | [DSTIKE Deauth Detector] - Detect deauth attacks, from [Spacehuhn] | [Reflectacles]- Anti-surveillance glasses | [Armourcard]- Active RFID jamming
 
 
-There's no need to spend money - Most of these products can be made at home with open source software. Here's a list of [DIY Security Gadgets](/articles/6_Privacy_and-Security_Gadgets.md#diy-security-products).
+There's no need to spend money - Most of these products can be made at home with open source software. Here's a list of [DIY Security Gadgets](/article/privacy-gadgets/#diy-security-products).
 
-📜 **See More**: [Privacy and Security Gadgets](/articles/6_Privacy_and-Security_Gadgets.md)
-
-----
-
-*Thanks for visiting, hope you found something useful here :) Contributions are welcome, and much appreciated - to propose an edit [raise an issue](https://github.com/Lissy93/personal-security-checklist/issues/new/choose), or [open a PR](https://github.com/Lissy93/personal-security-checklist/pull/new/master). See: [`CONTRIBUTING.md`](/.github/CONTRIBUTING.md).*
+📜 **See More**: [Privacy and Security Gadgets](/article/privacy-gadgets/)
 
 ----
-
-Found this helpful? Consider sharing, to help others improve their digital security 😇
-
-[![Share on Twitter](https://img.shields.io/badge/Share-Twitter-17a2f3?style=flat-square&logo=Twitter)](http://twitter.com/share?text=Check%20out%20the%20Personal%20Cyber%20Security%20Checklist-%20an%20ultimate%20list%20of%20tips%20for%20protecting%20your%20digital%20security%20and%20privacy%20in%202020%2C%20with%20%40Lissy_Sykes%20%F0%9F%94%90%20%20%F0%9F%9A%80&url=https://github.com/Lissy93/personal-security-checklist)
-[![Share on LinkedIn](https://img.shields.io/badge/Share-LinkedIn-0077b5?style=flat-square&logo=LinkedIn)](
-http://www.linkedin.com/shareArticle?mini=true&url=https://github.com/Lissy93/personal-security-checklist&title=The%20Ultimate%20Personal%20Cyber%20Security%20Checklist&summary=%F0%9F%94%92%20A%20curated%20list%20of%20100%2B%20tips%20for%20protecting%20digital%20security%20and%20privacy%20in%202020&source=https://github.com/Lissy93)
-[![Share on Facebook](https://img.shields.io/badge/Share-Facebook-4267b2?style=flat-square&logo=Facebook)](https://www.linkedin.com/shareArticle?mini=true&url=https%3A//github.com/Lissy93/personal-security-checklist&title=The%20Ultimate%20Personal%20Cyber%20Security%20Checklist&summary=%F0%9F%94%92%20A%20curated%20list%20of%20100%2B%20tips%20for%20protecting%20digital%20security%20and%20privacy%20in%202020&source=)
-[![Share on Mastodon](https://img.shields.io/badge/Share-Mastodon-56a7e1?style=flat-square&logo=Mastodon)](https://mastodon.social/web/statuses/new?text=Check%20out%20the%20Ultimate%20Personal%20Cyber%20Security%20Checklist%20by%20%40Lissy93%20on%20%23GitHub%20%20%F0%9F%94%90%20%E2%9C%A8)
-
-
-
-
-
-*Licensed under [Creative Commons, CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © [Alicia Sykes](https://aliciasykes.com) 2020*
-
-<a href="https://twitter.com/intent/follow?screen_name=Lissy_Sykes">
-  <img src="https://img.shields.io/twitter/follow/Lissy_Sykes?style=social&logo=twitter" alt="Follow Alicia Sykes on Twitter">
-</a>
 
 
 [//]: # (SECURITY SOFTWARE LINKS)
@@ -206,7 +184,7 @@ http://www.linkedin.com/shareArticle?mini=true&url=https://github.com/Lissy93/pe
 [Qwant]: https://www.qwant.com
 [SearXNG]: https://github.com/searxng/searxng
 
-[VPN Warning Note]: https://github.com/Lissy93/awesome-privacy#virtual-private-networks
+[VPN Warning Note]: https://www.wireguard.com
 
 [//]: # (PRODUCTIVITY SOFTWARE LINKS)
 [NextCloud]: https://nextcloud.com
@@ -246,7 +224,7 @@ http://www.linkedin.com/shareArticle?mini=true&url=https://github.com/Lissy93/pe
 [Daedalus]: https://f-droid.org/packages/org.itxtech.daedalus/
 [Brevent]: https://play.google.com/store/apps/details?id=me.piebridge.brevent
 [Greenify]: https://play.google.com/store/apps/details?id=com.oasisfeng.greenify
-[Tor Browser]: https://play.google.com/store/apps/details?id=org.torproject.torbrowser 
+[Tor Browser]: https://play.google.com/store/apps/details?id=org.torproject.torbrowser
 [PortDroid]: https://play.google.com/store/apps/details?id=com.stealthcopter.portdroid
 [SysLog]: https://play.google.com/store/apps/details?id=com.tortel.syslog
 [Dexplorer]: https://play.google.com/store/apps/details?id=com.dexplorer
@@ -284,4 +262,3 @@ http://www.linkedin.com/shareArticle?mini=true&url=https://github.com/Lissy93/pe
 [Adversarial Fashion]: https://adversarialfashion.com
 [Reflectacles]: https://www.reflectacles.com
 [Spacehuhn]: https://github.com/spacehuhn/DeauthDetector
-
