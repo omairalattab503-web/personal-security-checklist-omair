@@ -86,3 +86,4 @@ restrict,command="bash /home/deploy/nexaryx/docker/deploy.sh" ssh-ed25519 REPLAC
 ```bash
 echo 'sha256:REPLACE_WITH_64_HEX_DIGITS' | bash ~/nexaryx/docker/deploy.sh
 ```
+تتوفّر نسخة من الصورة المختبرة لمدة سبعة أيام في قسم Artifacts داخل تشغيل المسار على master. بعد فك ملف ZIP، استخدم docker load -i studio.tar.gz لتحميل الصورة المحلية باسم nexaryx-studio:ci.
