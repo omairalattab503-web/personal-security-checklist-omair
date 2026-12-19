@@ -1,4 +1,20 @@
-import { marked } from 'marked';
+import { Marked } from 'marked';
+import { toneToken } from './tone.mjs';
+const marked = new Marked({
+  extensions: [
+    {
+      name: 'tone',
+      level: 'inline',
+      start: (src) => src.indexOf('=='),
+      tokenizer(src) {
+        return toneToken(src, this.lexer);
+      },
+      renderer(token) {
+        return '<span class="ink-' + token.tone + '">' + this.parser.parseInline(token.tokens) + '</span>';
+      },
+    },
+  ],
+});
 export function render(text = '') {
   const renderer = new marked.Renderer();
   renderer.html = ({ text }) =>

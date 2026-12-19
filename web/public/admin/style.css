@@ -731,3 +731,146 @@ main {
     padding-inline: 7px;
   }
 }
+#account {
+  background: #151518;
+  color: #f6f4ef;
+  border: 1px solid #56472e;
+  border-radius: 20px;
+  padding: clamp(16px, 4vw, 30px);
+  width: min(560px, 94%);
+  max-height: 90dvh;
+  overflow: auto;
+}
+#account::backdrop {
+  background: #000c;
+}
+#account .row,
+#dashboard .hero > .row {
+  flex-wrap: wrap;
+}
+#account .row {
+  justify-content: space-between;
+  gap: 7px;
+}
+#account button {
+  font-size: 14px;
+  padding: 9px 11px;
+}
+#accountTabs button {
+  flex: auto;
+}
+#accountTabs [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: #302719;
+}
+#account label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+#account input:not([type='checkbox']),
+#account .gold {
+  width: 100%;
+}
+#account .reveal {
+  display: flex;
+  align-items: center;
+}
+#account input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+#account p,
+#rating {
+  font-size: 14px;
+  color: #c1c1c7;
+}
+#account #factorStatus {
+  color: var(--gold);
+}
+#account #securityError {
+  color: #ffaaa3;
+  margin-bottom: 0;
+}
+#strength {
+  width: 38%;
+  margin-inline-end: 10px;
+}
+#qr,
+#manualKey,
+#codes {
+  display: block;
+  margin: 10px auto;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#manualKey,
+#codes {
+  padding: 12px;
+  background: #0e0e11;
+  border-radius: 10px;
+  color: var(--gold);
+  user-select: all;
+}
+#format button,
+#format select {
+  gap: 6px;
+  min-height: 36px;
+  font-size: 14px;
+  padding: 5px 9px;
+}
+#format svg {
+  width: 16px;
+  height: 16px;
+}
+#format button:focus-visible,
+#account button:focus-visible {
+  outline: 2px solid var(--gold);
+}
+#visual .tiptap,
+#result {
+  overflow-x: auto;
+}
+#visual pre,
+#result pre {
+  direction: ltr;
+  text-align: left;
+}
+:is(#visual, #result) table {
+  width: 100%;
+  border-collapse: collapse;
+}
+:is(#visual, #result) :is(th, td) {
+  padding: 8px;
+  border: 1px solid #57575d;
+  min-width: 72px;
+}
+:is(#visual, #result) th,
+#visual .selectedCell {
+  background: #302719;
+  color: var(--gold);
+}
+@media (max-width: 740px) {
+  #dashboard .hero #settings {
+    flex-basis: 100%;
+  }
+  #format button,
+  #format select {
+    min-height: 40px;
+  }
+}
+.ink-gold {
+  color: var(--gold);
+}
+.ink-green {
+  color: #70dbae;
+}
+.ink-rose {
+  color: #ff9eae;
+}
+.ink-blue {
+  color: #92c8ff;
+}

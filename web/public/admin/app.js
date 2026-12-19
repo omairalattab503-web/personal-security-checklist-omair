@@ -1,5 +1,6 @@
 import { locale, tr, translatePage } from './i18n.js';
 translatePage();
+import { setupAccount } from './account.js';
 import { format } from './format.mjs';
 const $ = (id) => document.getElementById(id);
 const all = (selector) => document.querySelectorAll(selector);
@@ -163,18 +164,21 @@ function updateCount() {
   $('count').textContent = words.toLocaleString(locale) + tr(' كلمة');
 }
 $('body').oninput = updateCount;
-for (const button of all('[data-format]')) {
-  button.onclick = () => {
-    if (visual) return visual.format(button.dataset.format);
-    const body = $('body');
-    const { selectionStart: start, selectionEnd: end, value } = body;
-    const { text, from, to } = format(value, start, end, button.dataset.format, lang);
-    body.focus();
-    body.setRangeText(text, start, end);
-    body.setSelectionRange(from, to);
-    body.dispatchEvent(new Event('input', { bubbles: true }));
-  };
+function applyFormat(mode, tone) {
+  if (visual) return visual.format(mode, tone);
+  const body = $('body');
+  const { selectionStart: start, selectionEnd: end, value } = body;
+  const { text, from, to } = format(value, start, end, mode, lang, tone);
+  body.focus();
+  body.setRangeText(text, start, end);
+  body.setSelectionRange(from, to);
+  body.dispatchEvent(new Event('input', { bubbles: true }));
 }
+$('ink').onchange = () => {
+  applyFormat('tone', $('ink').value);
+  $('ink').value = 'pick';
+};
+for (const b of all('[data-format]')) b.onclick = () => applyFormat(b.dataset.format);
 function collect() {
   for (const key of fields) record[lang][key] = $(key).value;
   record.priority = $('level').value;
@@ -270,8 +274,8 @@ function write(action, automatic = false) {
 $('login').onsubmit = (e) => {
   e.preventDefault();
   run(async () => {
-    await api($('login').dataset.action, { password: $('password').value });
-    $('password').value = '';
+    await api($('login').dataset.action, { password: $('password').value, code: $('loginCode').value.trim() });
+    $('password').value = $('loginCode').value = '';
     await refresh();
   });
 };
@@ -349,7 +353,9 @@ window.onbeforeunload = (e) => {
   }
 };
 run(async () => {
-  const { logged, setup } = await api('status');
+  const { logged, setup, twoFactor } = await api('status');
+  $('loginFactor').hidden = !twoFactor;
+  $('loginCode').required = twoFactor;
   if (logged) return refresh();
   $('login').hidden = false;
   $('login').dataset.action = setup ? 'setup' : 'login';
@@ -376,6 +382,7 @@ function mountVisual() {
   const current = ++generation;
   visual?.destroy();
   visual = null;
+  for (const b of all('[data-table]')) b.hidden = true;
   for (const button of all('[data-format]')) button.removeAttribute('aria-pressed');
   $('visual').hidden = true;
   $('body').hidden = false;
@@ -498,3 +505,36 @@ $('locale').onclick = async () => {
   localStorage.setItem('studio-language', locale === 'ar' ? 'en' : 'ar');
   location.reload();
 };
+
+setupAccount(api, message);
+const tools = {
+  heading: ['M4 5v14M14 5v14M4 12h10M17 13q3-3 4 0t-4 6h5', 'حوّل السطر إلى عنوان فرعي'],
+  bold: ['M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z', 'أبرز النص المحدد بخط عريض'],
+  italic: ['M10 4h9M5 20h9M15 4 9 20', 'اجعل النص مائلًا'],
+  list: ['M4 6h1m-1 6h1m-1 6h1M9 6h11M9 12h11M9 18h11', 'أنشئ قائمة نقطية'],
+  ordered: ['M3 5l1-1v5M3 15q3-2 3 0l-3 4h3M10 7h10M10 17h10', 'أنشئ قائمة مرقمة'],
+  quote: ['M4 6h6v7l-4 5m4-6H4V6m10 0h6v7l-4 5m4-6h-6V6', 'ميّز فقرة مقتبسة'],
+  link: ['M10 14l4-4m-5 1 5-5a4 4 0 0 1 6 6l-2 2m-9-4-5 5a4 4 0 0 0 6 6l5-5', 'أضف رابطًا للنص المحدد'],
+  code: ['M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16', 'نسّق أمرًا داخل السطر'],
+  block: ['M3 4h18v16H3zM6 9l3 3-3 3m6 0h5', 'أدرج كتلة برمجية متعددة الأسطر'],
+  table: ['M3 4h18v16H3zM3 10h18M3 15h18M12 10v10', 'أدرج جدولًا بعمودين'],
+  upload: ['M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8h1', 'ارفع صورة من جهازك'],
+};
+for (const button of all('#format button')) {
+  const tool = tools[button.dataset.format || button.id];
+  if (!tool) {
+    button.title = button.textContent;
+    continue;
+  }
+  const [path, label] = tool;
+  button.title = tr(label);
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  const stroke = document.createElementNS(icon.namespaceURI, 'path');
+  stroke.setAttribute('d', path);
+  icon.append(stroke);
+  button.prepend(icon);
+}
+$('mode').title = tr('بدّل بين التحرير المرئي وMarkdown');
+$('ink').title = tr('حدّد النص ثم اختر لونه');

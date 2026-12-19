@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { once } from 'node:events';
 import sharp from 'sharp';
+import { TOTP } from 'otpauth';
 const origin = 'http://127.0.0.1:5198';
 const data = mkdtempSync(join(tmpdir(), 'nexaryx-test-'));
 let cookie = '';
@@ -38,7 +39,32 @@ try {
     return res.text();
   }
   await api('backup', {}, 401);
-  await api('setup', { password: randomUUID() });
+  const password = randomUUID(),
+    next = randomUUID();
+  await api('setup', { password });
+  const oldCookie = cookie;
+  await api('password', { password, next });
+  assert.notEqual(oldCookie, cookie);
+  cookie = oldCookie;
+  await api('list', {}, 401);
+  await api('login', { password }, 401);
+  await api('login', { password: next });
+  const { secret } = await api('enroll', { password: next });
+  const code = new TOTP({ secret }).generate();
+  const { codes } = await api('enable', { password: next, code });
+  assert.equal((await api('status')).twoFactor, true);
+  assert(!JSON.stringify(await api('backup')).includes(secret));
+  await api('logout');
+  await api('login', { password: next }, 401);
+  await api('login', { password: next, code }, 401);
+  await api('login', { password: next, code: codes[0] });
+  await api('logout-all', { password: next, code: codes[1] });
+  await api('list', {}, 401);
+  await api('login', { password: next, code: codes[0] }, 401);
+  await api('login', { password: next, code: codes[2] });
+  await api('disable', { password: next, code: codes[3] });
+  assert.equal((await api('status')).twoFactor, false);
+  console.log('Password, session invalidation, two-factor login and single-use recovery OK');
   const routes = [...(await get('/sitemap.xml')).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
   const titles = new Set();
   for (const path of routes) {

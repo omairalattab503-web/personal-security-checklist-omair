@@ -29,7 +29,7 @@ RUN yarn build.client && yarn build.preview && node admin/build-visual.mjs --wri
 # Only install the dependencies used by the renderer and admin server.
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,sharing=locked \
     mkdir /runtime && cp yarn.lock /runtime/ && \
-    node -e "const p=require('./package.json'), d={...p.dependencies,...p.devDependencies}; require('fs').writeFileSync('/runtime/package.json', JSON.stringify({dependencies:Object.fromEntries(['sharp','js-yaml','marked','undici'].map(k=>[k,d[k]]))}))" && \
+    node -e "const p=require('./package.json'), d={...p.dependencies,...p.devDependencies}; require('fs').writeFileSync('/runtime/package.json', JSON.stringify({dependencies:Object.fromEntries(['sharp','js-yaml','marked','undici','otpauth','qrcode'].map(k=>[k,d[k]]))}))" && \
     cd /runtime && yarn install --production --frozen-lockfile --non-interactive --ignore-scripts
 
 FROM alpine:3.24 AS studio
@@ -42,7 +42,7 @@ COPY --from=studio-build /app/web/dist dist
 COPY --from=studio-build /app/web/server server
 COPY personal-security-checklist.yml /app/
 COPY articles /app/articles
-COPY web/src/data/articles.json web/src/data/checklist.ar.json web/src/data/markdown.mjs src/data/
+COPY web/src/data/articles.json web/src/data/checklist.ar.json web/src/data/markdown.mjs web/src/data/tone.mjs src/data/
 COPY web/admin/*.mjs admin/
 COPY docker/health.mjs health.mjs
 ENV NEXARYX_CONTAINER=1 NEXARYX_PREBUILT=1 NEXARYX_DATA=/data PORT=8080

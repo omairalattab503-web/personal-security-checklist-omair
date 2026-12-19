@@ -34,6 +34,12 @@
               autocomplete="current-password"
               required
               maxlength="256" /></label
+          ><label hidden id="loginFactor"
+            >رمز التطبيق أو رمز الاسترداد<input
+              id="loginCode"
+              dir="ltr"
+              autocomplete="one-time-code"
+              maxlength="64" /></label
           ><button class="gold" id="enter">تسجيل الدخول</button>
         </form>
       </section>
@@ -44,9 +50,10 @@
             <h1>إدارة المحتوى</h1>
           </div>
           <div class="row">
-            <input type="file" id="restoreFile" accept=".json,application/json" hidden /><button id="restore">
-              استعادة</button
-            ><button id="backup">نسخة احتياطية</button><button id="add" class="gold">＋ مقال جديد</button>
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden /><button id="settings">
+              <svg aria-hidden="true"><use href="/icons.svg#lock" /></svg>إعدادات الحساب</button
+            ><button id="restore">استعادة</button><button id="backup">نسخة احتياطية</button
+            ><button id="add" class="gold">＋ مقال جديد</button>
           </div>
         </div>
         <section class="stats" aria-label="إحصائيات الزيارات">
@@ -113,7 +120,21 @@
                 <button data-format="list">قائمة</button>
                 <button data-format="quote">اقتباس</button>
                 <button data-format="link">رابط</button>
-                <button data-format="code" dir="ltr">Code</button><button id="upload">＋ صورة</button>
+                <button data-format="italic">مائل</button><button data-format="ordered">ترقيم</button>
+                <button data-format="code">كود</button><button data-format="block">كتلة كود</button>
+                <button data-format="table">جدول</button>
+                <select id="ink" aria-label="لون النص">
+                  <option value="pick">لون النص</option>
+                  <option value="gold">ذهبي</option>
+                  <option value="green">أخضر</option>
+                  <option value="blue">أزرق</option>
+                  <option value="rose">وردي</option>
+                  <option value="">افتراضي</option>
+                </select>
+                <button data-format="row" data-table hidden>أضف صفًا</button
+                ><button data-format="column" data-table hidden>أضف عمودًا</button
+                ><button data-format="removeTable" data-table hidden>حذف الجدول</button
+                ><button id="upload">＋ صورة</button>
               </div>
               <div id="visual" hidden></div>
               <textarea id="body" rows="14" aria-describedby="count"></textarea>
@@ -140,6 +161,68 @@
         </div>
       </section>
     </main>
+    <dialog id="account" aria-labelledby="accountTitle">
+      <div class="row">
+        <h2 id="accountTitle">إعدادات الحساب</h2>
+        <button id="closeAccount" aria-label="إغلاق">×</button>
+      </div>
+      <p id="factorStatus"></p>
+      <div id="accountTabs" class="row">
+        <button data-account="password">تغيير كلمة المرور</button>
+        <button data-account="factor">المصادقة الثنائية</button>
+        <button data-account="logout-all">الخروج من كل الأجهزة</button>
+      </div>
+      <form id="security">
+        <label
+          >كلمة المرور الحالية<input
+            id="current"
+            type="password"
+            dir="ltr"
+            autocomplete="current-password"
+            required
+            maxlength="256"
+        /></label>
+        <div id="newFields">
+          <label
+            >كلمة المرور الجديدة<input
+              id="nextPassword"
+              type="password"
+              dir="ltr"
+              autocomplete="new-password"
+              minlength="14"
+              maxlength="256"
+              required
+          /></label>
+          <meter id="strength" min="0" max="4" value="0"></meter><span id="rating"></span>
+          <label
+            >تأكيد كلمة المرور<input
+              id="repeatPassword"
+              type="password"
+              dir="ltr"
+              autocomplete="new-password"
+              required
+              maxlength="256"
+          /></label>
+        </div>
+        <label class="reveal"><input type="checkbox" id="showPassword" />إظهار كلمات المرور</label>
+        <div id="pair" hidden>
+          <p>امسح الرمز بتطبيق المصادقة أو أدخل المفتاح يدويًا خلال 10 دقائق.</p>
+          <img id="qr" alt="QR" width="200" height="200" /><code id="manualKey" dir="ltr"></code>
+        </div>
+        <label hidden id="verifyLabel"
+          ><span id="verifyTitle"></span><input id="verify" dir="ltr" autocomplete="one-time-code" maxlength="64"
+        /></label>
+        <p id="securityHint"></p>
+        <button class="gold" id="applySecurity"></button>
+      </form>
+      <section hidden id="recovery">
+        <h3>رموز الاسترداد</h3>
+        <p>احفظها الآن في مكان خاص. لن تظهر مجددًا، ويُستخدم كل رمز مرة واحدة بدل رمز التطبيق.</p>
+        <pre dir="ltr" id="codes"></pre>
+        <button id="savedCodes" class="gold">حفظت الرموز</button>
+      </section>
+      <p role="alert" id="securityError"></p>
+    </dialog>
     <dialog id="picture" aria-labelledby="pictureHeading">
       <form method="dialog">
         <h2 id="pictureHeading">إدراج صورة</h2>

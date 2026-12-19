@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { randomBytes, scryptSync, scrypt, timingSafeEqual } from 'node:crypto';
+import { createAccount } from './account.mjs';
+import { randomBytes } from 'node:crypto';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import {
@@ -36,18 +37,6 @@ function save(name, value) {
   writeFileSync(file + '.tmp', JSON.stringify(value), { mode: 0o600 });
   renameSync(file + '.tmp', file);
 }
-function hash(password) {
-  check(
-    typeof password === 'string' && password.length >= 14 && password.length <= 256,
-    'اختر كلمة مرور من 14 إلى 256 حرفًا',
-  );
-  const salt = random();
-  return { salt, key: scryptSync(password, salt, 64).toString('hex') };
-}
-const auth = production
-  ? hash(readFileSync(process.env.ADMIN_PASSWORD_FILE || '/run/secrets/admin_password', 'utf8').trim())
-  : load('auth.json', null);
-let credentials = auth;
 let state = load('content.json', { revision: 0, updates: [], drafts: [] });
 const root = resolve('dist');
 const media = storage(data);
@@ -59,9 +48,10 @@ if (process.env.NEXARYX_PREBUILT !== '1') {
     await promisify(execFile)(process.execPath, [vite, 'build', ...args], { timeout: 240000, maxBuffer: 8000000 });
   }
 }
-const visual = process.env.NEXARYX_CONTAINER === '1'
-  ? readFileSync(join(root, 'admin/visual.js'))
-  : (await import('./build-visual.mjs')).default;
+const visual =
+  process.env.NEXARYX_CONTAINER === '1'
+    ? readFileSync(join(root, 'admin/visual.js'))
+    : (await import('./build-visual.mjs')).default;
 const { default: app } = await import('../server/entry.preview.mjs');
 // Match the asset set to this renderer even if a later build replaces dist.
 const assets = new Map();
@@ -114,7 +104,15 @@ function commit(next) {
 }
 const sessions = new Map();
 const cookie = production ? '__Host-nexaryx' : 'nexaryx';
-let attempts = [];
+const account = createAccount({
+  initial: load('auth.json', null),
+  persist: (value) => save('auth.json', value),
+  bootstrap: production
+    ? readFileSync(process.env.ADMIN_PASSWORD_FILE || '/run/secrets/admin_password', 'utf8').trim()
+    : undefined,
+  host: new URL(origin).host,
+  sessions,
+});
 async function api(req, res, path) {
   const send = (obj) => res.end(JSON.stringify(obj));
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -163,29 +161,18 @@ async function api(req, res, path) {
         (value ? 28800 : 0) +
         (production ? '; Secure' : ''),
     );
-  if (path === 'status') return send({ setup: !credentials, logged: sessions.has(token) });
-  if (path === 'login' || path === 'setup') {
-    attempts = attempts.filter((t) => now - t < 60000);
-    check(attempts.length < 8, 'انتظر دقيقة قبل إعادة المحاولة', 429);
-    attempts.push(now);
-    if (path === 'setup') {
-      check(!production && !credentials, 'تم إعداد الحساب', 403);
-      const created = hash(input.password);
-      save('auth.json', created);
-      credentials = created;
-    } else {
-      check(
-        credentials && typeof input.password === 'string' && input.password.length <= 256,
-        'كلمة المرور غير صحيحة',
-        401,
-      );
-      const key = await promisify(scrypt)(input.password, credentials.salt, 64);
-      check(timingSafeEqual(key, Buffer.from(credentials.key, 'hex')), 'كلمة المرور غير صحيحة', 401);
+  if (path === 'status') return send({ ...account.status(), logged: sessions.has(token) });
+  if (['login', 'setup', 'password', 'enable', 'disable', 'enroll', 'logout-all'].includes(path)) {
+    if (!['login', 'setup'].includes(path)) check(sessions.has(token), 'انتهت الجلسة. سجّل الدخول مجددًا', 401);
+    const result = await account.action(path, input, token);
+    if (path === 'enroll') return send(result);
+    if (path === 'logout-all') setCookie('');
+    else {
+      const id = random();
+      sessions.set(id, Date.now() + 28800000);
+      setCookie(id);
     }
-    const id = random();
-    sessions.set(id, now + 28800000);
-    setCookie(id);
-    return send({});
+    return send(result);
   }
   if (path === 'logout') {
     sessions.delete(token);
@@ -275,7 +262,7 @@ createServer(async (req, res) => {
     if (path.startsWith('/admin/')) {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       );
       res.setHeader('X-Robots-Tag', 'noindex');
     }

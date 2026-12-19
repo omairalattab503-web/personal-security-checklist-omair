@@ -1176,3 +1176,27 @@ html[lang='ar'] body[lang='en'] {
     line-height: 1.7;
   }
 }
+.ink-gold {
+  color: var(--gold);
+}
+.ink-green {
+  color: #70dbae;
+}
+.ink-rose {
+  color: #ff9eae;
+}
+.ink-blue {
+  color: #92c8ff;
+}
+body[data-theme='light'] .ink-gold {
+  color: #865300;
+}
+body[data-theme='light'] .ink-green {
+  color: #126646;
+}
+body[data-theme='light'] .ink-rose {
+  color: #a62948;
+}
+body[data-theme='light'] .ink-blue {
+  color: #175a98;
+}
