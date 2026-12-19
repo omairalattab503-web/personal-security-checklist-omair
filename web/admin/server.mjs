@@ -1,4 +1,3 @@
-import { build } from 'vite';
 import { createServer } from 'node:http';
 import { randomBytes, scryptSync, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -60,12 +59,9 @@ if (process.env.NEXARYX_PREBUILT !== '1') {
     await promisify(execFile)(process.execPath, [vite, 'build', ...args], { timeout: 240000, maxBuffer: 8000000 });
   }
 }
-const [visual] = await build({
-  configFile: false,
-  logLevel: 'error',
-  publicDir: false,
-  build: { write: false, lib: { entry: resolve('admin/visual.js'), formats: ['es'], fileName: 'visual' } },
-});
+const visual = process.env.NEXARYX_CONTAINER === '1'
+  ? readFileSync(join(root, 'admin/visual.js'))
+  : (await import('./build-visual.mjs')).default;
 const { default: app } = await import('../server/entry.preview.mjs');
 // Match the asset set to this renderer even if a later build replaces dist.
 const assets = new Map();
@@ -269,7 +265,7 @@ createServer(async (req, res) => {
     if (path === '/admin/visual.js') {
       res.setHeader('Content-Type', 'text/javascript');
       res.setHeader('Cache-Control', 'no-cache');
-      return res.end(visual.output[0].code);
+      return res.end(visual);
     }
     if (path === '/healthz') return res.end('ok');
     if (path === '/admin') {
