@@ -14,6 +14,7 @@
       <div class="row">
         <a href="/admin/" class="brand" dir="ltr"><img src="logo.svg" width="34" alt="" />NEXARYX</a
         ><span class="line"></span><b>لوحة الإدارة</b><a href="/" target="_blank" class="away">عرض الموقع ↗</a
+        ><button id="locale" aria-label="تغيير لغة اللوحة إلى الإنجليزية">EN</button
         ><button hidden id="logout">خروج</button>
       </div>
     </header>
@@ -42,8 +43,18 @@
             <small>NEXARYX STUDIO</small>
             <h1>إدارة المحتوى</h1>
           </div>
-          <button id="add" class="gold">＋ مقال جديد</button>
+          <div class="row">
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden /><button id="restore">
+              استعادة</button
+            ><button id="backup">نسخة احتياطية</button><button id="add" class="gold">＋ مقال جديد</button>
+          </div>
         </div>
+        <section class="stats" aria-label="إحصائيات الزيارات">
+          <div><span>مشاهدات الموقع</span><strong id="total">0</strong></div>
+          <div><span>اليوم بتوقيت UTC</span><strong id="today">0</strong></div>
+          <div><span>آخر 7 أيام</span><strong id="week">0</strong></div>
+          <div><span>مشاهدات المقالات</span><strong id="reads">0</strong></div>
+        </section>
         <nav>
           <button data-tab="article">
             <svg><use href="/icons.svg#book" /></svg>المقالات <span></span></button
@@ -73,13 +84,18 @@
           <div>
             <button class="back" id="back">→ العودة إلى المحتوى</button>
             <h1 id="heading"></h1>
+            <span id="saveState" role="status"></span>
           </div>
-          <div class="row"><button id="save">حفظ مسودة</button><button id="publish" class="gold">نشر</button></div>
+          <div class="row">
+            <button id="save" title="Ctrl + S">حفظ مسودة</button><button id="publish" class="gold">نشر</button>
+          </div>
         </div>
         <div class="columns">
           <div class="card">
             <div class="row">
-              <button data-lang="ar">العربية</button><button data-lang="en">English</button
+              <span class="language-label">لغة المحتوى</span
+              ><button data-lang="ar" aria-label="تحرير المحتوى بالعربية">العربية</button
+              ><button data-lang="en" aria-label="تحرير المحتوى بالإنجليزية">English</button
               ><button class="away" id="preview">معاينة</button>
             </div>
             <div id="fields">
@@ -87,7 +103,20 @@
               <label id="descLabel"
                 >الوصف المختصر<textarea id="description" rows="2" maxlength="1000"></textarea>
               </label>
-              <label>المحتوى <span dir="ltr">Markdown</span><textarea id="body" rows="14"></textarea></label>
+              <div class="bodyLabel row">
+                <label for="body">المحتوى</label><button id="mode">مرئي</button
+                ><output id="count" class="away"></output>
+              </div>
+              <div id="format" role="group" aria-label="تنسيق النص">
+                <button data-format="heading">عنوان فرعي</button>
+                <button data-format="bold"><strong>عريض</strong></button>
+                <button data-format="list">قائمة</button>
+                <button data-format="quote">اقتباس</button>
+                <button data-format="link">رابط</button>
+                <button data-format="code" dir="ltr">Code</button><button id="upload">＋ صورة</button>
+              </div>
+              <div id="visual" hidden></div>
+              <textarea id="body" rows="14" aria-describedby="count"></textarea>
               <label id="warningLabel">تنبيه اختياري<input id="warning" maxlength="1000" /></label>
             </div>
             <article hidden id="result"></article>
@@ -111,6 +140,17 @@
         </div>
       </section>
     </main>
+    <dialog id="picture" aria-labelledby="pictureHeading">
+      <form method="dialog">
+        <h2 id="pictureHeading">إدراج صورة</h2>
+        <p>PNG · JPEG · WebP — 5 MB</p>
+        <label>ملف الصورة<input type="file" id="image" accept="image/png,image/jpeg,image/webp" required /></label>
+        <label>وصف الصورة<input type="text" id="caption" maxlength="180" dir="auto" /></label>
+        <div class="row">
+          <button class="gold" value="insert">إدراج الصورة</button><button value="cancel" formnovalidate>إلغاء</button>
+        </div>
+      </form>
+    </dialog>
     <div id="message" role="status" hidden></div>
   </body>
 </html>

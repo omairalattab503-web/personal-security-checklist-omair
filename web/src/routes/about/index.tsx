@@ -33,3 +33,12 @@ export default component$(() => {
     </article>
   );
 });
+
+export const head = {
+  title: 'About the platform | NEXARYX',
+  frontmatter: {
+    titleAr: 'عن المنصة | NEXARYX',
+    descriptionEn: 'Discover how NEXARYX helps you protect your privacy and track your progress.',
+    descriptionAr: 'تعرّف على منصة NEXARYX وطريقة متابعة تقدّمك في حماية خصوصيتك.',
+  },
+};

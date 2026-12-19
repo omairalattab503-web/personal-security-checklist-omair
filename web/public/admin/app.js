@@ -1,5 +1,12 @@
+import { locale, tr, translatePage } from './i18n.js';
+translatePage();
+import { format } from './format.mjs';
 const $ = (id) => document.getElementById(id);
 const all = (selector) => document.querySelectorAll(selector);
+let visual,
+  visualMode = false,
+  autosave,
+  analytics;
 let records = [],
   drafts = [],
   revision,
@@ -11,7 +18,7 @@ let records = [],
   busy = false,
   timer;
 const match = (a, b) => a.kind === b.kind && a.id === b.id;
-const title = (r) => r.ar.title || r.en.title || 'بدون عنوان';
+const title = (r) => r[locale].title || r.ar.title || r.en.title || tr('بدون عنوان');
 function message(text, persist = false) {
   clearTimeout(timer);
   $('message').textContent = text;
@@ -25,11 +32,11 @@ async function api(action, input = {}) {
     body: JSON.stringify(input),
   });
   if (!res.headers.get('Content-Type')?.includes('application/json')) {
-    $('hint').textContent = 'شغّل npm run admin من مجلد web وافتح رابط لوحة الإدارة على المنفذ 5180.';
-    throw Error('خادم الإدارة غير متصل.');
+    $('hint').textContent = tr('شغّل npm run admin من مجلد web وافتح رابط لوحة الإدارة على المنفذ 5180.');
+    throw Error(tr('خادم الإدارة غير متصل.'));
   }
   const data = await res.json();
-  if (!res.ok) throw Error(data.error || 'تعذّر الاتصال بالخادم');
+  if (!res.ok) throw Error(tr(data.error) || tr('تعذّر الاتصال بالخادم'));
   return data;
 }
 async function run(fn) {
@@ -45,7 +52,15 @@ async function run(fn) {
 }
 async function refresh() {
   const data = await api('list');
-  ({ records, drafts, revision } = data);
+  ({ records, drafts, revision, analytics } = data);
+  const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const metrics = {
+    total: analytics.total,
+    today: analytics.days[day(0)] || 0,
+    week: Array.from({ length: 7 }, (_, i) => analytics.days[day(i)] || 0).reduce((a, b) => a + b, 0),
+    reads: Object.values(analytics.articles).reduce((a, b) => a + b, 0),
+  };
+  for (const [key, value] of Object.entries(metrics)) $(key).textContent = value.toLocaleString(locale);
   $('gate').hidden = $('editor').hidden = true;
   $('dashboard').hidden = $('logout').hidden = false;
   const old = $('sections').value;
@@ -58,7 +73,7 @@ function draw() {
   const items = tab === 'item';
   $('sections').hidden = $('sectionEdit').hidden = !items;
   $('filter').hidden = tab === 'draft';
-  $('add').textContent = items ? '＋ بند جديد' : '＋ مقال جديد';
+  $('add').textContent = items ? tr('＋ بند جديد') : tr('＋ مقال جديد');
   for (const button of all('[data-tab]')) {
     const name = button.dataset.tab;
     button.classList.toggle('active', tab === name);
@@ -79,7 +94,8 @@ function draw() {
     [r.ar.title, r.en.title, r.ar.description, r.en.description, r.id].join(' ').toLowerCase().includes(q),
   );
   $('list').replaceChildren();
-  if (!list.length) $('list').textContent = tab === 'draft' && !q ? 'لا توجد مسودات محفوظة.' : 'لا توجد نتائج مطابقة.';
+  if (!list.length)
+    $('list').textContent = tab === 'draft' && !q ? tr('لا توجد مسودات محفوظة.') : tr('لا توجد نتائج مطابقة.');
   for (const r of list) {
     const el = document.createElement('div');
     el.className = 'entry';
@@ -88,21 +104,34 @@ function draw() {
       (r.kind === 'article' ? 'book' : 'shield') +
       '"/></svg></div><div class="text"><h3 dir="auto"></h3><p dir="auto"></p></div><span class="pill"></span><button>تحرير</button>';
     el.querySelector('h3').textContent = title(r);
-    el.querySelector('p').textContent = r.ar.description || r.en.description || r.en.title;
+    el.querySelector('p').textContent =
+      r[locale].description || r.ar.description || r.en.description || r[locale === 'ar' ? 'en' : 'ar'].title;
+    if (r.kind === 'article' && tab !== 'draft') {
+      const views = document.createElement('span');
+      views.className = 'views';
+      views.textContent =
+        (analytics.articles['/article/' + r.id + '/'] || 0).toLocaleString(locale) + ' ' + tr('مشاهدة');
+      el.querySelector('.text').append(views);
+    }
     const draft = drafts.find((d) => match(d, r));
     const pill = el.querySelector('.pill');
     pill.classList.toggle('muted', !!draft || !!r.hidden);
-    pill.textContent = tab === 'draft' ? 'مسودة' : r.hidden ? 'مخفي' : draft ? 'منشور • مسودة' : 'منشور';
+    pill.textContent =
+      tab === 'draft' ? tr('مسودة') : r.hidden ? tr('مخفي') : draft ? tr('منشور • مسودة') : tr('منشور');
+    el.querySelector('button').textContent = tr('تحرير');
     el.querySelector('button').onclick = () => openEditor(draft || r);
     $('list').append(el);
   }
 }
 function openEditor(r) {
+  clearTimeout(autosave);
   record = structuredClone(r);
+  visualMode = !r.ar.body && !r.en.body;
   original = records.find((a) => match(a, r));
   const item = r.kind === 'item',
     article = r.kind === 'article';
-  $('heading').textContent = (original ? 'تحرير ' : 'إضافة ') + (article ? 'مقال' : item ? 'بند أمان' : 'قسم');
+  $('heading').textContent =
+    (original ? tr('تحرير ') : tr('إضافة ')) + (article ? tr('مقال') : item ? tr('بند أمان') : tr('قسم'));
   $('dashboard').hidden = true;
   $('editor').hidden = false;
   $('descLabel').hidden = item;
@@ -114,19 +143,38 @@ function openEditor(r) {
   $('level').value = r.priority || 'Essential';
   $('discard').hidden = !drafts.some((d) => match(d, r));
   $('toggle').hidden = !original || r.kind === 'section' || !$('discard').hidden;
-  $('toggle').textContent = r.hidden ? 'إعادة النشر' : 'إخفاء من الموقع';
-  $('publish').textContent = r.hidden ? 'تحديث المحتوى المخفي' : original ? 'نشر التعديلات' : 'نشر الآن';
+  $('toggle').textContent = r.hidden ? tr('إعادة النشر') : tr('إخفاء من الموقع');
+  $('publish').textContent = r.hidden ? tr('تحديث المحتوى المخفي') : original ? tr('نشر التعديلات') : tr('نشر الآن');
   $('note').textContent = article
-    ? 'اكتب بلغة واحدة أو باللغتين. يُثبّت الرابط بعد الحفظ. المسودة خاصة بالمدير.'
-    : 'القسم • ' +
+    ? tr('اكتب بلغة واحدة أو باللغتين. يُثبّت الرابط بعد الحفظ. المسودة خاصة بالمدير.')
+    : tr('القسم • ') +
       $('sections').querySelector('option[value="' + r.section + '"]')?.textContent +
-      ' — أكمل النص بالعربية والإنجليزية.';
-  lang = r.en.title && !r.ar.title ? 'en' : 'ar';
+      tr(' — أكمل النص بالعربية والإنجليزية.');
+  lang = r.en.title && !r.ar.title ? 'en' : r.ar.title && !r.en.title ? 'ar' : locale;
   dirty = false;
+  $('saveState').textContent = $('discard').hidden ? '' : tr('مسودة محفوظة');
   showLanguage();
   scrollTo(0, 0);
 }
 const fields = ['title', 'description', 'body', 'warning'];
+function updateCount() {
+  const value = $('body').value.trim();
+  const words = value ? value.split(/\s+/u).length : 0;
+  $('count').textContent = words.toLocaleString(locale) + tr(' كلمة');
+}
+$('body').oninput = updateCount;
+for (const button of all('[data-format]')) {
+  button.onclick = () => {
+    if (visual) return visual.format(button.dataset.format);
+    const body = $('body');
+    const { selectionStart: start, selectionEnd: end, value } = body;
+    const { text, from, to } = format(value, start, end, button.dataset.format, lang);
+    body.focus();
+    body.setRangeText(text, start, end);
+    body.setSelectionRange(from, to);
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+}
 function collect() {
   for (const key of fields) record[lang][key] = $(key).value;
   record.priority = $('level').value;
@@ -134,21 +182,34 @@ function collect() {
   if (record.kind === 'article' && !$('slug').disabled) record.id = $('slug').value.trim();
 }
 function showLanguage() {
-  for (const btn of all('[data-lang]')) btn.classList.toggle('active', lang === btn.dataset.lang);
+  for (const btn of all('[data-lang]')) {
+    btn.classList.toggle('active', lang === btn.dataset.lang);
+    btn.setAttribute('aria-pressed', String(lang === btn.dataset.lang));
+  }
   for (const key of fields) {
     $(key).dir = lang === 'ar' ? 'rtl' : 'ltr';
     $(key).value = record[lang][key] || '';
   }
+  updateCount();
+  mountVisual();
   $('fields').hidden = false;
   $('result').hidden = true;
-  $('preview').textContent = 'معاينة';
+  $('preview').textContent = tr('معاينة');
 }
 $('preview').onclick = () =>
   run(async () => {
     collect();
     if ($('fields').hidden) return showLanguage();
     const copy = record[lang];
+    const active = lang;
     const { html } = await api('preview', { body: copy.body });
+    if (
+      active !== lang ||
+      copy.body !== $('body').value ||
+      copy.title !== $('title').value ||
+      copy.warning !== $('warning').value
+    )
+      return;
     const article = $('result');
     article.dir = lang === 'ar' ? 'rtl' : 'ltr';
     article.innerHTML = '<h1></h1><p></p>' + html;
@@ -156,38 +217,53 @@ $('preview').onclick = () =>
     article.children[1].textContent = copy.warning;
     $('fields').hidden = true;
     article.hidden = false;
-    $('preview').textContent = 'تحرير';
+    $('preview').textContent = tr('تحرير');
   });
-function write(action) {
+function write(action, automatic = false) {
   return run(async () => {
     collect();
-    if (!record.id || (!original && records.some((r) => match(r, record)))) throw Error('اختر رابطًا جديدًا');
+    if (!record.id || (!original && records.some((r) => match(r, record)))) throw Error(tr('اختر رابطًا جديدًا'));
     if (!original && !$('slug').disabled && drafts.some((d) => match(d, record)))
-      throw Error('هذا الرابط مستخدم لمسودة أخرى');
+      throw Error(tr('هذا الرابط مستخدم لمسودة أخرى'));
     const draft = ['draft', 'discard'].includes(action);
     if (
       action !== 'draft' &&
       !confirm(
         action === 'discard'
-          ? 'حذف هذه المسودة نهائيًا؟'
+          ? tr('حذف هذه المسودة نهائيًا؟')
           : action === 'hide'
-            ? 'إخفاء هذا المحتوى عن الزوار؟'
-            : 'تطبيق التغيير على الموقع الآن؟',
+            ? tr('إخفاء هذا المحتوى عن الزوار؟')
+            : tr('تطبيق التغيير على الموقع الآن؟'),
       )
     )
       return;
-    message(draft ? 'جارٍ الحفظ…' : 'جارٍ بناء الموقع ونشر التغييرات…', true);
+    clearTimeout(autosave);
+    if (!automatic) message(draft ? tr('جارٍ الحفظ…') : tr('جارٍ النشر…'), true);
+    const focused = document.activeElement;
     $('editor').inert = true;
     try {
-      await api('write', { action, revision, record });
+      const result = await api('write', { action, revision, record });
+      revision = result.revision;
       dirty = false;
-      tab = action === 'draft' ? 'draft' : record.kind === 'article' ? 'article' : 'item';
+      if (action === 'draft') {
+        drafts = [structuredClone(record), ...drafts.filter((d) => !match(d, record))];
+        $('slug').disabled = true;
+        $('toggle').hidden = true;
+        $('discard').hidden = false;
+        $('saveState').textContent =
+          tr('حُفظت المسودة ') + new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        draw();
+        if (!automatic) message(tr('حُفظت المسودة'));
+        return;
+      }
+      tab = record.kind === 'article' ? 'article' : 'item';
       $('query').value = $('filter').value = '';
       if (record.section) $('sections').value = record.section;
       await refresh();
-      message(draft ? (action === 'discard' ? 'حُذفت المسودة' : 'حُفظت المسودة') : 'تم تحديث الموقع');
+      message(draft ? tr('حُذفت المسودة') : tr('تم تحديث الموقع'));
     } finally {
       $('editor').inert = false;
+      if (automatic && focused?.isConnected) focused.focus({ preventScroll: true });
     }
   });
 }
@@ -201,7 +277,7 @@ $('login').onsubmit = (e) => {
 };
 $('logout').onclick = () =>
   run(async () => {
-    if (dirty && !confirm('ترك التعديلات غير المحفوظة؟')) return;
+    if (dirty && !confirm(tr('ترك التعديلات غير المحفوظة؟'))) return;
     await api('logout');
     dirty = false;
     location.reload();
@@ -231,14 +307,37 @@ for (const b of all('[data-lang]'))
     showLanguage();
   };
 for (const id of ['query', 'sections', 'filter']) $(id).oninput = draw;
-$('editor').oninput = () => (dirty = true);
+$('editor').oninput = () => {
+  dirty = true;
+  scheduleSave();
+  $('saveState').textContent = tr('تغييرات غير محفوظة');
+  $('toggle').hidden = true;
+  $('discard').hidden = true;
+};
+document.addEventListener('keydown', (event) => {
+  if (!$('editor').hidden && (event.ctrlKey || event.metaKey) && event.code === 'KeyS') {
+    event.preventDefault();
+    if (!busy && !event.repeat) write('draft');
+  }
+});
+$('backup').onclick = () =>
+  run(async () => {
+    if (!confirm(tr('تتضمن النسخة المسودات الخاصة والتعديلات. هل تريد تنزيلها على هذا الجهاز؟'))) return;
+    const state = await api('backup');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    link.download = 'nexaryx-content-' + new Date().toISOString().slice(0, 10) + '-r' + state.revision + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  });
 $('save').onclick = () => write('draft');
 $('publish').onclick = () => write(original ? 'save' : 'create');
 $('toggle').onclick = () => write(original.hidden ? 'restore' : 'hide');
 $('discard').onclick = () => write('discard');
 $('back').onclick = () => {
-  if (!busy && (!dirty || confirm('ترك التغييرات غير المحفوظة؟'))) {
+  if (!busy && (!dirty || confirm(tr('ترك التغييرات غير المحفوظة؟')))) {
     dirty = false;
+    clearTimeout(autosave);
     $('editor').hidden = true;
     $('dashboard').hidden = false;
   }
@@ -254,12 +353,148 @@ run(async () => {
   if (logged) return refresh();
   $('login').hidden = false;
   $('login').dataset.action = setup ? 'setup' : 'login';
-  $('welcome').textContent = setup ? 'إعداد حساب المدير' : 'مرحبًا بعودتك';
+  $('welcome').textContent = setup ? tr('إعداد حساب المدير') : tr('مرحبًا بعودتك');
   $('hint').textContent = setup
-    ? 'اختر كلمة مرور من 14 حرفًا على الأقل للنسخة المحلية.'
-    : 'سجّل الدخول لإدارة مقالاتك وقوائم الأمان.';
+    ? tr('اختر كلمة مرور من 14 حرفًا على الأقل للنسخة المحلية.')
+    : tr('سجّل الدخول لإدارة مقالاتك وقوائم الأمان.');
   if (setup) {
     $('password').autocomplete = 'new-password';
-    $('enter').textContent = 'إنشاء الحساب والدخول';
+    $('enter').textContent = tr('إنشاء الحساب والدخول');
   }
 });
+function scheduleSave() {
+  clearTimeout(autosave);
+  autosave = setTimeout(() => {
+    if (!dirty || $('editor').hidden) return;
+    if (busy || $('picture').open) return scheduleSave();
+    if (!$('slug').disabled && $('slug') === document.activeElement) return scheduleSave();
+    write('draft', true);
+  }, 3500);
+}
+let generation = 0;
+function mountVisual() {
+  const current = ++generation;
+  visual?.destroy();
+  visual = null;
+  for (const button of all('[data-format]')) button.removeAttribute('aria-pressed');
+  $('visual').hidden = true;
+  $('body').hidden = false;
+  $('mode').textContent = tr('مرئي');
+  if (!visualMode) return;
+  import('./visual.js')
+    .then(({ createVisual }) => {
+      if (current !== generation) return;
+      $('visual').dir = $('body').dir;
+      visual = createVisual(
+        $('visual'),
+        $('body'),
+        (value) => {
+          $('body').value = value;
+          $('body').dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        tr,
+      );
+      $('body').hidden = true;
+      $('visual').hidden = false;
+      $('mode').textContent = 'Markdown';
+    })
+    .catch(() => {
+      visualMode = false;
+      message(tr('تعذّر تحميل المحرر المرئي'));
+    });
+}
+$('mode').onclick = () => {
+  if (
+    !visualMode &&
+    $('body').value &&
+    !confirm(tr('قد يتغير تنسيق الجداول والنصوص المتقدمة عند تحريرها مرئيًا. متابعة؟'))
+  )
+    return;
+  visualMode = !visualMode;
+  mountVisual();
+};
+$('upload').onclick = () => {
+  if (busy) return;
+  $('image').value = '';
+  $('caption').value = '';
+  $('picture').returnValue = '';
+  $('picture').showModal();
+};
+$('picture').onclose = () => {
+  if ($('picture').returnValue !== 'insert') return;
+  run(async () => {
+    const file = $('image').files[0];
+    if (!file) return;
+    if (file.size > 5242880) throw Error(tr('صورة غير صالحة أو كبيرة جدًا'));
+    const caption = $('caption').value.trim() || file.name.replace(/\.[^.]+$/, '');
+    const alt = caption.replace(/[\[\]\\\r\n]/g, ' ');
+    $('editor').inert = true;
+    try {
+      const src = await new Promise((ok, fail) => {
+        const reader = new FileReader();
+        reader.onload = () => ok(reader.result.split(',')[1]);
+        reader.onerror = fail;
+        reader.readAsDataURL(file);
+      });
+      const { url } = await api('upload', { content: src });
+      if (visual) visual.image(url, alt);
+      else {
+        const el = $('body');
+        el.setRangeText('\n![' + alt + '](' + url + ')\n', el.selectionStart, el.selectionEnd, 'end');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } finally {
+      $('editor').inert = false;
+    }
+  });
+};
+$('restore').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = () =>
+  run(async () => {
+    const file = $('restoreFile').files[0];
+    $('restoreFile').value = '';
+    if (!file) return;
+    if (file.size > 64000000) throw Error(tr('ملف النسخة غير صالح'));
+    let snapshot;
+    try {
+      snapshot = JSON.parse(await file.text());
+      if (!Array.isArray(snapshot.updates) || !Array.isArray(snapshot.drafts)) throw Error();
+    } catch {
+      throw Error(tr('ملف النسخة غير صالح'));
+    }
+    if (
+      !confirm(
+        tr('استبدال التعديلات والمسودات الحالية؟ سيحفظ الخادم نسخة سابقة.') +
+          '\n' +
+          tr('التعديلات') +
+          ' ' +
+          snapshot.updates.length +
+          ' · ' +
+          tr('المسودات') +
+          ' ' +
+          snapshot.drafts.length,
+      )
+    )
+      return;
+    $('dashboard').inert = true;
+    try {
+      await api('restore', { snapshot, revision });
+      await refresh();
+      message(tr('تمت استعادة النسخة'));
+    } finally {
+      $('dashboard').inert = false;
+    }
+  });
+
+$('locale').textContent = locale === 'ar' ? 'EN' : 'عربي';
+$('locale').title = locale === 'ar' ? 'تغيير لغة اللوحة إلى الإنجليزية' : 'Switch dashboard to Arabic';
+$('locale').setAttribute('aria-label', $('locale').title);
+$('locale').onclick = async () => {
+  if (busy) return;
+  if (dirty) {
+    await write('draft');
+    if (dirty) return;
+  }
+  localStorage.setItem('studio-language', locale === 'ar' ? 'en' : 'ar');
+  location.reload();
+};

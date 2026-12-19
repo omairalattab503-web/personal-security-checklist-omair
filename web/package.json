@@ -45,6 +45,11 @@
   "dependencies": {
     "@builder.io/qwik": "^1.20.4",
     "@tailwindcss/typography": "^0.5.20",
+    "@tiptap/core": "3",
+    "@tiptap/extension-image": "3",
+    "@tiptap/markdown": "3",
+    "@tiptap/pm": "3",
+    "@tiptap/starter-kit": "3",
     "chart.js": "^4.6.1",
     "marked": "^18.2.1",
     "progressbar.js": "^1.1.1",

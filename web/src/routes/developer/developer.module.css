@@ -39,7 +39,24 @@
 .focus > p:lang(ar) {
   font-size: 19px;
 }
+.frame {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.portrait {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 55%;
+  height: 63.25%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 4%;
+}
 .mark {
+  position: relative;
+  aspect-ratio: 460/400;
   width: 100%;
   height: auto;
   max-width: 460px;
@@ -128,7 +145,7 @@
   }
   .mark {
     grid-row: 1;
-    width: min(63%, 230px);
+    width: min(78%, 290px);
     margin-bottom: 6px;
   }
   .hero h1 {

@@ -1,7 +1,8 @@
 import { marked } from 'marked';
 export function render(text = '') {
   const renderer = new marked.Renderer();
-  renderer.html = ({ text }) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  renderer.html = ({ text }) =>
+    /^<br\s*\/?>$/i.test(text) ? '<br>' : text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   for (const kind of ['link', 'image']) {
     const original = renderer[kind];
     renderer[kind] = function (token) {
@@ -19,7 +20,10 @@ export function render(text = '') {
   }
   renderer.heading = function ({ tokens, depth }) {
     const title = this.parser.parseInline(tokens);
-    const id = title.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, '-');
+    const id = title
+      .replace(/(?:&#39;|&apos;|['’])/g, '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}_]+/gu, '-');
     return '<h' + depth + ' id="' + id + '">' + title + '</h' + depth + '>';
   };
   return marked.parse(text, { async: false, renderer });

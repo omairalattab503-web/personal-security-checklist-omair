@@ -11,7 +11,7 @@ interface ArabicSection {
 }
 
 const arabic: Record<string, ArabicSection> = translations;
-export function localize(sections: Sections, ar: boolean): Sections {
+export function localize(sections: Sections, ar: boolean, published = changes): Sections {
   const seen = new Set<string>();
   const duplicates = new Set<string>();
   for (const section of sections)
@@ -21,7 +21,7 @@ export function localize(sections: Sections, ar: boolean): Sections {
     }
   return sections.map((section) => {
     const copy = ar ? arabic[section.slug] : undefined;
-    const updates = changes.filter((c) => c.section === section.slug);
+    const updates = published.filter((c) => c.section === section.slug);
     const language = ar ? 'ar' : 'en';
     const info = updates.find((c) => c.kind === 'section');
     const list = section.checklist.map((item) => {

@@ -1,7 +1,8 @@
 import { component$ } from '@builder.io/qwik';
 import type { DocumentHead } from '@builder.io/qwik-city';
 import Glyph from '~/components/core/glyph';
-import monogram from '~/media/omair.svg?url';
+import Portrait from '~/media/omair-alattab.png?jsx';
+import frame from '~/media/omair.svg?url';
 import { useArabic } from '~/store/language';
 import styles from './developer.module.css';
 
@@ -62,11 +63,13 @@ export default component$(() => {
           <div class="eyebrow">{ar.value ? 'عن مطوّر المنصة' : 'Meet the developer'}</div>
           <h1>{ar.value ? 'م. عمير العطاب' : 'Omair Alattab'}</h1>
           <p class={styles.role}>
-            {ar.value ? 'مهندس أمن سيبراني ومطوّر تطبيقات' : 'Cybersecurity engineer & software developer'}
+            {ar.value
+              ? 'مهندس أمن سيبراني متخصص في اختبار الاختراق'
+              : 'Cybersecurity engineer specializing in penetration testing'}
           </p>
           <p class={styles.bio}>
             {ar.value
-              ? 'أتخصّص في اختبار الاختراق، وأطوّر مواقع الويب وتطبيقات الهاتف. جمعتُ هذين الاهتمامين في NEXARYX لأساعدك على اختيار أول خطوة لحماية حساباتك وأجهزتك، ومتابعة تقدّمك بالعربية والإنجليزية.'
+              ? 'متخصص في اختبار الاختراق، وأطوّر مواقع الويب وتطبيقات الهاتف. جمعتُ هذين الاهتمامين في NEXARYX لأساعدك على اختيار أول خطوة لحماية حساباتك وأجهزتك، ومتابعة تقدّمك بالعربية والإنجليزية.'
               : 'I specialize in penetration testing and build websites and mobile apps. NEXARYX brings those interests together to help you choose a first step toward protecting your accounts and devices, then track your progress in Arabic or English.'}
           </p>
           <div class="actions">
@@ -80,7 +83,10 @@ export default component$(() => {
             </a>
           </div>
         </div>
-        <img class={styles.mark} src={monogram} width="460" height="400" alt="" />
+        <div class={styles.mark}>
+          <img class={styles.frame} src={frame} width="460" height="400" alt="" />
+          <Portrait class={styles.portrait} alt={ar.value ? 'م. عمير العطاب' : 'Omair Alattab'} loading="eager" />
+        </div>
       </header>
       <section class={styles.focus} aria-labelledby="specialty">
         <div class={styles.focusHeading}>

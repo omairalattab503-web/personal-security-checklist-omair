@@ -1,9 +1,19 @@
+import { build } from 'vite';
 import { createServer } from 'node:http';
 import { randomBytes, scryptSync, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync, readFile, readdirSync, rmSync } from 'node:fs';
-import { cp } from 'node:fs/promises';
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  renameSync,
+  mkdirSync,
+  readFile,
+  statSync,
+  readdirSync,
+} from 'node:fs';
+import { storage, images, validateDraft } from './storage.mjs';
 
 import { resolve, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,33 +50,72 @@ const auth = production
   : load('auth.json', null);
 let credentials = auth;
 let state = load('content.json', { revision: 0, updates: [], drafts: [] });
-let root = resolve('dist'),
-  busy = false;
-async function build(updates) {
-  const input = join(data, 'published.json');
-  save(
-    'published.json',
-    updates.map((r) => (r.hidden ? { kind: r.kind, section: r.section, id: r.id, hidden: true } : r)),
-  );
-  const env = { ...process.env, NEXARYX_UPDATES: input, SITE_ORIGIN: origin };
+const root = resolve('dist');
+const media = storage(data);
+let busy = false;
+process.env.SITE_ORIGIN = origin;
+if (process.env.NEXARYX_PREBUILT !== '1') {
   const vite = resolve('node_modules/vite/bin/vite.js');
-  for (const args of [[], ['-c', 'adapters/static/vite.config.mts']]) {
-    await promisify(execFile)(process.execPath, [vite, 'build', ...args], { env, timeout: 240000, maxBuffer: 8000000 });
-  }
-  check(existsSync('dist/index.html') && existsSync('dist/admin/index.html'), 'تعذّر توليد الموقع', 500);
-  const dest = join(data, 'site-' + random());
-  await cp('dist', dest, { recursive: true });
-  return dest;
-}
-function clean(previous) {
-  for (const name of readdirSync(data)) {
-    if (/^site-[a-f0-9]{64}$/.test(name) && ![root, previous].includes(join(data, name)))
-      rmSync(join(data, name), { recursive: true, force: true });
+  for (const args of [[], ['--ssr', 'src/entry.preview.tsx']]) {
+    await promisify(execFile)(process.execPath, [vite, 'build', ...args], { timeout: 240000, maxBuffer: 8000000 });
   }
 }
-root = await build(state.updates);
-let previous;
-clean();
+const [visual] = await build({
+  configFile: false,
+  logLevel: 'error',
+  publicDir: false,
+  build: { write: false, lib: { entry: resolve('admin/visual.js'), formats: ['es'], fileName: 'visual' } },
+});
+const { default: app } = await import('../server/entry.preview.mjs');
+// Match the asset set to this renderer even if a later build replaces dist.
+const assets = new Map();
+for (const name of readdirSync(root, { recursive: true })) {
+  const path = join(root, name);
+  if (statSync(path).isFile()) assets.set(name.replaceAll('\\', '/'), readFileSync(path));
+}
+const analytics = load('views.json', { total: 0, articles: {}, days: {} });
+let pending = false;
+function view(path) {
+  const today = new Date().toISOString().slice(0, 10);
+  analytics.days[today] = (analytics.days[today] || 0) + 1;
+  analytics.total++;
+  if (path.startsWith('/article/') && path !== '/article/')
+    analytics.articles[path] = (analytics.articles[path] || 0) + 1;
+  if (!pending) {
+    pending = true;
+    setTimeout(() => {
+      pending = false;
+      try {
+        save('views.json', analytics);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 500);
+  }
+}
+function index(next) {
+  const pages = new Set(['/', '/article/', '/checklist/', '/about/', '/developer/']);
+  const published = next.updates.map((r) =>
+    r.hidden ? { kind: r.kind, id: r.id, section: r.section, hidden: true } : r,
+  );
+  for (const r of merge(base, published))
+    if (!r.hidden && r.kind !== 'item')
+      pages.add('/' + (r.kind === 'section' ? 'checklist' : 'article') + '/' + r.id + '/');
+  return { pages, published, visible: images(published) };
+}
+let live = index(state);
+function commit(next) {
+  const result = index(next);
+  let size = 0;
+  for (const id of images(next)) {
+    check(existsSync(media.file(id)), 'صورة مفقودة');
+    size += statSync(media.file(id)).size;
+    check(size <= 32000000, 'حجم الصور يتجاوز حد النسخة الاحتياطية');
+  }
+  save('content.json', next);
+  state = next;
+  live = result;
+}
 const sessions = new Map();
 const cookie = production ? '__Host-nexaryx' : 'nexaryx';
 let attempts = [];
@@ -79,18 +128,33 @@ async function api(req, res, path) {
     'طلب غير مصرح به',
     403,
   );
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    check(size <= 2000000, 'حجم الطلب كبير جدًا', 413);
-    chunks.push(chunk);
-  }
-  const input = JSON.parse(Buffer.concat(chunks).toString());
   const token = req.headers.cookie
     ?.split(/;\s*/)
     .find((v) => v.startsWith(cookie + '='))
     ?.slice(cookie.length + 1);
+  const authenticated = sessions.get(token) > Date.now();
+  const limit =
+    authenticated && path === 'restore'
+      ? 64000000
+      : authenticated && path === 'upload'
+        ? 7100000
+        : authenticated
+          ? 2000000
+          : 4096;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    check(size <= limit, 'حجم الطلب كبير جدًا', 413);
+    chunks.push(chunk);
+  }
+  let input;
+  try {
+    input = JSON.parse(Buffer.concat(chunks).toString());
+  } catch {
+    check(false, 'صيغة الطلب غير صالحة');
+  }
+  check(input && typeof input === 'object' && !Array.isArray(input));
   const now = Date.now();
   for (const [key, end] of sessions) if (end <= now) sessions.delete(key);
   const setCookie = (value) =>
@@ -133,8 +197,26 @@ async function api(req, res, path) {
     return send({});
   }
   check(sessions.has(token), 'انتهت الجلسة. سجّل الدخول مجددًا', 401);
+  if (path === 'backup') return send(media.backup(state));
+  if (path === 'upload') return send({ url: await media.upload(input.content) });
+  if (path === 'restore') {
+    check(
+      !busy && input.revision === state.revision,
+      'هناك عملية نشر أو تعديل أحدث. حدّث الصفحة بعد نسخ تغييراتك.',
+      409,
+    );
+    busy = true;
+    try {
+      const next = await media.restore(input.snapshot, state.revision);
+      save('before-restore.json', state);
+      commit(next);
+      return send({ revision: state.revision });
+    } finally {
+      busy = false;
+    }
+  }
   if (path === 'list')
-    return send({ revision: state.revision, records: merge(base, state.updates), drafts: state.drafts });
+    return send({ revision: state.revision, records: merge(base, state.updates), drafts: state.drafts, analytics });
   if (path === 'preview') return send({ html: preview(input.body) });
   check(path === 'write', 'غير موجود', 404);
   check(!busy && input.revision === state.revision, 'هناك عملية نشر أو تعديل أحدث. حدّث الصفحة بعد نسخ تغييراتك.', 409);
@@ -145,49 +227,24 @@ async function api(req, res, path) {
   const drafts = state.drafts.filter((d) => d.kind !== record.kind || d.id !== record.id);
   let updates = state.updates;
   if (action === 'draft') {
-    check(
-      record.ar &&
-        record.en &&
-        ['ar', 'en'].every((lang) =>
-          ['title', 'body', 'warning', 'description'].every((key) => typeof (record[lang][key] ?? '') === 'string'),
-        ),
-    );
-    const existing = merge(base, state.updates).find((a) => a.id === record.id && a.kind === record.kind);
-    check(
-      existing || (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(record.id) && record.id.length <= 90),
-      'اختر رابطًا بحروف إنجليزية صغيرة وأرقام وشرطات',
-    );
-    check(record.kind === 'article' || base.some((a) => a.kind === 'section' && a.id === record.section));
+    validateDraft(record, state.updates);
     drafts.unshift(record);
   } else if (action !== 'discard') updates = edit(base, updates, input);
   check(Buffer.byteLength(JSON.stringify(drafts)) <= 8000000, 'مساحة المسودات ممتلئة');
   const next = { revision: state.revision + 1, drafts, updates };
-  busy = true;
-  try {
-    const site = updates === state.updates ? root : await build(updates);
-    save('content.json', next);
-    state = next;
-    if (site !== root) {
-      previous = root;
-      root = site;
-      try {
-        clean(previous);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    send({ revision: state.revision });
-  } finally {
-    busy = false;
-  }
+  commit(next);
+  send({ revision: state.revision });
 }
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
   '.json': 'application/json',
   '.woff2': 'font/woff2',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.xml': 'application/xml',
   '.txt': 'text/plain',
@@ -209,6 +266,11 @@ createServer(async (req, res) => {
         !path.split('/').includes('..'),
       'Invalid path',
     );
+    if (path === '/admin/visual.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.end(visual.output[0].code);
+    }
     if (path === '/healthz') return res.end('ok');
     if (path === '/admin') {
       res.writeHead(302, { Location: '/admin/' });
@@ -221,14 +283,58 @@ createServer(async (req, res) => {
       );
       res.setHeader('X-Robots-Tag', 'noindex');
     }
-    const file = path.replace(/^\/+/, '') + (path.endsWith('/') ? 'index.html' : extname(path) ? '' : '/index.html');
-    const read = promisify(readFile);
-    let bytes = await read(join(root, file)).catch(() => null);
-    if (!bytes && previous && /^(build|assets)\//.test(file))
-      bytes = await read(join(previous, file)).catch(() => null);
-    if (!bytes) {
+    if (path === '/sitemap.xml') {
+      res.setHeader('Content-Type', 'application/xml');
+      return res.end(
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+          [...live.pages].map((p) => '<url><loc>' + origin + p + '</loc></url>').join('') +
+          '</urlset>',
+      );
+    }
+    const image = path.match(/^\/media\/([a-f0-9]{64})\.webp$/);
+    if (image) {
+      const id = image[1];
+      const session = req.headers.cookie
+        ?.split(/;\s*/)
+        .find((v) => v.startsWith(cookie + '='))
+        ?.slice(cookie.length + 1);
+      if ((live.visible.has(id) || sessions.get(session) > Date.now()) && existsSync(media.file(id))) {
+        res.setHeader('Content-Type', 'image/webp');
+        res.setHeader('Cache-Control', 'private, no-store');
+        return res.end(await promisify(readFile)(media.file(id)));
+      }
       res.statusCode = 404;
-      return res.end('404');
+      return res.end();
+    }
+    const canonical = path.replace(/(?:q-data\.json|index\.html)$/, '').replace(/\/?$/, '/');
+    if (live.pages.has(canonical)) {
+      if (!path.endsWith('/') && !path.endsWith('q-data.json')) {
+        res.writeHead(302, { Location: canonical });
+        return res.end();
+      }
+      req.published = live.published;
+      if (req.method === 'GET' && path.endsWith('/') && !req.headers.purpose && !req.headers['sec-purpose'])
+        res.once('finish', () => {
+          if (res.statusCode === 200) view(canonical);
+        });
+      return await app.router(req, res, () => {
+        res.statusCode = 404;
+        res.end();
+      });
+    }
+    const file = path.replace(/^\/+/, '') + (path.endsWith('/') ? 'index.html' : extname(path) ? '' : '/index.html');
+    const bytes = assets.get(file);
+    if (!bytes) {
+      if (extname(path) && !path.endsWith('.html')) {
+        res.statusCode = 404;
+        return res.end('404');
+      }
+      req.url = '/missing/';
+      res.setHeader('X-Robots-Tag', 'noindex');
+      return await app.router(req, res, () => {
+        res.statusCode = 404;
+        res.end('404');
+      });
     }
     res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream');
     res.setHeader('Cache-Control', 'no-cache');

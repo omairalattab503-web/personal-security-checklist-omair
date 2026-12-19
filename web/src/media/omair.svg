@@ -15,7 +15,6 @@
     <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r=".65" fill="#ebcb86" opacity=".32"/>
     </pattern>
-    <path id="oa" fill-rule="evenodd" d="M-25-77H25L76-26V26L31 71 21 50 55 16V-16L16-56H-16L-55-16V16L-21 50-31 71-76 26V-26ZM0-46L54 80H30L0 8-30 80H-54ZM0 35L12 61H-12Z"/>
     <g id="point"><circle r="14" fill="url(#light)"/><path d="M0-6 2 0 0 6-2 0Z" fill="#ffeab4"/></g>
   </defs>
   <g transform="translate(230 200)">
@@ -37,9 +36,6 @@
       <circle cx="-168" r="3"/><circle cx="168" r="3"/>
       <circle cx="0" cy="-168" r="3"/><circle cx="0" cy="168" r="3"/>
     </g>
-    <use href="#oa" fill="#060606" y="6"/>
-    <use href="#oa" fill="#785028" y="3"/>
-    <use href="#oa" fill="url(#gold)" stroke="#ffe8b4" stroke-width=".7"/>
     <use href="#point" x="191" y="-106"/><use href="#point" x="-191" y="106"/>
     <use href="#point" x="-119" y="-119"/><use href="#point" x="119" y="119"/>
   </g>

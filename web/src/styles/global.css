@@ -657,28 +657,135 @@ body progress::-moz-progress-bar {
   display: block;
   overflow-x: auto;
 }
-.stack .collapse {
+
+.checklist-index {
+  max-width: 1000px;
+  padding-bottom: 36px;
+}
+.checklist-index > p,
+.group-description p {
+  color: var(--sub);
+}
+.checklist-index > p {
+  margin-bottom: 26px;
+}
+.check-group {
   border: 1px solid var(--line);
+  border-radius: 18px;
   background: var(--panel);
-  margin-bottom: 14px;
+  margin-block: 12px;
 }
-.stack .collapse-content label {
-  padding: 10px;
+.check-group[open],
+.check-group:hover {
+  border-color: var(--stroke);
+}
+.check-group > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(98px, 19%) auto;
   align-items: center;
+  gap: 20px;
+  padding: 18px 24px;
+  list-style: none;
+  border-radius: 17px;
 }
-.stack .collapse-title {
-  font-size: 19px;
-  color: var(--text);
+.check-group summary::-webkit-details-marker {
+  display: none;
 }
-.stack .checkbox:checked,
+.group-title {
+  font: 600 19px/1.6 var(--title);
+  overflow-wrap: anywhere;
+}
+.group-progress {
+  display: grid;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.group-progress progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--gold);
+}
+.group-arrow {
+  color: var(--gold);
+}
+.check-group[open] .group-arrow {
+  transform: rotate(180deg);
+}
+.group-items {
+  padding: 0 24px 12px;
+}
+.group-description,
+.group-task {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.group-description {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.group-description a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-weight: 600;
+}
+.group-task {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.group-task input {
+  flex: none;
+}
+.group-task input:checked,
 .table .checkbox:checked {
   color: var(--gold);
 }
-.stack .btn {
-  color: var(--gold);
+.group-task input:checked + span,
+.group-task input:disabled + span {
+  color: var(--sub);
+  text-decoration: line-through;
 }
-.stack .tooltip {
-  text-align: start;
+@media (max-width: 600px) {
+  .check-group > summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 14px;
+  }
+  .check-group .medallion,
+  .group-arrow {
+    grid-row: 1/3;
+  }
+  .check-group .medallion {
+    width: 40px;
+    height: 40px;
+  }
+  .group-arrow {
+    grid-column: 3;
+  }
+  .group-progress {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .group-progress progress {
+    flex: 1;
+    min-width: 0;
+  }
+  .group-title {
+    font-size: 16px;
+  }
+  .group-items {
+    padding-inline: 14px;
+  }
 }
 @media (max-width: 1020px) {
   .metrics {
@@ -1038,19 +1145,23 @@ html[lang='ar'] body[lang='en'] {
     gap: 10px 12px;
     padding: 20px 0;
   }
-  .content-box .table tbody td {
+  .content-box .table tbody tr td:nth-child(n) {
     padding: 0;
     min-width: 0;
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .content-box .table tbody td:first-child {
-    grid-row: 1/4;
+    grid-row: 1/3;
     grid-column: 1;
   }
   .content-box .table tbody td:not(:first-child) {
     grid-column: 2;
   }
+  .content-box .table tbody tr td:last-child {
+    grid-column: 1/-1;
+  }
+
   .content-box .table tbody td:last-child p {
     font-size: 16px;
     color: var(--sub);

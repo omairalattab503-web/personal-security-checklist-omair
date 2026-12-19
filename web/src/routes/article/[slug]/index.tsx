@@ -4,13 +4,15 @@ import { component$ } from '@builder.io/qwik';
 import { type DocumentHead, type StaticGenerateHandler, useLocation } from '@builder.io/qwik-city';
 import { render } from '~/data/markdown.mjs';
 
-import articles from '~/data/articles';
+import { catalog } from '~/data/articles';
+import { usePublished } from '~/routes/layout';
 
 import styles from './article.module.css';
 
 export default component$(() => {
   const location = useLocation();
   const ar = useArabic();
+  const articles = catalog(usePublished().value);
 
   const slug = location.params.slug;
   const article = articles.find((a) => a.slug === slug);
@@ -31,7 +33,7 @@ export default component$(() => {
       class={['wrap content-box reading prose', styles.psc_article]}
     >
       {warning && (
-        <div role="alert" class="alert alert-warning opacity-75 mb-4">
+        <div role="alert" class={styles.notice}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="stroke-current shrink-0 h-6 w-6"
@@ -46,7 +48,7 @@ export default component$(() => {
             />
           </svg>
           <span>
-            <b>{ar.value ? 'تنبيه' : 'Warning'}</b> {warning}
+            <b>{arabic ? 'تنبيه' : 'Warning'}</b> <span>{warning}</span>
           </span>
         </div>
       )}
@@ -64,8 +66,8 @@ export default component$(() => {
   );
 });
 
-export const head: DocumentHead = ({ params }) => {
-  const a = articles.find((a) => a.slug === params.slug);
+export const head: DocumentHead = ({ params, resolveValue }) => {
+  const a = catalog(resolveValue(usePublished)).find((a) => a.slug === params.slug);
   return a
     ? {
         title: a.title + ' | NEXARYX',
@@ -79,5 +81,5 @@ export const head: DocumentHead = ({ params }) => {
 };
 
 export const onStaticGenerate: StaticGenerateHandler = () => ({
-  params: articles.map((article) => ({ slug: article.slug })),
+  params: catalog().map((article) => ({ slug: article.slug })),
 });

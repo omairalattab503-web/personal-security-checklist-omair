@@ -1,7 +1,10 @@
 import { useArabic } from '~/store/language';
 import { component$, useContext } from '@builder.io/qwik';
 import { useLocation, type StaticGenerateHandler } from '@builder.io/qwik-city';
-import {render} from '~/data/markdown.mjs';
+import { usePublished } from '~/routes/layout';
+import { localize } from '~/data/localize';
+import { type DocumentHead } from '@builder.io/qwik-city';
+import { render } from '~/data/markdown.mjs';
 
 import Icon from '~/components/core/glyph';
 import checklistData from '~/data/checklist';
@@ -59,6 +62,18 @@ export default component$(() => {
   );
 });
 
+export const head: DocumentHead = ({ params, resolveValue }) => {
+  const changes = resolveValue(usePublished);
+  const get = (ar: boolean) => localize(checklistData, ar, changes).find((s) => s.slug === params.title);
+  const en = get(false),
+    ar = get(true);
+  return en && ar
+    ? {
+        title: en.title + ' | NEXARYX',
+        frontmatter: { titleAr: ar.title + ' | NEXARYX', descriptionAr: ar.description, descriptionEn: en.description },
+      }
+    : {};
+};
 export const onStaticGenerate: StaticGenerateHandler = () => ({
   params: checklistData.map((section) => ({ title: section.slug })),
 });

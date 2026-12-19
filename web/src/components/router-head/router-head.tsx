@@ -28,7 +28,7 @@ export const RouterHead = component$(() => {
       <meta name="description" content={description} />
 
       {/* Site config */}
-      <link rel="canonical" href={loc.url.href} />
+      <link rel="canonical" href={new URL(loc.url.pathname, loc.url.origin).href} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="icon" type="image/png" href="/favicon.png" />
       <link rel="apple-touch-icon" href="/favicon.png" />
@@ -37,14 +37,14 @@ export const RouterHead = component$(() => {
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content="website" />
-      <meta property="og:url" content={loc.url.href} />
+      <meta property="og:url" content={new URL(loc.url.pathname, loc.url.origin).href} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={new URL('/banner.png', loc.url).href} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:url" content={loc.url.href} />
+      <meta name="twitter:url" content={new URL(loc.url.pathname, loc.url.origin).href} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={new URL('/banner.png', loc.url).href} />

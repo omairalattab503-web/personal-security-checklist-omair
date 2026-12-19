@@ -1,10 +1,12 @@
 import { useArabic } from '~/store/language';
 import { component$ } from '@builder.io/qwik';
-import articles from '~/data/articles';
+import { catalog } from '~/data/articles';
+import { usePublished } from '~/routes/layout';
 import Glyph from '~/components/core/glyph';
 
 export default component$(() => {
   const ar = useArabic();
+  const articles = catalog(usePublished().value);
   return (
     <section class="wrap library">
       <h1 class="page-title">{ar.value ? 'المقالات والأدلة' : 'Articles & guides'}</h1>
@@ -31,3 +33,12 @@ export default component$(() => {
     </section>
   );
 });
+
+export const head = {
+  title: 'Articles and guides | NEXARYX',
+  frontmatter: {
+    titleAr: 'المقالات والأدلة | NEXARYX',
+    descriptionEn: 'Read practical guides to privacy, devices and personal security.',
+    descriptionAr: 'اقرأ أدلة عملية عن حماية الخصوصية والأجهزة والحسابات.',
+  },
+};

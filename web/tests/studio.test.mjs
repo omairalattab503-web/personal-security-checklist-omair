@@ -34,3 +34,8 @@ test('preview escapes embedded markup and blocks unsafe protocols', () => {
   assert.doesNotMatch(html, /href=|<img/);
   assert.match(preview('[test](https://example.org)'), /href="https:/);
 });
+
+test('render line breaks without accepting raw HTML or attributes', () => {
+  assert.match(preview('one<br>two<br />three'), /one<br>two<br>three/);
+  assert.doesNotMatch(preview('one<br onclick="alert(1)">two'), /<br onclick/i);
+});
