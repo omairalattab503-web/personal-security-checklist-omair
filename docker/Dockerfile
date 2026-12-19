@@ -15,8 +15,7 @@ COPY web/package.json web/yarn.lock ./
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,sharing=locked \
     yarn install --frozen-lockfile --non-interactive --ignore-scripts
 
-# Copy only what the build needs (so no .dockerignore is needed to keep out
-# node_modules, build output or secrets). The checklist data lives in the repo root
+# Keep these paths in sync with the build context allowlist in .dockerignore.
 COPY personal-security-checklist.yml /app/
 COPY articles /app/articles
 COPY web/tsconfig.json web/vite.config.mts web/postcss.config.js ./
@@ -26,10 +25,12 @@ COPY web/src src
 
 FROM build AS studio
 COPY web/admin admin
-RUN mkdir /data && chown -R node:node /app/web /data
-ENV NEXARYX_CONTAINER=1 NEXARYX_DATA=/data PORT=8080
+COPY docker/health.mjs health.mjs
+RUN yarn build.client && yarn build.preview && mkdir /data && chown node:node /data
+ENV NEXARYX_CONTAINER=1 NEXARYX_PREBUILT=1 NEXARYX_DATA=/data PORT=8080
 USER node
 EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 CMD ["node","health.mjs"]
 CMD ["node","admin/server.mjs"]
 
 FROM build AS static

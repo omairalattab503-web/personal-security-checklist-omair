@@ -1,6 +1,7 @@
 name: nexaryx-studio
 services:
   web:
+    image: ${NEXARYX_IMAGE:-nexaryx-studio:local}
     build:
       context: ..
       dockerfile: docker/Dockerfile

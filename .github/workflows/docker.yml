@@ -1,39 +1,7 @@
-# Builds, tests and publishes the multi-arch Docker image
-#
-# Triggered by:
-# - Pushes to master that change the site, publishing :latest and :sha-<commit>
-# - Version tags (X.Y.Z), publishing :X.Y.Z, :X.Y and :X
-# - PRs that change the site or image, which are built and tested, but not published
-# - A weekly cron, which rescans the image, and fails on fixable HIGH or CRITICAL CVEs
-# - Manual dispatch, which republishes master. Or, with a preview_tag (like pr-123), publishes
-#   any branch to just that tag on GHCR, for trying out changes before they're merged:
-#   gh workflow run docker.yml --ref <branch> -f preview_tag=pr-123
-#
-# The site is static, so it's built once natively, then copied into an nginx image
-# for each platform, with no emulation needed. Nothing is pushed until the amd64
-# image has passed the smoke tests (docker/test.sh), and been scanned by Trivy.
-# Published images are pushed to GHCR (and Docker Hub, if creds are configured),
-# with signed SBOM and build provenance attestations.
-
-name: 🐳 Docker
+# Optional static nginx edition. Production uses studio.yml.
+name: Static Docker (manual)
 
 on:
-  push:
-    branches: [master]
-    tags: ['*.*.*']
-    paths:
-      - 'web/**'
-      - 'personal-security-checklist.yml'
-      - 'docker/**'
-      - '.github/workflows/docker.yml'
-  pull_request:
-    paths:
-      - 'web/**'
-      - 'personal-security-checklist.yml'
-      - 'docker/**'
-      - '.github/workflows/docker.yml'
-  schedule:
-    - cron: '0 4 * * 1'
   workflow_dispatch:
     inputs:
       preview_tag:

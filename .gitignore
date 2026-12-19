@@ -1,2 +1,5 @@
 /.nexaryx/
 /docker/admin-password.txt
+/docker/.env
+/docker/.deployed-image
+/docker/.deploy.lock
