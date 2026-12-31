@@ -295,12 +295,12 @@ void main() {
           return jsonUtf8(modelsPage(models: [
             {
               'name': 'models/custom-pro',
-              'displayName': 'Custom Pro',
+              'displayName': 'Alpha Pro',
               'supportedGenerationMethods': ['generateContent'],
             },
             {
               'name': 'models/custom-broken',
-              'displayName': 'Custom Broken',
+              'displayName': 'Zzz Broken Model',
               'supportedGenerationMethods': ['generateContent'],
             },
             {
@@ -491,9 +491,20 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('إعدادات بصيرة AI'), findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(find.byType(TextField), 'UI-TEST-KEY');
+      await tester.ensureVisible(find.text('فحص الاتصال'));
       await tester.tap(find.text('فحص الاتصال'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('تم الاتصال بنجاح.'),
+        -160,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('تم الاتصال بنجاح.'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -509,6 +520,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('أهلاً ملاك! كيف أقدر أساعدك اليوم في رحلتك نحو الأمان الرقمي؟'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('كيف أكتشف رسائل التصيد؟'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('كيف أكتشف رسائل التصيد؟'), findsOneWidget);
 
       await tester.tap(find.text('كيف أكتشف رسائل التصيد؟'));
