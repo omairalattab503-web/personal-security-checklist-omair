@@ -8,19 +8,23 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../biometric/biometric_auth_controller.dart';
+import '../biometric/cyber_guardian_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/app_shell.dart';
 
-/// Lightweight, luminous branded splash screen transitioning smoothly into Onboarding or Home.
+/// Lightweight, luminous branded splash screen transitioning smoothly into Onboarding, Cyber Guardian, or Home.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     required this.controller,
     this.updateController,
+    this.biometricGateway,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final BiometricGateway? biometricGateway;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -43,15 +47,25 @@ class _SplashScreenState extends State<SplashScreen>
 
   void _navigateNext() {
     if (!mounted) return;
-    final next = widget.controller.onboardingCompleted
-        ? AppShell(
-            controller: widget.controller,
-            updateController: widget.updateController,
-          )
-        : OnboardingScreen(
-            controller: widget.controller,
-            updateController: widget.updateController,
-          );
+    final Widget next;
+    if (!widget.controller.onboardingCompleted) {
+      next = OnboardingScreen(
+        controller: widget.controller,
+        updateController: widget.updateController,
+      );
+    } else if (widget.controller.biometricLockEnabled) {
+      next = CyberGuardianScreen(
+        controller: widget.controller,
+        updateController: widget.updateController,
+        gateway: widget.biometricGateway,
+      );
+    } else {
+      next = AppShell(
+        controller: widget.controller,
+        updateController: widget.updateController,
+        biometricGateway: widget.biometricGateway,
+      );
+    }
     Navigator.of(context).pushReplacement(FadeSlideRoute<void>(builder: (_) => next));
   }
 

@@ -12,6 +12,8 @@ import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
 import '../articles/articles_screen.dart';
+import '../biometric/biometric_auth_controller.dart';
+import '../biometric/cyber_guardian_screen.dart';
 import '../checklists/checklists_screen.dart';
 import '../checklists/lesson_detail_screen.dart';
 import '../checklists/section_detail_screen.dart';
@@ -25,10 +27,14 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.biometricGateway,
+    this.relockGraceDuration = const Duration(seconds: 30),
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final BiometricGateway? biometricGateway;
+  final Duration relockGraceDuration;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -37,6 +43,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tabIndex = 0;
   final _confetti = ConfettiController();
+  DateTime? _pausedAt;
+  bool _locked = false;
 
   @override
   void initState() {
@@ -64,8 +72,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
       widget.updateController?.onAppResumed();
+      final paused = _pausedAt;
+      _pausedAt = null;
+      if (widget.controller.biometricLockEnabled &&
+          !_locked &&
+          paused != null &&
+          DateTime.now().difference(paused) >= widget.relockGraceDuration) {
+        setState(() => _locked = true);
+      }
     }
   }
 
@@ -198,70 +216,86 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           (Icons.person_outline_rounded, Icons.person_rounded, s.tabSettings),
         ];
 
-        return ConfettiBurstOverlay(
-          controller: _confetti,
-          child: Scaffold(
-            extendBody: true,
-            body: Column(
-              children: [
-                if (uc != null)
-                  ListenableBuilder(
-                    listenable: uc,
-                    builder: (context, _) {
-                      if (!uc.showBanner) return const SizedBox.shrink();
-                      return _AutoUpdateBanner(
-                        controller: widget.controller,
-                        updateController: uc,
-                      );
-                    },
-                  ),
-                Expanded(
-                  child: IndexedStack(
-                    index: _tabIndex,
-                    children: [
-                      HomeScreen(
-                        controller: widget.controller,
-                        onOpenChecklistsTab: () => _selectTab(1),
-                        onOpenStoriesTab: () => _selectTab(2),
-                        onOpenSection: _openSection,
-                        onOpenLesson: _openLesson,
-                        onOpenArticle: _openArticle,
-                        onOpenStory: _openStory,
-                        onOpenProfileTab: () => _selectTab(4),
-                        onCelebrate: () => _celebrate(showSnack: true),
+        return Stack(
+          children: [
+            ConfettiBurstOverlay(
+              controller: _confetti,
+              child: Scaffold(
+                extendBody: true,
+                body: Column(
+                  children: [
+                    if (uc != null)
+                      ListenableBuilder(
+                        listenable: uc,
+                        builder: (context, _) {
+                          if (!uc.showBanner) return const SizedBox.shrink();
+                          return _AutoUpdateBanner(
+                            controller: widget.controller,
+                            updateController: uc,
+                          );
+                        },
                       ),
-                      ChecklistsScreen(
-                        controller: widget.controller,
-                        onOpenSection: _openSection,
-                        onOpenLesson: _openLesson,
+                    Expanded(
+                      child: IndexedStack(
+                        index: _tabIndex,
+                        children: [
+                          HomeScreen(
+                            controller: widget.controller,
+                            onOpenChecklistsTab: () => _selectTab(1),
+                            onOpenStoriesTab: () => _selectTab(2),
+                            onOpenSection: _openSection,
+                            onOpenLesson: _openLesson,
+                            onOpenArticle: _openArticle,
+                            onOpenStory: _openStory,
+                            onOpenProfileTab: () => _selectTab(4),
+                            onCelebrate: () => _celebrate(showSnack: true),
+                          ),
+                          ChecklistsScreen(
+                            controller: widget.controller,
+                            onOpenSection: _openSection,
+                            onOpenLesson: _openLesson,
+                          ),
+                          StoriesScreen(
+                            controller: widget.controller,
+                            onOpenStory: _openStory,
+                          ),
+                          ArticlesScreen(
+                            controller: widget.controller,
+                            onOpenArticle: _openArticle,
+                          ),
+                          SettingsScreen(
+                            controller: widget.controller,
+                            updateController: uc,
+                            biometricGateway: widget.biometricGateway,
+                            onOpenSection: _openSection,
+                            onOpenLesson: _openLesson,
+                            onOpenArticle: _openArticle,
+                            onOpenStory: _openStory,
+                          ),
+                        ],
                       ),
-                      StoriesScreen(
-                        controller: widget.controller,
-                        onOpenStory: _openStory,
-                      ),
-                      ArticlesScreen(
-                        controller: widget.controller,
-                        onOpenArticle: _openArticle,
-                      ),
-                      SettingsScreen(
-                        controller: widget.controller,
-                        updateController: uc,
-                        onOpenSection: _openSection,
-                        onOpenLesson: _openLesson,
-                        onOpenArticle: _openArticle,
-                        onOpenStory: _openStory,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+                bottomNavigationBar: _FloatingGlassDock(
+                  selectedIndex: _tabIndex,
+                  items: dockItems,
+                  onSelect: _selectTab,
+                ),
+              ),
             ),
-            bottomNavigationBar: _FloatingGlassDock(
-              selectedIndex: _tabIndex,
-              items: dockItems,
-              onSelect: _selectTab,
-            ),
-          ),
+            if (_locked && widget.controller.biometricLockEnabled)
+              Positioned.fill(
+                child: CyberGuardianScreen(
+                  controller: widget.controller,
+                  updateController: uc,
+                  gateway: widget.biometricGateway,
+                  onUnlocked: () {
+                    if (mounted) setState(() => _locked = false);
+                  },
+                ),
+              ),
+          ],
         );
       },
     );

@@ -17,6 +17,7 @@ class ProgressSnapshot {
     this.displayName = '',
     this.onboardingCompleted = false,
     this.autoUpdateEnabled = true,
+    this.biometricLockEnabled = false,
   });
 
   final Map<String, bool> completed;
@@ -32,6 +33,7 @@ class ProgressSnapshot {
   final String displayName;
   final bool onboardingCompleted;
   final bool autoUpdateEnabled;
+  final bool biometricLockEnabled;
 }
 
 /// Local-only persistence using SharedPreferences (no tracking or cloud sync).
@@ -49,6 +51,7 @@ class ProgressRepository {
   static const _kDisplayName = 'nx_display_name_v1';
   static const _kOnboarding = 'nx_onboarding_done_v1';
   static const _kAutoUpdate = 'nx_auto_update_v1';
+  static const _kBiometricLock = 'nx_biometric_lock_v1';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -67,6 +70,7 @@ class ProgressRepository {
       displayName: prefs.getString(_kDisplayName) ?? '',
       onboardingCompleted: prefs.getBool(_kOnboarding) ?? false,
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
+      biometricLockEnabled: prefs.getBool(_kBiometricLock) ?? false,
     );
   }
 
@@ -139,6 +143,11 @@ class ProgressRepository {
   Future<void> saveAutoUpdateEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kAutoUpdate, enabled);
+  }
+
+  Future<void> saveBiometricLockEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kBiometricLock, enabled);
   }
 
   Map<String, bool> _readBoolMap(String? raw) {

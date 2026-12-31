@@ -12,6 +12,7 @@ import '../../data/models/story_models.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../biometric/biometric_auth_controller.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'developer_screen.dart';
 import 'theme_studio.dart';
@@ -21,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.biometricGateway,
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
@@ -29,6 +31,7 @@ class SettingsScreen extends StatelessWidget {
 
   final AppController controller;
   final UpdateController? updateController;
+  final BiometricGateway? biometricGateway;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
@@ -37,6 +40,68 @@ class SettingsScreen extends StatelessWidget {
   static const _repoUrl = 'https://github.com/omairalattab503-web/personal-security-checklist-omair';
   static const _latestReleaseUrl =
       'https://github.com/omairalattab503-web/personal-security-checklist-omair/releases/latest';
+
+  Future<void> _handleBiometricToggle(BuildContext context, bool enable) async {
+    final s = controller.strings;
+    final messenger = ScaffoldMessenger.of(context);
+    final bio = BiometricAuthenticationController(gateway: biometricGateway);
+    try {
+      if (!enable) {
+        await controller.setBiometricLockEnabled(false);
+        if (context.mounted) {
+          messenger.showSnackBar(SnackBar(content: Text(s.cgDisabledSnack)));
+        }
+        return;
+      }
+
+      final availability = await bio.checkAvailability();
+      if (!context.mounted) return;
+      if (!availability.isReady) {
+        final msg = (!availability.isSupported || !availability.canCheck)
+            ? s.cgUnavailableBody
+            : s.cgNotEnrolledBody;
+        messenger.showSnackBar(SnackBar(content: Text(msg)));
+        return;
+      }
+
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(s.cgConsentTitle),
+          content: Text(s.cgConsentBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.cgConsentConfirm),
+            ),
+          ],
+        ),
+      );
+      if (agreed != true || !context.mounted) return;
+
+      final verified = await bio.verifyForFirstTimeActivation(reason: s.cgAuthReason);
+      if (!context.mounted) return;
+      if (verified) {
+        await controller.setBiometricLockEnabled(true);
+        messenger.showSnackBar(SnackBar(content: Text(s.cgEnabledSnack)));
+      } else {
+        final msg = switch (bio.state) {
+          BiometricAuthState.lockedOut => s.cgLockedOutBody,
+          BiometricAuthState.permanentlyLockedOut => s.cgPermLockedBody,
+          BiometricAuthState.notEnrolled => s.cgNotEnrolledBody,
+          BiometricAuthState.unavailable => s.cgUnavailableBody,
+          _ => s.cgFailedBody,
+        };
+        messenger.showSnackBar(SnackBar(content: Text(msg)));
+      }
+    } finally {
+      bio.dispose();
+    }
+  }
 
   void _editDisplayName(BuildContext context) {
     final s = controller.strings;
@@ -442,6 +507,30 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Cyber Guardian Biometric Lock Card
+          Card(
+            child: SwitchListTile(
+              secondary: GradientMedallion(
+                icon: Icons.fingerprint_rounded,
+                colors: p.brandGradient,
+                size: 38,
+                iconSize: 20,
+                radius: 12,
+              ),
+              title: Text(
+                s.cgSettingsTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+              ),
+              subtitle: Text(
+                s.cgSettingsSubtitle,
+                style: TextStyle(color: p.sub, fontSize: 12),
+              ),
+              value: controller.biometricLockEnabled,
+              onChanged: (next) => _handleBiometricToggle(context, next),
             ),
           ),
           const SizedBox(height: 16),

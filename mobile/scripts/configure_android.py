@@ -12,11 +12,12 @@ def patch_manifest() -> pathlib.Path:
 
     manifest = manifest_path.read_text(encoding="utf-8")
 
-    # Permissions needed for online auto-update, reconnect detection, and APK install prompt
+    # Permissions needed for online auto-update, reconnect detection, APK install prompt, and biometrics
     permissions = [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.USE_BIOMETRIC",
     ]
     missing_perms = [
         f'    <uses-permission android:name="{perm}"/>'
@@ -159,6 +160,9 @@ def write_proguard() -> pathlib.Path:
 
         # FileProvider for secure APK self-update URIs
         -keep class androidx.core.content.FileProvider { *; }
+
+        # AndroidX BiometricPrompt for Cyber Guardian biometric unlock
+        -keep class androidx.biometric.** { *; }
 
         # Silence unused Play Core warnings
         -dontwarn com.google.android.play.core.**
@@ -334,13 +338,13 @@ def patch_main_activity() -> pathlib.Path:
         import android.os.Looper
         import android.provider.Settings
         import androidx.core.content.FileProvider
-        import io.flutter.embedding.android.FlutterActivity
+        import io.flutter.embedding.android.FlutterFragmentActivity
         import io.flutter.embedding.engine.FlutterEngine
         import io.flutter.plugin.common.EventChannel
         import io.flutter.plugin.common.MethodChannel
         import java.io.File
 
-        class MainActivity : FlutterActivity() {{
+        class MainActivity : FlutterFragmentActivity() {{
             private val updaterChannel = "com.nexaryx.security/updater"
             private val connectivityChannel = "com.nexaryx.security/connectivity"
             private var networkCallback: ConnectivityManager.NetworkCallback? = null

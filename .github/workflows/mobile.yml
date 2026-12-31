@@ -393,6 +393,7 @@ jobs:
         run: |
           flutter create --platforms=ios --org com.nexaryx --project-name nexaryx_security .
           plutil -replace CFBundleDisplayName -string "NEXARYX" ios/Runner/Info.plist
+          plutil -replace NSFaceIDUsageDescription -string "Use Face ID or Touch ID to unlock NEXARYX Cyber Guardian." ios/Runner/Info.plist
           flutter pub get
           flutter build ios --release --no-codesign
 

@@ -14,6 +14,7 @@ import '../../data/models/story_models.dart';
 import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
 import '../settings/theme_studio.dart';
+import 'digital_security_pulse_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -291,6 +292,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Digital Security Pulse Card (live metrics)
+              StaggeredEntrance(
+                index: 2,
+                child: DigitalSecurityPulseCard(
+                  controller: c,
+                  onOpenLesson: widget.onOpenLesson,
+                  onOpenSection: widget.onOpenSection,
                 ),
               ),
               const SizedBox(height: 16),

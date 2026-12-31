@@ -47,7 +47,8 @@ class AppController extends ChangeNotifier {
         _fontStyle = NexaryxFontStyle.fromName(initialState.fontStyle),
         _displayName = initialState.displayName,
         _onboardingCompleted = initialState.onboardingCompleted,
-        _autoUpdateEnabled = initialState.autoUpdateEnabled {
+        _autoUpdateEnabled = initialState.autoUpdateEnabled,
+        _biometricLockEnabled = initialState.biometricLockEnabled {
     _rebuildLibraryIndexes();
   }
 
@@ -110,6 +111,7 @@ class AppController extends ChangeNotifier {
   String _displayName;
   bool _onboardingCompleted;
   bool _autoUpdateEnabled;
+  bool _biometricLockEnabled;
 
   NexaryxBundle get bundle => _bundle;
   List<CyberStory> get stories => _stories;
@@ -121,6 +123,7 @@ class AppController extends ChangeNotifier {
   String get displayName => _displayName;
   bool get onboardingCompleted => _onboardingCompleted;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
+  bool get biometricLockEnabled => _biometricLockEnabled;
   AppStrings get strings => AppStrings(_isAr);
 
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
@@ -315,6 +318,13 @@ class AppController extends ChangeNotifier {
     _autoUpdateEnabled = enabled;
     notifyListeners();
     await _repository.saveAutoUpdateEnabled(enabled);
+  }
+
+  Future<void> setBiometricLockEnabled(bool enabled) async {
+    if (_biometricLockEnabled == enabled) return;
+    _biometricLockEnabled = enabled;
+    notifyListeners();
+    await _repository.saveBiometricLockEnabled(enabled);
   }
 
   ProgressStats computeStats(Iterable<ChecklistItem> items) {

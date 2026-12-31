@@ -56,6 +56,72 @@ class AppStrings {
   String get storySourcesTitle => t('المصادر والمراجع الموثوقة', 'Verified sources & references');
   String get storyNoResults => t('لا توجد قصص مطابقة لبحثكِ أو الفلتر المختار.', 'No stories match your search or filter.');
 
+  // Cyber Guardian Biometric Experience
+  String get cgBadge => t('CYBER GUARDIAN', 'CYBER GUARDIAN');
+  String get cgWelcomeTitle => t('أهلاً بعودتك!', 'Welcome back!');
+  String cgWelcomeWithName(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return cgWelcomeTitle;
+    return isAr ? 'أهلاً بعودتك، $trimmed!' : 'Welcome back, $trimmed!';
+  }
+
+  String get cgWelcomeSubtitle => t('مساحتك الرقمية الآمنة بانتظارك.', 'Your safe digital space is waiting for you.');
+  String get cgInstructionFingerprint => t('ضعي إصبعك للتحقق من هويتك', 'Place your finger to verify your identity');
+  String get cgInstructionFace => t('استخدمي بصمة الوجه للتحقق من هويتك', 'Use Face ID to verify your identity');
+  String get cgScanningLabel => t('جارٍ التحقق عبر نظام الجهاز…', 'Verifying with device biometrics…');
+  String get cgAuthReason => t(
+        'تحققي من هويتك لفتح مساحة NEXARYX الآمنة',
+        'Verify your identity to unlock NEXARYX',
+      );
+  String get cgSuccessTitle => t('تم التحقق من هويتك بنجاح', 'Identity verified successfully');
+  String get cgSuccessSubtitle => t('أهلاً بعودتك إلى عالمك الرقمي الآمن.', 'Welcome back to your safe digital world.');
+  String get cgFailedTitle => t('لم يكتمل التحقق من البصمة', 'Biometric verification did not complete');
+  String get cgFailedBody => t('يمكنكِ المحاولة مجدداً لفتح التطبيق بأمان.', 'Please try again to unlock the app securely.');
+  String get cgRetryBtn => t('المحاولة مجدداً', 'Try again');
+  String get cgLockedOutTitle => t('تم إيقاف البصمة مؤقتاً', 'Biometrics temporarily locked');
+  String get cgLockedOutBody => t(
+        'تجاوزتِ عدد المحاولات المسموح به في النظام. انتظري قليلاً ثم حاولي مرة أخرى.',
+        'Too many attempts. Please wait a moment and try again.',
+      );
+  String get cgPermLockedTitle => t('البصمة مقفلة من نظام التشغيل', 'Biometrics locked by OS');
+  String get cgPermLockedBody => t(
+        'افتحي قفل جهازك أولاً عبر إعدادات النظام لإعادة تفعيل التحقق الحيوي.',
+        'Unlock your device via system settings to re-enable biometric authentication.',
+      );
+  String get cgUnavailableTitle => t('التحقق الحيوي غير متاح', 'Biometrics unavailable');
+  String get cgUnavailableBody => t(
+        'هذا الجهاز لا يدعم التحقق بالبصمة أو أن الميزة غير مهيأة حالياً. لن تُفقد أي من بياناتك.',
+        'This device does not support biometrics or it is unavailable. None of your data will be lost.',
+      );
+  String get cgNotEnrolledTitle => t('لا توجد بصمة مسجلة', 'No biometrics enrolled');
+  String get cgNotEnrolledBody => t(
+        'أضيفي بصمة إصبع أو وجه في إعدادات جهازك أولاً، أو تابعي مع تعطيل القفل.',
+        'Enroll a fingerprint or face in device settings, or continue with lock disabled.',
+      );
+  String get cgDisableAndContinue => t('المتابعة مع تعطيل القفل', 'Continue with lock disabled');
+  String get cgSettingsTitle => t('قفل CYBER GUARDIAN الحيوي', 'CYBER GUARDIAN Biometric Lock');
+  String get cgSettingsSubtitle => t(
+        'حماية محلية ببصمة الإصبع أو الوجه فقط دون حفظ أي بيانات حيوية',
+        'Local biometric-only access gate — no biometric data is ever stored',
+      );
+  String get cgConsentTitle => t('تفعيل CYBER GUARDIAN؟', 'Enable CYBER GUARDIAN?');
+  String get cgConsentBody => t(
+        'سيستخدم التطبيق بصمة الإصبع أو الوجه عبر نظام جهازك فقط لقفل الوصول المحلي. لا يجمع التطبيق أو يخزن أي صور أو قوالب للبصمة.',
+        'The app will use your device OS biometric prompt only to lock local access. No fingerprint images or templates are ever collected or stored.',
+      );
+  String get cgConsentConfirm => t('موافقة وتفعيل', 'Agree & enable');
+  String get cgEnabledSnack => t('تم تفعيل قفل CYBER GUARDIAN بنجاح', 'CYBER GUARDIAN lock enabled');
+  String get cgDisabledSnack => t('تم تعطيل قفل CYBER GUARDIAN', 'CYBER GUARDIAN lock disabled');
+
+  // Digital Security Pulse Card
+  String get pulseTitle => t('نبضك الأمني اليوم', 'Your Security Pulse Today');
+  String get pulseSubtitle => t('خطوة جديدة نحو وعي رقمي أقوى.', 'A new step toward stronger digital awareness.');
+  String get pulseAwarenessIndex => t('مؤشر الوعي الرقمي', 'Awareness index');
+  String get pulseAchievements => t('إنجازاتك التعليمية', 'Learning achievements');
+  String get pulseDailyChallenge => t('التحدي الأمني اليومي', 'Daily security challenge');
+  String pulseLessonsCount(int done, int total) =>
+      isAr ? '$done من $total درس مكتمل' : '$done of $total lessons completed';
+
   // Splash & Onboarding
   String get splashTagline => t('عالمك الرقمي يستحق الحماية.', 'Your digital world deserves protection.');
   String get skip => t('تخطي', 'Skip');
