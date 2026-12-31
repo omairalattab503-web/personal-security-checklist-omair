@@ -98,27 +98,109 @@ Future<bool> verifySha256File(File file, String expectedHex) async {
 class UpdateHttpService {
   UpdateHttpService({http.Client? client}) : _client = client ?? http.Client();
 
+  static const maxManifestBytes = 64 * 1024;
+  static const maxContentBytes = 4 * 1024 * 1024;
+  static const maxApkBytes = 80 * 1024 * 1024;
+  static const maxRedirects = 5;
+
+  static const trustedDownloadHosts = {
+    'github.com',
+    'objects.githubusercontent.com',
+    'release-assets.githubusercontent.com',
+    'github-releases.githubusercontent.com',
+    'codeload.github.com',
+  };
+
+  static bool isTrustedDownloadUri(Uri uri) {
+    return uri.scheme.toLowerCase() == 'https' &&
+        uri.hasAuthority &&
+        uri.userInfo.isEmpty &&
+        trustedDownloadHosts.contains(uri.host.toLowerCase());
+  }
+
   final http.Client _client;
+
+  Future<http.StreamedResponse> _sendTrustedGet(
+    Uri initialUri, {
+    Map<String, String> headers = const {},
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
+    var currentUri = initialUri;
+    for (var hop = 0; hop <= maxRedirects; hop++) {
+      if (!isTrustedDownloadUri(currentUri)) {
+        throw const FormatException('Untrusted update URL or insecure scheme');
+      }
+      final request = http.Request('GET', currentUri)
+        ..followRedirects = false
+        ..headers.addAll(headers);
+      final response = await _client.send(request).timeout(timeout);
+      final code = response.statusCode;
+      if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+        final location = response.headers['location'];
+        await response.stream.drain<void>();
+        if (location == null || location.trim().isEmpty) {
+          throw const FormatException('Redirect missing Location header');
+        }
+        if (hop == maxRedirects) {
+          throw const FormatException('Too many redirects');
+        }
+        currentUri = currentUri.resolve(location.trim());
+        continue;
+      }
+      return response;
+    }
+    throw const FormatException('Too many redirects');
+  }
+
+  Future<List<int>?> _readBoundedBytes(
+    http.StreamedResponse response,
+    int maxBytes, {
+    Duration chunkTimeout = const Duration(seconds: 20),
+  }) async {
+    final declaredLength = response.contentLength;
+    if (declaredLength != null && declaredLength > maxBytes) {
+      return null;
+    }
+    final buffer = <int>[];
+    await for (final chunk in response.stream.timeout(chunkTimeout)) {
+      if (buffer.length + chunk.length > maxBytes) {
+        return null;
+      }
+      buffer.addAll(chunk);
+    }
+    return buffer;
+  }
 
   Future<UpdateManifest?> fetchManifest() async {
     final uri = Uri.parse(UpdateManifest.latestManifestUrl);
-    final response = await _client.get(
+    final response = await _sendTrustedGet(
       uri,
       headers: const {'Accept': 'application/json', 'Cache-Control': 'no-cache'},
-    ).timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) return null;
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      timeout: const Duration(seconds: 12),
+    );
+    if (response.statusCode != 200) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    final bytes = await _readBoundedBytes(response, maxManifestBytes);
+    if (bytes == null) return null;
+    final decoded = jsonDecode(utf8.decode(bytes));
     if (decoded is! Map<String, dynamic>) return null;
     return UpdateManifest.tryParse(decoded);
   }
 
   Future<String?> downloadVerifiedContent(UpdateArtifact artifact) async {
-    final response = await _client
-        .get(Uri.parse(artifact.url))
-        .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) return null;
-    if (!verifySha256Bytes(response.bodyBytes, artifact.sha256)) return null;
-    return utf8.decode(response.bodyBytes);
+    final uri = Uri.tryParse(artifact.url);
+    if (uri == null) return null;
+    final response = await _sendTrustedGet(uri, timeout: const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    final bytes = await _readBoundedBytes(response, maxContentBytes);
+    if (bytes == null) return null;
+    if (!verifySha256Bytes(bytes, artifact.sha256)) return null;
+    return utf8.decode(bytes);
   }
 
   Future<File?> downloadVerifiedApk({
@@ -131,18 +213,30 @@ class UpdateHttpService {
 
     try {
       if (partFile.existsSync()) partFile.deleteSync();
-      final request = http.Request('GET', Uri.parse(artifact.url));
-      final streamed = await _client.send(request).timeout(const Duration(seconds: 30));
-      if (streamed.statusCode != 200) return null;
+      final uri = Uri.tryParse(artifact.url);
+      if (uri == null) return null;
+      final streamed = await _sendTrustedGet(uri, timeout: const Duration(seconds: 30));
+      if (streamed.statusCode != 200) {
+        await streamed.stream.drain<void>();
+        return null;
+      }
 
-      final totalBytes = (streamed.contentLength ?? 0) > 0
-          ? streamed.contentLength!
-          : artifact.size;
+      final declaredLength = streamed.contentLength;
+      if (declaredLength != null && declaredLength > maxApkBytes) {
+        return null;
+      }
+
+      final totalBytes = (declaredLength ?? 0) > 0 ? declaredLength! : artifact.size;
       var received = 0;
 
       final sink = partFile.openWrite();
+      var exceededLimit = false;
       try {
         await for (final chunk in streamed.stream.timeout(const Duration(seconds: 45))) {
+          if (received + chunk.length > maxApkBytes) {
+            exceededLimit = true;
+            break;
+          }
           sink.add(chunk);
           received += chunk.length;
           if (totalBytes > 0) {
@@ -152,6 +246,11 @@ class UpdateHttpService {
         await sink.flush();
       } finally {
         await sink.close();
+      }
+
+      if (exceededLimit) {
+        if (partFile.existsSync()) partFile.deleteSync();
+        return null;
       }
 
       final ok = await verifySha256File(partFile, artifact.sha256);

@@ -89,26 +89,30 @@ class ThemeSkinGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
-    return GridView.count(
-      crossAxisCount: 2,
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.42,
-      children: [
-        for (final skin in NexaryxSkin.values)
-          _SkinCard(
-            skin: skin,
-            name: s.skinName(skin.name),
-            tagline: s.skinTagline(skin.name),
-            selected: controller.skin == skin,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              controller.setSkin(skin);
-            },
-          ),
-      ],
+      itemCount: NexaryxSkin.values.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: (116 * ts).roundToDouble(),
+      ),
+      itemBuilder: (_, index) {
+        final skin = NexaryxSkin.values[index];
+        return _SkinCard(
+          skin: skin,
+          name: s.skinName(skin.name),
+          tagline: s.skinTagline(skin.name),
+          selected: controller.skin == skin,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            controller.setSkin(skin);
+          },
+        );
+      },
     );
   }
 }
@@ -122,27 +126,31 @@ class FontStyleGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
-    return GridView.count(
-      crossAxisCount: 2,
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.62,
-      children: [
-        for (final style in NexaryxFontStyle.values)
-          _FontCard(
-            style: style,
-            name: s.fontStyleName(style.name),
-            subtitle: s.fontStyleSample(style.name),
-            previewText: s.fontPreviewPhrase,
-            selected: controller.fontStyle == style,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              controller.setFontStyle(style);
-            },
-          ),
-      ],
+      itemCount: NexaryxFontStyle.values.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        mainAxisExtent: (106 * ts).roundToDouble(),
+      ),
+      itemBuilder: (_, index) {
+        final style = NexaryxFontStyle.values[index];
+        return _FontCard(
+          style: style,
+          name: s.fontStyleName(style.name),
+          subtitle: s.fontStyleSample(style.name),
+          previewText: s.fontPreviewPhrase,
+          selected: controller.fontStyle == style,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            controller.setFontStyle(style);
+          },
+        );
+      },
     );
   }
 }

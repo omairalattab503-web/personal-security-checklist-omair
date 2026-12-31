@@ -59,6 +59,16 @@ class BackupPayload {
 /// Validates and serializes NEXARYX user progress backups (JSON).
 class BackupCodec {
   static const maxBytes = 512000;
+  static const maxCollectionItems = 2000;
+  static const maxIdLength = 200;
+  static final _controlChars = RegExp(r'[\x00-\x1F\x7F]');
+
+  static bool _isValidId(Object? value) {
+    return value is String &&
+        value.isNotEmpty &&
+        value.length <= maxIdLength &&
+        !_controlChars.hasMatch(value);
+  }
 
   static String encode(BackupPayload payload) {
     final map = <String, dynamic>{
@@ -94,12 +104,16 @@ class BackupCodec {
       final completed = <String, bool>{};
       final rawCompleted = decoded['completed'];
       if (rawCompleted is List) {
+        if (rawCompleted.length > maxCollectionItems) return null;
         for (final id in rawCompleted) {
-          if (id is String && id.isNotEmpty) completed[id] = true;
+          if (!_isValidId(id)) return null;
+          completed[id as String] = true;
         }
       } else if (rawCompleted is Map) {
+        if (rawCompleted.length > maxCollectionItems) return null;
         for (final entry in rawCompleted.entries) {
-          if (entry.key is String && entry.value == true) {
+          if (!_isValidId(entry.key)) return null;
+          if (entry.value == true) {
             completed[entry.key as String] = true;
           }
         }
@@ -110,15 +124,17 @@ class BackupCodec {
       final ignored = <String, bool>{};
       final rawIgnored = decoded['ignored'];
       if (rawIgnored is List) {
+        if (rawIgnored.length > maxCollectionItems) return null;
         for (final id in rawIgnored) {
-          if (id is String && id.isNotEmpty) {
-            ignored[id] = true;
-            completed.remove(id);
-          }
+          if (!_isValidId(id)) return null;
+          ignored[id as String] = true;
+          completed.remove(id);
         }
       } else if (rawIgnored is Map) {
+        if (rawIgnored.length > maxCollectionItems) return null;
         for (final entry in rawIgnored.entries) {
-          if (entry.key is String && entry.value == true) {
+          if (!_isValidId(entry.key)) return null;
+          if (entry.value == true) {
             ignored[entry.key as String] = true;
             completed.remove(entry.key as String);
           }
@@ -130,9 +146,13 @@ class BackupCodec {
       final bookmarks = <String>{};
       final rawBookmarks = decoded['bookmarks'];
       if (rawBookmarks is List) {
+        if (rawBookmarks.length > maxCollectionItems) return null;
         for (final id in rawBookmarks) {
-          if (id is String && id.isNotEmpty) bookmarks.add(id);
+          if (!_isValidId(id)) return null;
+          bookmarks.add(id as String);
         }
+      } else if (rawBookmarks != null) {
+        return null;
       }
 
       final lang = decoded['language'] == 'en' ? 'en' : 'ar';

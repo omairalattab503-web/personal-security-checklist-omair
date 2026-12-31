@@ -43,10 +43,53 @@ class AppController extends ChangeNotifier {
         _fontStyle = NexaryxFontStyle.fromName(initialState.fontStyle),
         _displayName = initialState.displayName,
         _onboardingCompleted = initialState.onboardingCompleted,
-        _autoUpdateEnabled = initialState.autoUpdateEnabled;
+        _autoUpdateEnabled = initialState.autoUpdateEnabled {
+    _rebuildLibraryIndexes();
+  }
 
   NexaryxBundle _bundle;
   final ProgressRepository _repository;
+  late List<SearchItemHit> _allLessonHits;
+  late Map<String, SearchItemHit> _lessonById;
+  late Map<String, String> _itemSearchIndex;
+  late Map<String, String> _sectionSearchIndex;
+
+  static final _wsRegex = RegExp(r'\s+');
+
+  void _rebuildLibraryIndexes() {
+    final hits = <SearchItemHit>[];
+    final byId = <String, SearchItemHit>{};
+    final itemIdx = <String, String>{};
+    final secIdx = <String, String>{};
+
+    for (final section in _bundle.sections) {
+      secIdx[section.slug] = normalizeSearch([
+        section.ar.title,
+        section.ar.description,
+        section.en.title,
+        section.en.description,
+        section.slug.replaceAll('-', ' '),
+      ].join(' '));
+      for (final item in section.checklist) {
+        final hit = SearchItemHit(section: section, item: item);
+        hits.add(hit);
+        byId[item.id] = hit;
+        itemIdx[item.id] = normalizeSearch([
+          item.ar.point,
+          item.ar.details,
+          item.en.point,
+          item.en.details,
+          section.ar.title,
+          section.en.title,
+        ].join(' '));
+      }
+    }
+
+    _allLessonHits = List.unmodifiable(hits);
+    _lessonById = byId;
+    _itemSearchIndex = itemIdx;
+    _sectionSearchIndex = secIdx;
+  }
 
   final Map<String, bool> _completed;
   final Map<String, bool> _ignored;
@@ -82,7 +125,7 @@ class AppController extends ChangeNotifier {
 
   /// Estimates calm reading time in minutes (1..10 min).
   static int estimateReadingMinutes(String text) {
-    final words = text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final words = text.trim().split(_wsRegex).where((w) => w.isNotEmpty).length;
     return (words / 140).ceil().clamp(1, 10);
   }
 
@@ -140,25 +183,17 @@ class AppController extends ChangeNotifier {
 
   /// Deterministic daily cybersecurity tip picked from the real 258-item library.
   SearchItemHit get dailyTip {
-    final all = allLessonHits;
     final now = DateTime.now();
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
-    return all[dayOfYear % all.length];
+    return _allLessonHits[dayOfYear % _allLessonHits.length];
   }
 
-  List<SearchItemHit> get allLessonHits => [
-        for (final s in _bundle.sections)
-          for (final i in s.checklist) SearchItemHit(section: s, item: i),
-      ];
+  List<SearchItemHit> get allLessonHits => _allLessonHits;
 
   List<SearchItemHit> get recentLessons {
-    final lookup = <String, SearchItemHit>{};
-    for (final hit in allLessonHits) {
-      lookup[hit.item.id] = hit;
-    }
     return [
       for (final id in _recentItemIds)
-        if (lookup.containsKey(id)) lookup[id]!,
+        if (_lessonById.containsKey(id)) _lessonById[id]!,
     ];
   }
 
@@ -173,6 +208,7 @@ class AppController extends ChangeNotifier {
   void applyUpdatedBundle(NexaryxBundle next) {
     if (next.sections.isEmpty || next.totalItems == 0) return;
     _bundle = next;
+    _rebuildLibraryIndexes();
     notifyListeners();
   }
 
@@ -268,13 +304,7 @@ class AppController extends ChangeNotifier {
     final q = normalizeSearch(rawQuery);
     if (q.isEmpty) return _bundle.sections;
     return _bundle.sections.where((section) {
-      final hay = normalizeSearch([
-        section.ar.title,
-        section.ar.description,
-        section.en.title,
-        section.en.description,
-        section.slug.replaceAll('-', ' '),
-      ].join(' '));
+      final hay = _sectionSearchIndex[section.slug] ?? '';
       return hay.contains(q);
     }).toList(growable: false);
   }
@@ -282,25 +312,16 @@ class AppController extends ChangeNotifier {
   List<SearchItemHit> searchItems(String rawQuery, {int limit = 60, String? categorySlug}) {
     final q = normalizeSearch(rawQuery);
     final hits = <SearchItemHit>[];
-    for (final section in _bundle.sections) {
-      if (categorySlug != null && section.slug != categorySlug) continue;
-      for (final item in section.checklist) {
-        if (q.isEmpty) {
-          hits.add(SearchItemHit(section: section, item: item));
-          continue;
-        }
-        final hay = normalizeSearch([
-          item.ar.point,
-          item.ar.details,
-          item.en.point,
-          item.en.details,
-          section.ar.title,
-          section.en.title,
-        ].join(' '));
-        if (hay.contains(q)) {
-          hits.add(SearchItemHit(section: section, item: item));
-          if (hits.length >= limit) return hits;
-        }
+    for (final hit in _allLessonHits) {
+      if (categorySlug != null && hit.section.slug != categorySlug) continue;
+      if (q.isEmpty) {
+        hits.add(hit);
+        continue;
+      }
+      final hay = _itemSearchIndex[hit.item.id] ?? '';
+      if (hay.contains(q)) {
+        hits.add(hit);
+        if (hits.length >= limit) return hits;
       }
     }
     return hits;

@@ -274,6 +274,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
     final s = controller.strings;
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final bookmarkCount = controller.bookmarks.length;
     final stats = controller.overallStats;
     final achievements = controller.achievements;
@@ -365,7 +366,7 @@ class SettingsScreen extends StatelessWidget {
           Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           SizedBox(
-            height: 104,
+            height: (112 * ts).roundToDouble(),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: achievements.length,
@@ -373,7 +374,7 @@ class SettingsScreen extends StatelessWidget {
               itemBuilder: (context, idx) {
                 final badge = achievements[idx];
                 return SizedBox(
-                  width: 96,
+                  width: (98 * ts).clamp(98, 128).toDouble(),
                   child: NexaryxCard(
                     padding: const EdgeInsets.all(10),
                     borderColor: badge.unlocked ? badge.colors.first.withValues(alpha: 0.55) : p.line,
@@ -538,6 +539,7 @@ class SettingsScreen extends StatelessWidget {
                         builder: (_) => OnboardingScreen(
                           controller: controller,
                           updateController: updateController,
+                          isReplay: true,
                         ),
                       ),
                     );
@@ -573,7 +575,7 @@ class SettingsScreen extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(14),
                         child: Image.asset(
-                          'assets/icon/app_icon.png',
+                          'assets/images/app_icon_preview.webp',
                           width: 52,
                           height: 52,
                           fit: BoxFit.cover,

@@ -6,6 +6,8 @@ class UpdateArtifact {
     this.size = 0,
   });
 
+  static const maxArtifactBytes = 85 * 1024 * 1024;
+
   final String url;
   final String sha256;
   final int size;
@@ -16,9 +18,13 @@ class UpdateArtifact {
     final sha = (raw['sha256'] ?? '').toString().trim().toLowerCase();
     final size = (raw['size'] as num?)?.toInt() ?? 0;
 
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme.toLowerCase() != 'https' || uri.userInfo.isNotEmpty) {
+      return null;
+    }
     if (!url.startsWith(allowedPrefix)) return null;
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) return null;
-    if (size < 0) return null;
+    if (size < 0 || size > maxArtifactBytes) return null;
 
     return UpdateArtifact(url: url, sha256: sha, size: size);
   }
@@ -57,6 +63,9 @@ class UpdateManifest {
 
   static UpdateManifest? tryParse(Map<String, dynamic> json) {
     if (json['app'] != 'nexaryx-security') return null;
+    if (json['schemaVersion'] != null && (json['schemaVersion'] as num?)?.toInt() != 1) {
+      return null;
+    }
 
     final version = (json['version'] ?? '').toString().trim();
     final buildNumber = (json['buildNumber'] as num?)?.toInt() ?? 0;
@@ -64,7 +73,13 @@ class UpdateManifest {
     final releaseUrl = (json['releaseUrl'] ?? '').toString().trim();
 
     if (version.isEmpty || buildNumber <= 0) return null;
-    if (!releaseUrl.startsWith(trustedRepoPrefix)) return null;
+    final releaseUri = Uri.tryParse(releaseUrl);
+    if (releaseUri == null ||
+        releaseUri.scheme.toLowerCase() != 'https' ||
+        releaseUri.userInfo.isNotEmpty ||
+        !releaseUrl.startsWith(trustedRepoPrefix)) {
+      return null;
+    }
 
     final apksRaw = json['apks'];
     UpdateArtifact? arm64;

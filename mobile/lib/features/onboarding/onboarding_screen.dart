@@ -14,10 +14,12 @@ class OnboardingScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.isReplay = false,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final bool isReplay;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -50,6 +52,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finish() async {
     await widget.controller.completeOnboarding();
     if (!mounted) return;
+    if (widget.isReplay && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
     Navigator.of(context).pushReplacement(
       FadeSlideRoute<void>(
         builder: (_) => AppShell(
@@ -130,76 +136,83 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       itemBuilder: (context, index) {
                         final (title, subtitle) = slides[index];
                         final grad = _slideGradients[index % _slideGradients.length];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Illustrated geometric hero medallion
-                              Container(
-                                width: 176,
-                                height: 176,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      grad[1].withValues(alpha: 0.24),
-                                      grad[2].withValues(alpha: 0.08),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Container(
-                                    width: 118,
-                                    height: 118,
+                        return LayoutBuilder(
+                          builder: (context, constraints) => SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: (constraints.maxHeight - 24).clamp(0, double.infinity),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Illustrated geometric hero medallion
+                                  Container(
+                                    width: 156,
+                                    height: 156,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(34),
-                                      gradient: LinearGradient(
-                                        begin: Alignment.bottomLeft,
-                                        end: Alignment.topRight,
-                                        colors: grad,
+                                      shape: BoxShape.circle,
+                                      gradient: RadialGradient(
+                                        colors: [
+                                          grad[1].withValues(alpha: 0.24),
+                                          grad[2].withValues(alpha: 0.08),
+                                          Colors.transparent,
+                                        ],
                                       ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: grad[1].withValues(alpha: 0.36),
-                                          blurRadius: 28,
-                                          offset: const Offset(0, 12),
-                                        ),
-                                      ],
                                     ),
-                                    child: Icon(
-                                      _slideIcons[index % _slideIcons.length],
-                                      size: 54,
-                                      color: Colors.white,
+                                    child: Center(
+                                      child: Container(
+                                        width: 108,
+                                        height: 108,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(32),
+                                          gradient: LinearGradient(
+                                            begin: Alignment.bottomLeft,
+                                            end: Alignment.topRight,
+                                            colors: grad,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: grad[1].withValues(alpha: 0.36),
+                                              blurRadius: 28,
+                                              offset: const Offset(0, 12),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          _slideIcons[index % _slideIcons.length],
+                                          size: 50,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                  const SizedBox(height: 26),
+                                  Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: NexaryxTheme.displayFontOf(context),
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w800,
+                                      color: p.text,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    subtitle,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: NexaryxTheme.bodyFontOf(context),
+                                      fontSize: 15,
+                                      color: p.sub,
+                                      height: 1.65,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 30),
-                              Text(
-                                title,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: NexaryxTheme.displayFontOf(context),
-                                  fontSize: 25,
-                                  fontWeight: FontWeight.w800,
-                                  color: p.text,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                subtitle,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: NexaryxTheme.bodyFontOf(context),
-                                  fontSize: 15.5,
-                                  color: p.sub,
-                                  height: 1.7,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         );
                       },

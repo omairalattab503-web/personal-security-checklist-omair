@@ -11,7 +11,7 @@ import '../utils/link_launcher.dart';
 /// fenced code blocks, tables (horizontally scrollable), horizontal rules,
 /// bold/italic/code, links (internal routes & external URLs), and NEXARYX
 /// inline tone markup: `==gold:text==`, `==blue:text==`, `==green:text==`, `==rose:text==`.
-class NexaryxMarkdown extends StatelessWidget {
+class NexaryxMarkdown extends StatefulWidget {
   const NexaryxMarkdown({
     super.key,
     required this.data,
@@ -28,17 +28,61 @@ class NexaryxMarkdown extends StatelessWidget {
   final double fontSize;
 
   @override
+  State<NexaryxMarkdown> createState() => _NexaryxMarkdownState();
+}
+
+class _NexaryxMarkdownState extends State<NexaryxMarkdown> {
+  static final _inlinePattern = RegExp(
+    r'(`[^`]+`)|'
+    r'(\[[^\]]+\]\([^)]+\))|'
+    r'(==(gold|green|blue|rose):[^=]+==)|'
+    r'(\*\*[^*]+\*\*)|'
+    r'(\*[^*\n]+\*)',
+  );
+  static final _brPattern = RegExp(r'<br\s*/?>', caseSensitive: false);
+
+  late List<_MdBlock> _blocks;
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _blocks = _parseBlocks(widget.data);
+  }
+
+  @override
+  void didUpdateWidget(covariant NexaryxMarkdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _blocks = _parseBlocks(widget.data);
+    }
+  }
+
+  void _disposeRecognizers() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final blocks = _parseBlocks(data);
-    final dir = textDirection ?? Directionality.of(context);
+    _disposeRecognizers();
+    final dir = widget.textDirection ?? Directionality.of(context);
     return Directionality(
       textDirection: dir,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < blocks.length; i++) ...[
-            if (i > 0) SizedBox(height: blocks[i].topSpacing),
-            _buildBlock(context, blocks[i], dir),
+          for (var i = 0; i < _blocks.length; i++) ...[
+            if (i > 0) SizedBox(height: _blocks[i].topSpacing),
+            _buildBlock(context, _blocks[i], dir),
           ],
         ],
       ),
@@ -49,6 +93,7 @@ class NexaryxMarkdown extends StatelessWidget {
     final p = NexaryxPalette.of(context);
     final bodyFont = NexaryxTheme.bodyFontOf(context);
     final displayFont = NexaryxTheme.displayFontOf(context);
+    final fontSize = widget.fontSize;
     final baseStyle = TextStyle(
       fontFamily: bodyFont,
       fontSize: fontSize,
@@ -244,16 +289,9 @@ class NexaryxMarkdown extends StatelessWidget {
   ) {
     final p = NexaryxPalette.of(context);
     final spans = <InlineSpan>[];
-    final pattern = RegExp(
-      r'(`[^`]+`)|'
-      r'(\[[^\]]+\]\([^)]+\))|'
-      r'(==(gold|green|blue|rose):[^=]+==)|'
-      r'(\*\*[^*]+\*\*)|'
-      r'(\*[^*\n]+\*)',
-    );
 
     var lastIndex = 0;
-    for (final match in pattern.allMatches(input)) {
+    for (final match in _inlinePattern.allMatches(input)) {
       if (match.start > lastIndex) {
         spans.add(TextSpan(text: _cleanInlineText(input.substring(lastIndex, match.start))));
       }
@@ -285,6 +323,8 @@ class NexaryxMarkdown extends StatelessWidget {
         final closeBracket = token.indexOf('](');
         final label = token.substring(1, closeBracket);
         final href = token.substring(closeBracket + 2, token.length - 1).trim();
+        final recognizer = TapGestureRecognizer()..onTap = () => _handleLink(href);
+        _recognizers.add(recognizer);
         spans.add(
           TextSpan(
             text: label,
@@ -294,8 +334,7 @@ class NexaryxMarkdown extends StatelessWidget {
               decorationColor: p.gold.withValues(alpha: 0.65),
               fontWeight: FontWeight.w600,
             ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () => _handleLink(href),
+            recognizer: recognizer,
           ),
         );
       } else if (match.group(3) != null) {
@@ -337,7 +376,7 @@ class NexaryxMarkdown extends StatelessWidget {
 
   String _cleanInlineText(String text) {
     return text
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(_brPattern, '\n')
         .replaceAll('&amp;', '&')
         .replaceAll('&lt;', '<')
         .replaceAll('&gt;', '>')
@@ -346,11 +385,11 @@ class NexaryxMarkdown extends StatelessWidget {
 
   void _handleLink(String href) async {
     if (href.startsWith('/checklist') || href.startsWith('/article')) {
-      onInternalRoute?.call(href);
+      widget.onInternalRoute?.call(href);
       return;
     }
     final ok = await LinkLauncher.openExternal(href);
-    if (!ok) onExternalFailed?.call();
+    if (!ok) widget.onExternalFailed?.call();
   }
 }
 
@@ -373,6 +412,15 @@ class _MdBlock {
   final List<List<String>> rows;
   final double topSpacing;
 }
+
+final _ruleRe = RegExp(r'^(-{3,}|\*{3,}|_{3,})$');
+final _headingRe = RegExp(r'^(#{1,6})\s+(.+)$');
+final _tableSepRe = RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$');
+final _quotePrefixRe = RegExp(r'^>\s?');
+final _bulletRe = RegExp(r'^[-*+]\s+(.+)$');
+final _bulletPrefixRe = RegExp(r'^[-*+]\s+');
+final _orderedRe = RegExp(r'^(\d+)\.\s+(.+)$');
+final _orderedPrefixRe = RegExp(r'^\d+\.\s+');
 
 List<_MdBlock> _parseBlocks(String source) {
   final normalized = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
@@ -403,14 +451,14 @@ List<_MdBlock> _parseBlocks(String source) {
     }
 
     // Horizontal rule
-    if (RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(line)) {
+    if (_ruleRe.hasMatch(line)) {
       blocks.add(const _MdBlock(type: _MdBlockType.rule, topSpacing: 10));
       i++;
       continue;
     }
 
     // Heading
-    final headingMatch = RegExp(r'^(#{1,6})\s+(.+)$').firstMatch(line);
+    final headingMatch = _headingRe.firstMatch(line);
     if (headingMatch != null) {
       final level = headingMatch.group(1)!.length;
       final text = headingMatch.group(2)!.trim();
@@ -429,7 +477,7 @@ List<_MdBlock> _parseBlocks(String source) {
     // Markdown table
     if (line.contains('|') &&
         i + 1 < lines.length &&
-        RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$').hasMatch(lines[i + 1].trim())) {
+        _tableSepRe.hasMatch(lines[i + 1].trim())) {
       final rows = <List<String>>[_splitTableRow(line)];
       i += 2; // Skip header + separator
       while (i < lines.length && lines[i].trim().contains('|') && lines[i].trim().isNotEmpty) {
@@ -444,7 +492,7 @@ List<_MdBlock> _parseBlocks(String source) {
     if (line.startsWith('>')) {
       final buffer = <String>[];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
-        buffer.add(lines[i].trim().replaceFirst(RegExp(r'^>\s?'), ''));
+        buffer.add(lines[i].trim().replaceFirst(_quotePrefixRe, ''));
         i++;
       }
       blocks.add(_MdBlock(type: _MdBlockType.quote, text: buffer.join(' ').trim(), topSpacing: 12));
@@ -452,7 +500,7 @@ List<_MdBlock> _parseBlocks(String source) {
     }
 
     // Unordered list item
-    final bulletMatch = RegExp(r'^[-*+]\s+(.+)$').firstMatch(line);
+    final bulletMatch = _bulletRe.firstMatch(line);
     if (bulletMatch != null) {
       blocks.add(_MdBlock(type: _MdBlockType.bulletItem, text: bulletMatch.group(1)!.trim(), topSpacing: 7));
       i++;
@@ -460,7 +508,7 @@ List<_MdBlock> _parseBlocks(String source) {
     }
 
     // Ordered list item
-    final orderedMatch = RegExp(r'^(\d+)\.\s+(.+)$').firstMatch(line);
+    final orderedMatch = _orderedRe.firstMatch(line);
     if (orderedMatch != null) {
       blocks.add(
         _MdBlock(
@@ -483,14 +531,14 @@ List<_MdBlock> _parseBlocks(String source) {
           next.startsWith('#') ||
           next.startsWith('```') ||
           next.startsWith('>') ||
-          RegExp(r'^[-*+]\s+').hasMatch(next) ||
-          RegExp(r'^\d+\.\s+').hasMatch(next) ||
-          RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(next)) {
+          _bulletPrefixRe.hasMatch(next) ||
+          _orderedPrefixRe.hasMatch(next) ||
+          _ruleRe.hasMatch(next)) {
         break;
       }
       if (next.contains('|') &&
           i + 1 < lines.length &&
-          RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$').hasMatch(lines[i + 1].trim())) {
+          _tableSepRe.hasMatch(lines[i + 1].trim())) {
         break;
       }
       buffer.add(next);

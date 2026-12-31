@@ -94,11 +94,18 @@ class NexaryxGradientButton extends StatelessWidget {
       ),
     );
 
-    if (disabled) return content;
-    return ScaleTap(
-      onTap: onPressed,
-      scale: 0.96,
-      child: content,
+    final Widget interactive = disabled
+        ? content
+        : ScaleTap(
+            onTap: onPressed,
+            scale: 0.96,
+            child: content,
+          );
+    return Semantics(
+      button: true,
+      enabled: !disabled,
+      label: label,
+      child: interactive,
     );
   }
 }
@@ -121,7 +128,8 @@ class NexaryxSecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    return ScaleTap(
+    final disabled = onPressed == null;
+    final inner = ScaleTap(
       onTap: onPressed,
       scale: 0.965,
       child: Container(
@@ -155,6 +163,12 @@ class NexaryxSecondaryButton extends StatelessWidget {
           ],
         ),
       ),
+    );
+    return Semantics(
+      button: true,
+      enabled: !disabled,
+      label: label,
+      child: inner,
     );
   }
 }

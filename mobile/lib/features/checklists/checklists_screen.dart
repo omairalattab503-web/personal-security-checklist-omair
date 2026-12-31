@@ -74,6 +74,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
     final isSearching = _query.trim().isNotEmpty;
@@ -123,8 +124,22 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
                 const SizedBox(height: 10),
                 SegmentedButton<bool>(
                   segments: [
-                    ButtonSegment(value: false, label: Text('${s.viewModeLessons} (${c.bundle.totalItems})')),
-                    ButtonSegment(value: true, label: Text('${s.viewModeCategories} (${c.bundle.sections.length})')),
+                    ButtonSegment(
+                      value: false,
+                      label: Text(
+                        '${s.viewModeLessons} (${c.bundle.totalItems})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: true,
+                      label: Text(
+                        '${s.viewModeCategories} (${c.bundle.sections.length})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                   selected: {_showCategories},
                   onSelectionChanged: (sel) => setState(() => _showCategories = sel.first),
@@ -135,7 +150,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
           if (!_showCategories) ...[
             // Category filter pills
             SizedBox(
-              height: 40,
+              height: (44 * ts).roundToDouble(),
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -166,7 +181,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
             const SizedBox(height: 6),
             // Status filter pills
             SizedBox(
-              height: 36,
+              height: (40 * ts).roundToDouble(),
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -203,6 +218,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
   Widget _buildLessonsList(BuildContext context, List<SearchItemHit> hits) {
     final p = NexaryxPalette.of(context);
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
 
@@ -338,6 +354,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
   Widget _buildCategoriesList(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
     final sections = c.searchSections(_query);

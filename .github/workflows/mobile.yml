@@ -131,13 +131,51 @@ jobs:
         working-directory: mobile
         run: dart run flutter_launcher_icons
 
+      - name: Dependency security and freshness audit
+        working-directory: mobile
+        run: |
+          set -o pipefail
+          {
+            echo "### Dependency Audit (\`dart pub outdated --no-dev-dependencies\`)"
+            echo '```'
+            dart pub outdated --no-dev-dependencies || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Static analysis
         working-directory: mobile
         run: flutter analyze --no-fatal-infos
 
-      - name: Run unit and widget tests
+      - name: Run unit, widget, E2E and security tests with coverage
         working-directory: mobile
-        run: flutter test
+        run: |
+          set -euo pipefail
+          flutter test --coverage
+          if [ -f coverage/lcov.info ]; then
+            python3 - <<'PY'
+          import os, pathlib
+          lf = lh = 0
+          for line in pathlib.Path("coverage/lcov.info").read_text(encoding="utf-8", errors="ignore").splitlines():
+              if line.startswith("LF:"):
+                  lf += int(line[3:])
+              elif line.startswith("LH:"):
+                  lh += int(line[3:])
+          pct = (lh * 100.0 / lf) if lf else 0.0
+          summary = f"\n### Test Coverage (LCOV)\n- Covered lines: **{lh} / {lf}** ({pct:.1f}%)\n"
+          print(summary)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write(summary)
+          PY
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: NEXARYX-Security-Coverage
+          path: mobile/coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Build universal and arm64-v8a release APKs
         working-directory: mobile
@@ -205,6 +243,31 @@ jobs:
               exit 1
             fi
           fi
+          AAPT2=$(find "$SDK_ROOT/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$AAPT2" ]; then
+            BADGING=$("$AAPT2" dump badging NEXARYX-Security-arm64-v8a.apk)
+            echo "$BADGING" | head -n 15
+            echo "$BADGING" | grep -q "name='com.nexaryx.nexaryx_security'" || {
+              echo "::error::Unexpected package name in arm64 APK!"
+              exit 1
+            }
+            if echo "$BADGING" | grep -qi "application-debuggable"; then
+              echo "::error::Release APK must NOT be debuggable!"
+              exit 1
+            fi
+            PERMS=$("$AAPT2" dump permissions NEXARYX-Security-arm64-v8a.apk)
+            echo "=== APK Permissions ==="
+            echo "$PERMS"
+            BADGING_UNI=$("$AAPT2" dump badging NEXARYX-Security-universal.apk)
+            echo "$BADGING_UNI" | grep -q "name='com.nexaryx.nexaryx_security'" || {
+              echo "::error::Unexpected package name in universal APK!"
+              exit 1
+            }
+          fi
+          test -s NEXARYX-Security-release.aab || {
+            echo "::error::Release AAB is missing or empty!"
+            exit 1
+          }
           cp ../../assets/data/nexaryx_bundle.json nexaryx_bundle.json
           python3 - <<'PY'
           import datetime, hashlib, json, os, pathlib
@@ -261,6 +324,13 @@ jobs:
             echo '```'
             cat SHA256SUMS.txt
             echo '```'
+            if [ -n "${PERMS:-}" ]; then
+              echo ""
+              echo "### Verified Android Permissions (\`aapt2\`)"
+              echo '```'
+              echo "$PERMS"
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifacts
@@ -335,7 +405,7 @@ jobs:
       contents: write
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           path: release-assets
           merge-multiple: true

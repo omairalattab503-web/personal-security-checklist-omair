@@ -27,8 +27,7 @@ flutter:
   assets:
     - assets/data/nexaryx_bundle.json
     - assets/data/notices.txt
-    - assets/icon/app_icon.png
-    - assets/images/crest.webp
+    - assets/images/app_icon_preview.webp
     - assets/images/omair-alattab.webp
   fonts:
     - family: Alexandria

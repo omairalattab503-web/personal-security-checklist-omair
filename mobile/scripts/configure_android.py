@@ -36,7 +36,13 @@ def patch_manifest() -> pathlib.Path:
         manifest,
         count=1,
     )
-    for attr, val in (("android:allowBackup", "false"), ("android:usesCleartextTraffic", "false")):
+    for attr, val in (
+        ("android:allowBackup", "false"),
+        ("android:usesCleartextTraffic", "false"),
+        ("android:networkSecurityConfig", "@xml/network_security_config"),
+        ("android:dataExtractionRules", "@xml/data_extraction_rules"),
+        ("android:fullBackupContent", "@xml/backup_rules"),
+    ):
         if f"{attr}=" in manifest:
             manifest = re.sub(rf'{attr}="[^"]*"', f'{attr}="{val}"', manifest, count=1)
         else:
@@ -84,7 +90,7 @@ def patch_manifest() -> pathlib.Path:
     return manifest_path
 
 
-def write_file_paths() -> pathlib.Path:
+def write_file_paths() -> list[pathlib.Path]:
     xml_dir = pathlib.Path("android/app/src/main/res/xml")
     xml_dir.mkdir(parents=True, exist_ok=True)
     fp_path = xml_dir / "file_paths.xml"
@@ -97,7 +103,46 @@ def write_file_paths() -> pathlib.Path:
         """),
         encoding="utf-8",
     )
-    return fp_path
+    nsc_path = xml_dir / "network_security_config.xml"
+    nsc_path.write_text(
+        textwrap.dedent("""\
+        <?xml version="1.0" encoding="utf-8"?>
+        <network-security-config>
+            <base-config cleartextTrafficPermitted="false">
+                <trust-anchors>
+                    <certificates src="system" />
+                </trust-anchors>
+            </base-config>
+        </network-security-config>
+        """),
+        encoding="utf-8",
+    )
+    der_path = xml_dir / "data_extraction_rules.xml"
+    der_path.write_text(
+        textwrap.dedent("""\
+        <?xml version="1.0" encoding="utf-8"?>
+        <data-extraction-rules>
+            <cloud-backup>
+                <exclude domain="root" path="." />
+            </cloud-backup>
+            <device-transfer>
+                <exclude domain="root" path="." />
+            </device-transfer>
+        </data-extraction-rules>
+        """),
+        encoding="utf-8",
+    )
+    br_path = xml_dir / "backup_rules.xml"
+    br_path.write_text(
+        textwrap.dedent("""\
+        <?xml version="1.0" encoding="utf-8"?>
+        <full-backup-content>
+            <exclude domain="root" path="." />
+        </full-backup-content>
+        """),
+        encoding="utf-8",
+    )
+    return [fp_path, nsc_path, der_path, br_path]
 
 
 def write_proguard() -> pathlib.Path:
@@ -341,8 +386,13 @@ def patch_main_activity() -> pathlib.Path:
                             try {{
                                 val updatesRoot = File(cacheDir, "updates").canonicalFile
                                 val apkFile = File(path).canonicalFile
-                                if (!apkFile.exists() || !apkFile.path.startsWith(updatesRoot.path + File.separator)) {{
-                                    result.error("INVALID_FILE", "APK file is missing or outside cache", null)
+                                if (
+                                    !apkFile.isFile ||
+                                    !apkFile.name.endsWith(".apk", ignoreCase = true) ||
+                                    apkFile.length() <= 0L ||
+                                    !apkFile.path.startsWith(updatesRoot.path + File.separator)
+                                ) {{
+                                    result.error("INVALID_FILE", "APK file is invalid or outside cache", null)
                                     return@setMethodCallHandler
                                 }}
                                 val uri = FileProvider.getUriForFile(
@@ -369,12 +419,26 @@ def patch_main_activity() -> pathlib.Path:
                     object : EventChannel.StreamHandler {{
                         override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {{
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || events == null) return
+                            unregisterNetworkCallback()
                             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
                             val mainHandler = Handler(Looper.getMainLooper())
                             val callback = object : ConnectivityManager.NetworkCallback() {{
                                 override fun onAvailable(network: Network) {{
                                     val caps = cm.getNetworkCapabilities(network)
-                                    if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) {{
+                                    if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                                    ) {{
+                                        mainHandler.post {{ events.success(true) }}
+                                    }}
+                                }}
+
+                                override fun onCapabilitiesChanged(
+                                    network: Network,
+                                    networkCapabilities: NetworkCapabilities
+                                ) {{
+                                    if (networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                                        networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                                    ) {{
                                         mainHandler.post {{ events.success(true) }}
                                     }}
                                 }}
@@ -383,22 +447,32 @@ def patch_main_activity() -> pathlib.Path:
                             try {{
                                 cm.registerDefaultNetworkCallback(callback)
                             }} catch (_: Exception) {{
+                                networkCallback = null
                             }}
                         }}
 
                         override fun onCancel(arguments: Any?) {{
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
-                            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
-                            networkCallback?.let {{
-                                try {{
-                                    cm.unregisterNetworkCallback(it)
-                                }} catch (_: Exception) {{
-                                }}
-                            }}
-                            networkCallback = null
+                            unregisterNetworkCallback()
                         }}
                     }}
                 )
+            }}
+
+            private fun unregisterNetworkCallback() {{
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+                networkCallback?.let {{
+                    try {{
+                        cm.unregisterNetworkCallback(it)
+                    }} catch (_: Exception) {{
+                    }}
+                }}
+                networkCallback = null
+            }}
+
+            override fun onDestroy() {{
+                unregisterNetworkCallback()
+                super.onDestroy()
             }}
         }}
         """),
@@ -409,11 +483,11 @@ def patch_main_activity() -> pathlib.Path:
 
 def main() -> None:
     manifest = patch_manifest()
-    file_paths = write_file_paths()
+    xml_files = write_file_paths()
     proguard = write_proguard()
     gradle = patch_gradle()
     activity = patch_main_activity()
-    print(f"Configured Android successfully: {manifest}, {file_paths}, {proguard}, {gradle}, {activity}")
+    print(f"Configured Android successfully: {manifest}, {xml_files}, {proguard}, {gradle}, {activity}")
 
 
 if __name__ == "__main__":

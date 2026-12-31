@@ -10,6 +10,7 @@ import '../../core/widgets/nexaryx_logo.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../core/widgets/radial_progress.dart';
 import '../../data/models/bundle_models.dart';
+import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
 import '../settings/theme_studio.dart';
 
@@ -38,11 +39,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static final _mdLinkRegex = RegExp(r'\[([^\]]+)\]\([^)]+\)');
   bool _showBreakdown = false;
 
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
     final overall = c.overallStats;
@@ -332,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                dailyTip.item.copy(c.isAr).details.replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1'),
+                                dailyTip.item.copy(c.isAr).details.replaceAll(_mdLinkRegex, r'$1'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: p.sub, fontSize: 12.5, height: 1.5),
@@ -394,7 +397,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: TextStyle(color: p.sub, fontSize: 12.5),
                             ),
                             const SizedBox(height: 14),
-                            Row(
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
                               children: [
                                 NexaryxGradientButton(
                                   label: s.markDone,
@@ -405,7 +410,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     widget.onCelebrate?.call();
                                   },
                                 ),
-                                const SizedBox(width: 10),
                                 NexaryxSecondaryButton(
                                   label: s.readLesson,
                                   onPressed: () {
@@ -456,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(s.recentlyViewedTitle, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 106,
+                  height: (110 * ts).roundToDouble(),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: recent.length.clamp(0, 6),
@@ -510,7 +514,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(s.featuredGuidesTitle, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 118,
+                  height: (124 * ts).roundToDouble(),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: c.bundle.articles.length,
@@ -601,7 +605,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: crossAxisCount,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  mainAxisExtent: 172,
+                  mainAxisExtent: (176 * ts).roundToDouble(),
                 ),
                 itemBuilder: (context, index) {
                   final section = c.bundle.sections[index];
@@ -696,14 +700,14 @@ class _PriorityBar extends StatelessWidget {
   });
 
   final String label;
-  final dynamic stats;
+  final ProgressStats stats;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final done = stats.done as int;
-    final total = stats.total as int;
+    final done = stats.done;
+    final total = stats.total;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -763,16 +767,16 @@ class _SectionMiniRow extends StatelessWidget {
 
   final SecuritySection section;
   final bool isAr;
-  final dynamic stats;
+  final ProgressStats stats;
   final List<Color> colors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final done = stats.done as int;
-    final total = stats.total as int;
-    final percent = stats.percent as int;
+    final done = stats.done;
+    final total = stats.total;
+    final percent = stats.percent;
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: onTap,

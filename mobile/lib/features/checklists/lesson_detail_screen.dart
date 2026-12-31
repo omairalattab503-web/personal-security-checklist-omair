@@ -217,34 +217,51 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
               const SizedBox(height: 18),
 
               // Primary CTA & Ignore button
-              Row(
-                children: [
-                  Expanded(
-                    child: NexaryxGradientButton(
-                      expanded: true,
-                      success: completed,
-                      label: completed ? s.stepAlreadyCompleted : s.markStepCompleted,
-                      icon: completed ? Icons.check_circle_rounded : Icons.check_rounded,
-                      onPressed: ignored
-                          ? null
-                          : () {
-                              final wasDone = completed;
-                              HapticFeedback.mediumImpact();
-                              c.toggleCompleted(widget.item.id);
-                              if (!wasDone) widget.onCelebrate?.call();
-                            },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  NexaryxSecondaryButton(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final ts = MediaQuery.textScalerOf(context).scale(1.0);
+                  final stacked = constraints.maxWidth < 340 || ts >= 1.35;
+                  final primaryBtn = NexaryxGradientButton(
+                    expanded: true,
+                    success: completed,
+                    label: completed ? s.stepAlreadyCompleted : s.markStepCompleted,
+                    icon: completed ? Icons.check_circle_rounded : Icons.check_rounded,
+                    onPressed: ignored
+                        ? null
+                        : () {
+                            final wasDone = completed;
+                            HapticFeedback.mediumImpact();
+                            c.toggleCompleted(widget.item.id);
+                            if (!wasDone) widget.onCelebrate?.call();
+                          },
+                  );
+                  final ignoreBtn = NexaryxSecondaryButton(
+                    expanded: stacked,
                     label: ignored ? s.unignore : s.ignore,
                     icon: ignored ? Icons.visibility_rounded : Icons.visibility_off_outlined,
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       c.toggleIgnored(widget.item.id);
                     },
-                  ),
-                ],
+                  );
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        primaryBtn,
+                        const SizedBox(height: 10),
+                        ignoreBtn,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: primaryBtn),
+                      const SizedBox(width: 10),
+                      ignoreBtn,
+                    ],
+                  );
+                },
               ),
 
               if (related.isNotEmpty) ...[
