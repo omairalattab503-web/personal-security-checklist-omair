@@ -29,10 +29,11 @@ void main() {
       MaterialApp(
         locale: const Locale('ar'),
         theme: NexaryxTheme.build(NexaryxSkin.instaLight),
-        home: AmbientMotionScope(
+        builder: (context, child) => AmbientMotionScope(
           enabled: false,
-          child: OnboardingScreen(controller: controller),
+          child: child ?? const SizedBox.shrink(),
         ),
+        home: OnboardingScreen(controller: controller),
       ),
     );
     await tester.pumpAndSettle();

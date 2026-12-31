@@ -47,18 +47,19 @@ class NexaryxApp extends StatelessWidget {
           darkTheme: theme,
           themeAnimationDuration: const Duration(milliseconds: 320),
           themeAnimationCurve: Curves.easeOutCubic,
-          home: AmbientMotionScope(
+          builder: (context, child) => AmbientMotionScope(
             enabled: animateAmbient,
-            child: skipIntro
-                ? AppShell(
-                    controller: controller,
-                    updateController: updateController,
-                  )
-                : SplashScreen(
-                    controller: controller,
-                    updateController: updateController,
-                  ),
+            child: child ?? const SizedBox.shrink(),
           ),
+          home: skipIntro
+              ? AppShell(
+                  controller: controller,
+                  updateController: updateController,
+                )
+              : SplashScreen(
+                  controller: controller,
+                  updateController: updateController,
+                ),
         );
       },
     );
