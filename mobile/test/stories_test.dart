@@ -163,7 +163,10 @@ void main() {
     expect(find.text('Real-World Cybersecurity Stories'), findsOneWidget);
 
     // Filter by AI & Deepfakes category
-    await tester.tap(find.text('هجمات الذكاء الاصطناعي والتزييف العميق'));
+    final aiChip = find.text('هجمات الذكاء الاصطناعي والتزييف العميق');
+    await tester.ensureVisible(aiChip);
+    await tester.pumpAndSettle();
+    await tester.tap(aiChip);
     await tester.pumpAndSettle();
     expect(controller.searchStories('', category: StoryCategory.aiDeepfakes).length, 4);
 
@@ -182,7 +185,8 @@ void main() {
     expect(reloaded.bookmarks.contains(AppController.storyBookmarkKey(arup.id)), isTrue);
 
     // Opening story triggers callback
-    await tester.tap(find.text(arup.titleAr));
+    await scrollToText(tester, arup.titleAr);
+    await tester.tap(find.text(arup.titleAr).first);
     await tester.pump();
     expect(opened?.id, arup.id);
   });

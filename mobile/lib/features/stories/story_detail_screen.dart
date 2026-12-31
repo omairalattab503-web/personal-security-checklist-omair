@@ -242,27 +242,32 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 const SizedBox(height: 10),
                 NexaryxCard(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < story.references.length; i++) ...[
-                        if (i > 0) const Divider(),
-                        ListTile(
-                          leading: Icon(Icons.open_in_new_rounded, color: p.gold, size: 20),
-                          title: Text(
-                            story.references[i].title(isAr),
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
-                          ),
-                          subtitle: Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              LinkLauncher.hostLabel(story.references[i].url),
-                              style: TextStyle(color: p.sub, fontSize: 12),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    borderRadius: BorderRadius.circular(22),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < story.references.length; i++) ...[
+                          if (i > 0) const Divider(),
+                          ListTile(
+                            leading: Icon(Icons.open_in_new_rounded, color: p.gold, size: 20),
+                            title: Text(
+                              story.references[i].title(isAr),
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
                             ),
+                            subtitle: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text(
+                                LinkLauncher.hostLabel(story.references[i].url),
+                                style: TextStyle(color: p.sub, fontSize: 12),
+                              ),
+                            ),
+                            onTap: () => _openReference(story.references[i].url),
                           ),
-                          onTap: () => _openReference(story.references[i].url),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],
