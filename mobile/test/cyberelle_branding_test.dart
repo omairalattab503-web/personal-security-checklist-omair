@@ -27,7 +27,7 @@ class _NoopBioGateway implements BiometricGateway {
       );
 
   @override
-  Future<bool> authenticate({required String reason}) async => false;
+  Future<bool> authenticateBiometricOnly({required String localizedReason}) async => false;
 }
 
 void main() {
