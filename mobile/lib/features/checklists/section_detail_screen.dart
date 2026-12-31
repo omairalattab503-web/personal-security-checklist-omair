@@ -401,9 +401,13 @@ class _ChecklistItemCard extends StatelessWidget {
           width: highlighted ? 1.8 : 1,
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -532,6 +536,7 @@ class _ChecklistItemCard extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
