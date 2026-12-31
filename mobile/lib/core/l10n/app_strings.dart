@@ -223,7 +223,10 @@ class AppStrings {
         'An interactive bilingual platform with 250+ practical lessons helping you protect your accounts, privacy, and devices with clarity.',
       );
   String get meetDeveloper => t('عن المطوّر', 'Meet the developer');
-  String get developerSubtitle => t('م. عمير العطاب — مهندس أمن سيبراني', 'Omair Alattab — Cybersecurity Engineer');
+  String get developerSubtitle => t(
+        'م. عمير العطاب — خبير الأمن السيبراني واختبار الاختراق',
+        'Omair Alattab — Cybersecurity & Pentesting Specialist',
+      );
   String get creditsLicenses => t('الحقوق والتراخيص', 'Credits & licenses');
   String get versionLabel => t('الإصدار', 'Version');
   String get autoUpdateTitle => t('التحديث التلقائي عند الاتصال', 'Auto-update when online');
@@ -263,12 +266,12 @@ class AppStrings {
   String get devEyebrow => t('عن مطوّر المنصة', 'MEET THE DEVELOPER');
   String get devName => t('م. عمير العطاب', 'Omair Alattab');
   String get devRole => t(
-        'مهندس أمن سيبراني متخصص في اختبار الاختراق',
-        'Cybersecurity engineer specializing in penetration testing',
+        'خبير الأمن السيبراني واختبار الاختراق',
+        'Cybersecurity & Penetration Testing Specialist',
       );
   String get devBio => t(
-        'متخصص في اختبار الاختراق، وأطوّر مواقع الويب وتطبيقات الهاتف. جمعتُ هذين الاهتمامين في NEXARYX لأساعدكِ على اختيار أول خطوة لحماية حساباتكِ وأجهزتكِ بسهولة.',
-        'I specialize in penetration testing and build websites and mobile apps. NEXARYX brings those interests together to help you protect your accounts and devices effortlessly.',
+        'متخصص في الأمن السيبراني وتطوير الحلول التقنية، أهتم بحماية الأنظمة الرقمية وتحليل التهديدات الأمنية، إلى جانب تصميم وتطوير التطبيقات والمواقع الإلكترونية وبناء حلول مبتكرة باستخدام تقنيات الذكاء الاصطناعي.',
+        'Cybersecurity specialist and technology developer focused on protecting digital systems, analyzing security threats, designing and building web and mobile applications, and crafting innovative AI-powered solutions.',
       );
   String get devGithub => t('حسابي على GitHub', 'My GitHub profile');
   String get devSpecialtyLabel => t('تخصصي وشغفي', 'My specialty and passion');
