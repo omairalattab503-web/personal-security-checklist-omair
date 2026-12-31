@@ -58,9 +58,17 @@ void main() {
     final verticalScroll = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
     ).first;
-    final finder = find.text(text).first;
-    await tester.scrollUntilVisible(finder, 300, scrollable: verticalScroll);
-    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    final finder = find.text(text);
+    for (var i = 0; i < 35 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(verticalScroll, const Offset(0, -320));
+      await tester.pumpAndSettle();
+    }
+    for (var i = 0; i < 35 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(verticalScroll, const Offset(0, 320));
+      await tester.pumpAndSettle();
+    }
+    expect(finder, findsWidgets, reason: 'Could not find "$text" after scrolling');
+    await Scrollable.ensureVisible(tester.element(finder.first), alignment: 0.5);
     await tester.pumpAndSettle();
   }
 
