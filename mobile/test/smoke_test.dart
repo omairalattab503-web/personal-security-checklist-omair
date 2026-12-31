@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.onboardingCompleted, isTrue);
-    expect(find.text('نصيحة اليوم لكِ'), findsOneWidget);
+    expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
   });
 
   testWidgets('Dashboard, Theme Studio, Library, Lesson Details, and Guides work cleanly', (tester) async {
@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NEXARYX'), findsOneWidget);
-    expect(find.text('نصيحة اليوم لكِ'), findsOneWidget);
+    expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
 
     // Open Theme Studio and switch to Violet Night dark mode + Tajawal
     await tester.tap(find.byTooltip('الطابع والألوان'));

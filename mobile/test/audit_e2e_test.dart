@@ -294,7 +294,7 @@ void main() {
       expect(controller.onboardingCompleted, isTrue);
 
       // Step 2: Home Dashboard loaded
-      expect(find.text('نصيحة اليوم لكِ'), findsOneWidget);
+      expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
 
       // Step 3: Navigate to Library & browse categories
       await tester.tap(find.text('المكتبة'));

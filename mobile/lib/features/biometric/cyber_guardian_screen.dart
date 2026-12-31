@@ -166,14 +166,18 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
                                   children: [
                                     Icon(Icons.shield_rounded, size: 15, color: p.gold),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      s.cgBadge,
-                                      style: TextStyle(
-                                        fontFamily: NexaryxTheme.englishFont,
-                                        color: p.gold,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 1.5,
+                                    Flexible(
+                                      child: Text(
+                                        s.cgBadge,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: NexaryxTheme.englishFont,
+                                          color: p.gold,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.4,
+                                        ),
                                       ),
                                     ),
                                   ],

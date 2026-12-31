@@ -288,7 +288,7 @@ void main() {
     expect(reloaded.biometricLockEnabled, isTrue);
   });
 
-  testWidgets('SplashScreen routes to CyberGuardianScreen when enabled and AppShell re-locks after background pause', (tester) async {
+  testWidgets('SplashScreen routes to CyberGuardianScreen when enabled', (tester) async {
     final repo = ProgressRepository();
     final controller = AppController(
       bundle: bundle,
@@ -299,7 +299,6 @@ void main() {
     await controller.setBiometricLockEnabled(true);
     final gw = FakeBiometricGateway(result: false);
 
-    // 1. SplashScreen -> CyberGuardianScreen (stays locked until real auth succeeds)
     await tester.pumpWidget(
       wrap(
         child: SplashScreen(
@@ -311,8 +310,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1250));
     await tester.pumpAndSettle();
     expect(find.byType(CyberGuardianScreen), findsOneWidget);
+  });
 
-    // 2. AppShell background/foreground re-lock policy
+  testWidgets('AppShell re-locks with CyberGuardianScreen after background pause', (tester) async {
+    final repo = ProgressRepository();
+    final controller = AppController(
+      bundle: bundle,
+      repository: repo,
+      initialState: await repo.load(),
+    );
+    await controller.completeOnboarding();
+    await controller.setBiometricLockEnabled(true);
+    final gw = FakeBiometricGateway(result: false);
+
     await tester.pumpWidget(
       wrap(
         child: AppShell(
