@@ -17,9 +17,11 @@ class BasirahChatScreen extends StatefulWidget {
   const BasirahChatScreen({
     super.key,
     required this.basirahController,
+    this.embedded = false,
   });
 
   final BasirahController basirahController;
+  final bool embedded;
 
   @override
   State<BasirahChatScreen> createState() => _BasirahChatScreenState();
@@ -262,10 +264,13 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
         // Guard: never render a broken chat when unconfigured / unverified.
         if (!c.isReady) {
           return Scaffold(
-            appBar: AppBar(title: Text(s.basirahTitle)),
+            appBar: AppBar(
+              automaticallyImplyLeading: !widget.embedded,
+              title: Text(s.basirahTitle),
+            ),
             body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(24, 24, 24, widget.embedded ? 112 : 24),
                 child: NexaryxCard(
                   padding: const EdgeInsets.all(24),
                   borderColor: p.stroke,
@@ -307,7 +312,8 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            titleSpacing: 0,
+            automaticallyImplyLeading: !widget.embedded,
+            titleSpacing: widget.embedded ? 16 : 0,
             title: Row(
               children: [
                 GradientMedallion(
@@ -463,6 +469,7 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                 controller: _inputController,
                 hint: s.basirahInputHint,
                 isSending: c.isSending,
+                bottomOffset: widget.embedded ? 86 : 0,
                 onSend: () => _send(),
               ),
             ],
@@ -791,12 +798,14 @@ class _ComposerBar extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.isSending,
+    this.bottomOffset = 0,
     required this.onSend,
   });
 
   final TextEditingController controller;
   final String hint;
   final bool isSending;
+  final double bottomOffset;
   final VoidCallback onSend;
 
   @override
@@ -805,6 +814,7 @@ class _ComposerBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
+        margin: EdgeInsets.only(bottom: bottomOffset),
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         decoration: BoxDecoration(
           color: p.panel,

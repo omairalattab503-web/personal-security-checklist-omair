@@ -25,6 +25,8 @@ class HomeScreen extends StatefulWidget {
     this.basirahController,
     this.onOpenBasirahChat,
     this.onOpenBasirahSettings,
+    this.onOpenBasirahTab,
+    this.onOpenProtectionTab,
     required this.onOpenChecklistsTab,
     this.onOpenStoriesTab,
     required this.onOpenSection,
@@ -39,6 +41,8 @@ class HomeScreen extends StatefulWidget {
   final BasirahController? basirahController;
   final VoidCallback? onOpenBasirahChat;
   final VoidCallback? onOpenBasirahSettings;
+  final VoidCallback? onOpenBasirahTab;
+  final VoidCallback? onOpenProtectionTab;
   final VoidCallback onOpenChecklistsTab;
   final VoidCallback? onOpenStoriesTab;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
@@ -317,14 +321,113 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // BASIRAH AI Activation / Setup Card
               if (widget.basirahController != null &&
-                  widget.onOpenBasirahChat != null &&
+                  (widget.onOpenBasirahTab != null || widget.onOpenBasirahChat != null) &&
                   widget.onOpenBasirahSettings != null) ...[
                 StaggeredEntrance(
                   index: 2,
                   child: BasirahActivationCard(
                     basirahController: widget.basirahController!,
-                    onOpenChat: widget.onOpenBasirahChat!,
+                    onOpenChat: widget.onOpenBasirahTab ?? widget.onOpenBasirahChat!,
                     onOpenSettings: widget.onOpenBasirahSettings!,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Protection Center Shortcut Card (TAB 04)
+              if (widget.onOpenProtectionTab != null) ...[
+                StaggeredEntrance(
+                  index: 3,
+                  child: ScaleTap(
+                    onTap: widget.onOpenProtectionTab,
+                    child: NexaryxCard(
+                      padding: const EdgeInsets.all(14),
+                      borderColor: p.stroke,
+                      child: Row(
+                        children: [
+                          GradientMedallion(
+                            icon: Icons.verified_user_rounded,
+                            colors: p.heroGradient,
+                            size: 44,
+                            iconSize: 21,
+                            radius: 14,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.protectionTitle,
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 15),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  s.protectionHomeShortcutSubtitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: p.sub, fontSize: 12, height: 1.4),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                            color: p.gold,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Continue Learning Shortcut when no recent lesson yet
+              if (recent.isEmpty) ...[
+                StaggeredEntrance(
+                  index: 3,
+                  child: ScaleTap(
+                    onTap: widget.onOpenChecklistsTab,
+                    child: NexaryxCard(
+                      padding: const EdgeInsets.all(14),
+                      borderColor: p.line,
+                      child: Row(
+                        children: [
+                          GradientMedallion(
+                            icon: Icons.menu_book_rounded,
+                            colors: [p.info, p.goldDeep],
+                            size: 42,
+                            iconSize: 20,
+                            radius: 13,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.continueLearningTitle,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  s.continueLearningSubtitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: p.sub, fontSize: 12, height: 1.4),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                            color: p.sub,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -394,13 +497,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Real-World Cybersecurity Stories Spotlight
-              if (widget.onOpenStoriesTab != null && c.stories.isNotEmpty) ...[
-                const SizedBox(height: 16),
+              // Real-World Cybersecurity Stories Spotlight (with featured story shortcut)
+              if ((widget.onOpenStoriesTab != null || widget.onOpenStory != null) &&
+                  c.stories.isNotEmpty) ...[
                 StaggeredEntrance(
                   index: 3,
                   child: ScaleTap(
-                    onTap: widget.onOpenStoriesTab,
+                    onTap: widget.onOpenStory != null
+                        ? () => widget.onOpenStory!(c.stories.first)
+                        : widget.onOpenStoriesTab,
                     child: NexaryxCard(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -429,30 +534,32 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  s.storiesSectionTitle,
+                                  s.featuredStoryTitle,
                                   maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.88),
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  c.stories.first.title(c.isAr),
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontFamily: NexaryxTheme.displayFontOf(context),
                                     color: Colors.white,
                                     fontWeight: FontWeight.w800,
-                                    fontSize: 15.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${s.storiesHomeCta} (${c.stories.length})',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                    height: 1.3,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 6),
                           Icon(
                             c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
                             color: Colors.white,
@@ -462,6 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
               ],
 
               // Daily Learning Challenge Card

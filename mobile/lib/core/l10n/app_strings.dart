@@ -19,12 +19,82 @@ class AppStrings {
 
   String t(String ar, String en) => isAr ? ar : en;
 
-  // Navigation tabs
+  // Navigation tabs (Phase 01 unified 5-tab architecture)
   String get tabHome => t('الرئيسية', 'Home');
+  String get tabLearning => t('تعلّمي', 'Learning');
+  String get tabBasirah => t('بصيرة AI', 'BASIRAH');
+  String get tabProtection => t('الحماية', 'Protection');
   String get tabChecklists => t('المكتبة', 'Library');
   String get tabStories => t('قصص', 'Stories');
   String get tabArticles => t('الأدلة', 'Guides');
   String get tabSettings => t('حسابي', 'Profile');
+
+  // Unified Learning Hub (TAB 02)
+  String get learningHubSubtitle => t(
+        'مكتبة التوعية والقصص الواقعية والأدلة العملية في مكان واحد',
+        'Lessons, real-world stories, and practical guides in one place',
+      );
+  String get continueLearningTitle => t('تابعي رحلة التعلّم', 'Continue learning');
+  String get continueLearningSubtitle => t(
+        'افتحي مكتبة الدروس والقصص الواقعية لتعزيز وعيكِ الرقمي',
+        'Open the lessons library and real-world stories to build your awareness',
+      );
+  String get featuredStoryTitle => t('قصة واقعية مميزة', 'Featured real-world story');
+
+  // Central Protection Center (TAB 04)
+  String get protectionTitle => t('مركز الحماية', 'Protection Center');
+  String get protectionSubtitle => t(
+        'أدواتكِ العملية لقياس وعيكِ وتأمين حساباتكِ وهاتفكِ بخطوات واضحة.',
+        'Your practical hub to track awareness and secure your accounts & devices.',
+      );
+  String get protectionHomeShortcutSubtitle => t(
+        'مؤشر الوعي، تأمين الحسابات، تحليل الرسائل، وقفل البصمة',
+        'Awareness score, account security, message review & biometric lock',
+      );
+  String get protectionIndicatorTitle => t('مؤشر الوعي الرقمي الشخصي', 'Personal Awareness Indicator');
+  String get protectionActiveToolsTitle => t('أدوات الحماية المتاحة الآن', 'Active protection tools');
+  String get protectionChecklistTitle => t('قائمة الأمان الرقمي الشخصية', 'Personal Digital Safety Checklist');
+  String get protectionChecklistSubtitle => t(
+        'راجعي وطبّقي خطوات الأمان الموصى بها خطوة بخطوة',
+        'Review and apply recommended safety steps one by one',
+      );
+  String get protectionDeviceAccountsTitle => t('حماية الهاتف والحسابات', 'Smartphone & Account Protection');
+  String get protectionDeviceAccountsSubtitle => t(
+        'اختصارات سريعة لأهم تصنيفات حماية أجهزتكِ وحساباتكِ',
+        'Quick shortcuts to your key device and account security categories',
+      );
+  String get protectionMsgAnalysisTitle => t('تحليل الرسائل المشبوهة', 'Suspicious Message Analysis');
+  String get protectionMsgAnalysisSubtitle => t(
+        'حلّلي نص أي رسالة مشبوهة تعليمياً مع بصيرة AI دون فتح الروابط',
+        'Review pasted message text educationally with BASIRAH AI without opening links',
+      );
+  String get protectionGuidanceTitle => t('إرشادات الأمان السيبراني', 'Security Guidance');
+  String get protectionGuidanceSubtitle => t(
+        'تصفحي الأدلة العملية والقصص الواقعية لتفادي المخاطر',
+        'Browse practical guides and real-world stories to avoid threats',
+      );
+  String get protectionBiometricActive => t('مفعّل', 'Active');
+  String get protectionBiometricInactive => t('غير مفعّل', 'Off');
+  String get protectionComingSoonTitle => t('ميزات قيد الإعداد للمراحل القادمة', 'Scheduled for future phases');
+  String get protectionComingSoonBadge => t('قريباً', 'Coming soon');
+  String get protectionSosTitle => t('الطوارئ السيبرانية (Cyber SOS)', 'Cyber SOS');
+  String get protectionSosSubtitle => t(
+        'خطة استجابة فورية موجّهة عند الاشتباه باختراق — قريباً في المرحلة القادمة',
+        'Guided rapid response workflow for suspected compromise — coming in next phase',
+      );
+  String get protectionLinkCheckTitle => t('فحص أمان الروابط', 'Link Safety Analysis');
+  String get protectionLinkCheckSubtitle => t(
+        'أداة فحص متقدمة للروابط المشبوهة — قريباً في المرحلة القادمة',
+        'Advanced suspicious link inspection — coming in next phase',
+      );
+  String get protectionHonestyNote => t(
+        'شفافية وأمان: لا ينفّذ التطبيق أي فحص وهمي لجهازكِ ولا يصدر تنبيهات مصطنعة. كل المؤشرات المعروضة تستند إلى تقدّمكِ الفعلي فقط.',
+        'Transparency note: This app never runs fake device scans or fabricates security alerts. Every metric shown reflects your actual progress only.',
+      );
+  String get protectionComingSoonSnack => t(
+        'هذه الميزة مجدولة للمرحلة القادمة ولن تُفعّل قبل جاهزيتها الكاملة.',
+        'This capability is scheduled for a future phase and stays disabled until ready.',
+      );
 
   // Real-World Cybersecurity Stories
   String get storiesSectionTitle => t('قصص اختراق من الواقع', 'Real-World Stories');

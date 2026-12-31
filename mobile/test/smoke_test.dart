@@ -78,15 +78,15 @@ void main() {
     Navigator.of(tester.element(find.text('الوضع الليلي'))).pop();
     await tester.pumpAndSettle();
 
-    // Open Library tab and search
-    await tester.tap(find.text('المكتبة'));
+    // Open unified Learning tab (TAB 02) and search
+    await tester.tap(find.text('تعلّمي'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'كلمة مرور');
     await tester.pumpAndSettle();
     expect(find.textContaining('الدروس المطابقة'), findsOneWidget);
 
-    // Open Guides tab and open first guide
-    await tester.tap(find.text('الأدلة'));
+    // Open Guides sub-tab inside Learning Hub and open first guide
+    await tester.tap(find.textContaining('الأدلة ('));
     await tester.pumpAndSettle();
     expect(find.text('لماذا يهمّك الأمان الرقمي؟'), findsOneWidget);
     await tester.tap(find.text('لماذا يهمّك الأمان الرقمي؟'));

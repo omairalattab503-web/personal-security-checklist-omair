@@ -11,10 +11,12 @@ class ArticlesScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onOpenArticle,
+    this.embedded = false,
   });
 
   final AppController controller;
   final void Function(GuideArticle article) onOpenArticle;
+  final bool embedded;
 
   @override
   State<ArticlesScreen> createState() => _ArticlesScreenState();
@@ -38,11 +40,9 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
     final s = c.strings;
     final articles = _savedOnly ? c.bookmarkedArticles : c.bundle.articles;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s.articlesTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 108),
-        children: [
+    final body = ListView(
+      padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 14, 16, 112),
+      children: [
           Text(s.articlesSubtitle, style: TextStyle(color: p.sub, fontSize: 14)),
           const SizedBox(height: 12),
           Row(
@@ -84,7 +84,13 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               const SizedBox(height: 12),
             ],
         ],
-      ),
+      );
+
+    if (widget.embedded) return body;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(s.articlesTitle)),
+      body: body,
     );
   }
 }

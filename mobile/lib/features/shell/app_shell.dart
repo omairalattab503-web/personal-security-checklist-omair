@@ -11,18 +11,18 @@ import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
-import '../articles/articles_screen.dart';
 import '../basirah/basirah_chat_screen.dart';
 import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_secret_store.dart';
 import '../basirah/basirah_settings_screen.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
-import '../checklists/checklists_screen.dart';
 import '../checklists/lesson_detail_screen.dart';
 import '../checklists/section_detail_screen.dart';
 import '../home/home_screen.dart';
+import '../learning/learning_hub_screen.dart';
+import '../protection/protection_center_screen.dart';
 import '../settings/settings_screen.dart';
-import '../stories/stories_screen.dart';
 import '../stories/story_detail_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -47,9 +47,19 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tabIndex = 0;
+  final _learningSubTab = ValueNotifier<int>(0);
   final _confetti = ConfettiController();
   DateTime? _pausedAt;
   bool _locked = false;
+  BasirahController? _ownedBasirahController;
+
+  BasirahController get _effectiveBasirahController {
+    if (widget.basirahController != null) return widget.basirahController!;
+    return _ownedBasirahController ??= BasirahController(
+      appController: widget.controller,
+      secretStore: InMemoryBasirahSecretStore(),
+    );
+  }
 
   @override
   void initState() {
@@ -71,6 +81,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     widget.updateController?.removeListener(_onUpdateChanged);
     WidgetsBinding.instance.removeObserver(this);
+    _ownedBasirahController?.dispose();
+    _learningSubTab.dispose();
     _confetti.dispose();
     super.dispose();
   }
@@ -121,6 +133,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_tabIndex == index) return;
     HapticFeedback.selectionClick();
     setState(() => _tabIndex = index);
+  }
+
+  void _openLearningSubTab(int subIndex) {
+    _learningSubTab.value = subIndex.clamp(0, 2);
+    _selectTab(1);
   }
 
   void _openSection(SecuritySection section, {String? highlightItemId}) {
@@ -176,21 +193,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _openBasirahChat() {
-    final bc = widget.basirahController;
-    if (bc == null) return;
-    Navigator.of(context).push(
-      FadeSlideRoute<void>(
-        builder: (_) => BasirahChatScreen(basirahController: bc),
-      ),
-    );
+    _selectTab(2);
   }
 
   void _openBasirahSettings() {
-    final bc = widget.basirahController;
-    if (bc == null) return;
     Navigator.of(context).push(
       FadeSlideRoute<void>(
-        builder: (_) => BasirahSettingsScreen(basirahController: bc),
+        builder: (_) => BasirahSettingsScreen(
+          basirahController: _effectiveBasirahController,
+        ),
       ),
     );
   }
@@ -209,7 +220,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         }
       }
       Navigator.of(context).popUntil((r) => r.isFirst);
-      _selectTab(1);
+      _openLearningSubTab(0);
       return;
     }
 
@@ -222,22 +233,25 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         }
       }
       Navigator.of(context).popUntil((r) => r.isFirst);
-      _selectTab(3);
+      _openLearningSubTab(2);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final uc = widget.updateController;
+    final bc = _effectiveBasirahController;
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
         final s = widget.controller.strings;
+        // Unified Phase 01 5-Tab Bottom Navigation:
+        // 0: HOME | 1: LEARNING | 2: BASIRAH AI (center emphasis) | 3: PROTECTION | 4: MY PROFILE
         final dockItems = [
           (Icons.home_outlined, Icons.home_rounded, s.tabHome),
-          (Icons.auto_awesome_mosaic_outlined, Icons.auto_awesome_mosaic_rounded, s.tabChecklists),
-          (Icons.auto_stories_outlined, Icons.auto_stories_rounded, s.tabStories),
-          (Icons.menu_book_outlined, Icons.menu_book_rounded, s.tabArticles),
+          (Icons.menu_book_outlined, Icons.menu_book_rounded, s.tabLearning),
+          (Icons.psychology_outlined, Icons.psychology_rounded, s.tabBasirah),
+          (Icons.verified_user_outlined, Icons.verified_user_rounded, s.tabProtection),
           (Icons.person_outline_rounded, Icons.person_rounded, s.tabSettings),
         ];
 
@@ -266,11 +280,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         children: [
                           HomeScreen(
                             controller: widget.controller,
-                            basirahController: widget.basirahController,
+                            basirahController: bc,
                             onOpenBasirahChat: _openBasirahChat,
                             onOpenBasirahSettings: _openBasirahSettings,
-                            onOpenChecklistsTab: () => _selectTab(1),
-                            onOpenStoriesTab: () => _selectTab(2),
+                            onOpenBasirahTab: () => _selectTab(2),
+                            onOpenProtectionTab: () => _selectTab(3),
+                            onOpenChecklistsTab: () => _openLearningSubTab(0),
+                            onOpenStoriesTab: () => _openLearningSubTab(1),
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -278,24 +294,31 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             onOpenProfileTab: () => _selectTab(4),
                             onCelebrate: () => _celebrate(showSnack: true),
                           ),
-                          ChecklistsScreen(
+                          LearningHubScreen(
                             controller: widget.controller,
+                            subTabController: _learningSubTab,
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
-                          ),
-                          StoriesScreen(
-                            controller: widget.controller,
                             onOpenStory: _openStory,
-                          ),
-                          ArticlesScreen(
-                            controller: widget.controller,
                             onOpenArticle: _openArticle,
+                          ),
+                          BasirahChatScreen(
+                            basirahController: bc,
+                            embedded: true,
+                          ),
+                          ProtectionCenterScreen(
+                            controller: widget.controller,
+                            basirahController: bc,
+                            onOpenSection: _openSection,
+                            onOpenLearningSubTab: _openLearningSubTab,
+                            onOpenBasirahTab: () => _selectTab(2),
+                            onOpenProfileTab: () => _selectTab(4),
                           ),
                           SettingsScreen(
                             controller: widget.controller,
                             updateController: uc,
                             biometricGateway: widget.biometricGateway,
-                            basirahController: widget.basirahController,
+                            basirahController: bc,
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -308,6 +331,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 ),
                 bottomNavigationBar: _FloatingGlassDock(
                   selectedIndex: _tabIndex,
+                  centerEmphasisIndex: 2,
                   items: dockItems,
                   onSelect: _selectTab,
                 ),
@@ -318,6 +342,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 child: CyberGuardianScreen(
                   controller: widget.controller,
                   updateController: uc,
+                  basirahController: bc,
                   gateway: widget.biometricGateway,
                   onUnlocked: () {
                     if (mounted) setState(() => _locked = false);
@@ -334,11 +359,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 class _FloatingGlassDock extends StatelessWidget {
   const _FloatingGlassDock({
     required this.selectedIndex,
+    this.centerEmphasisIndex,
     required this.items,
     required this.onSelect,
   });
 
   final int selectedIndex;
+  final int? centerEmphasisIndex;
   final List<(IconData, IconData, String)> items;
   final ValueChanged<int> onSelect;
 
@@ -349,7 +376,7 @@ class _FloatingGlassDock extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: BackdropFilter(
@@ -377,54 +404,7 @@ class _FloatingGlassDock extends StatelessWidget {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onSelect(i),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24),
-                            gradient: selectedIndex == i
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      p.goldBright.withValues(alpha: 0.16),
-                                      p.gold.withValues(alpha: 0.18),
-                                      p.goldDeep.withValues(alpha: 0.14),
-                                    ],
-                                  )
-                                : null,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AnimatedScale(
-                                scale: selectedIndex == i ? 1.12 : 1.0,
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeOutBack,
-                                child: Icon(
-                                  selectedIndex == i ? items[i].$2 : items[i].$1,
-                                  size: 22,
-                                  color: selectedIndex == i ? p.gold : p.sub,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                items[i].$3,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: NexaryxTheme.labelFontOf(context),
-                                  fontSize: 11,
-                                  fontWeight:
-                                      selectedIndex == i ? FontWeight.w700 : FontWeight.w500,
-                                  color: selectedIndex == i ? p.gold : p.sub,
-                                  height: 1.15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        child: _buildItem(context, p, i),
                       ),
                     ),
                 ],
@@ -432,6 +412,107 @@ class _FloatingGlassDock extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildItem(BuildContext context, NexaryxPalette p, int i) {
+    final selected = selectedIndex == i;
+    final isCenter = centerEmphasisIndex == i;
+
+    if (isCenter) {
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: selected ? LinearGradient(colors: p.heroGradient) : null,
+          color: selected ? null : p.tint.withValues(alpha: 0.72),
+          border: selected ? null : Border.all(color: p.stroke),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: selected ? 1.12 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              child: Icon(
+                selected ? items[i].$2 : items[i].$1,
+                size: 22,
+                color: selected ? Colors.white : p.gold,
+              ),
+            ),
+            const SizedBox(height: 1),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                items[i].$3,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: NexaryxTheme.labelFontOf(context),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? Colors.white : p.gold,
+                  height: 1.15,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: selected
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  p.goldBright.withValues(alpha: 0.16),
+                  p.gold.withValues(alpha: 0.18),
+                  p.goldDeep.withValues(alpha: 0.14),
+                ],
+              )
+            : null,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedScale(
+            scale: selected ? 1.12 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutBack,
+            child: Icon(
+              selected ? items[i].$2 : items[i].$1,
+              size: 21,
+              color: selected ? p.gold : p.sub,
+            ),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              items[i].$3,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: NexaryxTheme.labelFontOf(context),
+                fontSize: 10.8,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? p.gold : p.sub,
+                height: 1.15,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

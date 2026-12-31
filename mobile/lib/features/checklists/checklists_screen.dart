@@ -21,11 +21,13 @@ class ChecklistsScreen extends StatefulWidget {
     required this.controller,
     required this.onOpenSection,
     this.onOpenLesson,
+    this.embedded = false,
   });
 
   final AppController controller;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
+  final bool embedded;
 
   @override
   State<ChecklistsScreen> createState() => _ChecklistsScreenState();
@@ -79,74 +81,78 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     final s = c.strings;
     final isSearching = _query.trim().isNotEmpty;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(s.tabChecklists),
-        actions: [
-          if (!_showCategories)
-            PopupMenuButton<_LibrarySort>(
-              icon: Icon(Icons.sort_rounded, color: p.sub),
-              initialValue: _sort,
-              onSelected: (v) => setState(() => _sort = v),
-              itemBuilder: (_) => [
-                PopupMenuItem(value: _LibrarySort.defaultOrder, child: Text(s.sortDefault)),
-                PopupMenuItem(value: _LibrarySort.priority, child: Text(s.sortPriority)),
-                PopupMenuItem(value: _LibrarySort.alpha, child: Text(s.sortAlpha)),
-              ],
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _searchController,
-                  onChanged: (v) => setState(() => _query = v),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: s.searchAllHint,
-                    prefixIcon: Icon(Icons.search_rounded, color: p.gold),
-                    suffixIcon: isSearching
-                        ? IconButton(
-                            tooltip: s.clearSearch,
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                            icon: Icon(Icons.close_rounded, color: p.sub),
-                          )
-                        : null,
+    final sortButton = PopupMenuButton<_LibrarySort>(
+      icon: Icon(Icons.sort_rounded, color: p.sub),
+      initialValue: _sort,
+      onSelected: (v) => setState(() => _sort = v),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: _LibrarySort.defaultOrder, child: Text(s.sortDefault)),
+        PopupMenuItem(value: _LibrarySort.priority, child: Text(s.sortPriority)),
+        PopupMenuItem(value: _LibrarySort.alpha, child: Text(s.sortAlpha)),
+      ],
+    );
+
+    final body = Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 12, 16, 8),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: s.searchAllHint,
+                        prefixIcon: Icon(Icons.search_rounded, color: p.gold),
+                        suffixIcon: isSearching
+                            ? IconButton(
+                                tooltip: s.clearSearch,
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                                icon: Icon(Icons.close_rounded, color: p.sub),
+                              )
+                            : null,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(
-                      value: false,
-                      label: Text(
-                        '${s.viewModeLessons} (${c.bundle.totalItems})',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    ButtonSegment(
-                      value: true,
-                      label: Text(
-                        '${s.viewModeCategories} (${c.bundle.sections.length})',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                  if (widget.embedded && !_showCategories) ...[
+                    const SizedBox(width: 4),
+                    sortButton,
                   ],
-                  selected: {_showCategories},
-                  onSelectionChanged: (sel) => setState(() => _showCategories = sel.first),
-                ),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(
+                      '${s.viewModeLessons} (${c.bundle.totalItems})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(
+                      '${s.viewModeCategories} (${c.bundle.sections.length})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+                selected: {_showCategories},
+                onSelectionChanged: (sel) => setState(() => _showCategories = sel.first),
+              ),
+            ],
           ),
+        ),
           if (!_showCategories) ...[
             // Category filter pills
             SizedBox(
@@ -212,7 +218,18 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
                 : _buildLessonsList(context, _filteredLessons()),
           ),
         ],
+      );
+
+    if (widget.embedded) return body;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s.tabChecklists),
+        actions: [
+          if (!_showCategories) sortButton,
+        ],
       ),
+      body: body,
     );
   }
 

@@ -146,10 +146,12 @@ class StoriesScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onOpenStory,
+    this.embedded = false,
   });
 
   final AppController controller;
   final void Function(CyberStory story) onOpenStory;
+  final bool embedded;
 
   @override
   State<StoriesScreen> createState() => _StoriesScreenState();
@@ -190,11 +192,9 @@ class _StoriesScreenState extends State<StoriesScreen> {
     final featured = showFeatured ? filtered.first : null;
     final listItems = showFeatured ? filtered.skip(1).toList(growable: false) : filtered;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s.storiesSectionTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 112),
-        children: [
+    final body = ListView(
+      padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 14, 16, 112),
+      children: [
           // Introductory Gradient Banner
           StaggeredEntrance(
             index: 0,
@@ -378,7 +378,13 @@ class _StoriesScreenState extends State<StoriesScreen> {
             ],
           ],
         ],
-      ),
+      );
+
+    if (widget.embedded) return body;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(s.storiesSectionTitle)),
+      body: body,
     );
   }
 }

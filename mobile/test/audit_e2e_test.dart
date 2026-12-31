@@ -296,8 +296,8 @@ void main() {
       // Step 2: Home Dashboard loaded
       expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
 
-      // Step 3: Navigate to Library & browse categories
-      await tester.tap(find.text('المكتبة'));
+      // Step 3: Navigate to unified Learning tab (TAB 02) & browse categories
+      await tester.tap(find.text('تعلّمي'));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('التصنيفات'));
       await tester.pumpAndSettle();

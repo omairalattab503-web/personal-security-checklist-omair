@@ -39,13 +39,13 @@ class BasirahActivationCard extends StatelessWidget {
           return ScaleTap(
             onTap: onOpenChat,
             child: NexaryxCard(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF962FBF),
-                  Color(0xFFD62976),
-                  Color(0xFFFA7E1E),
+                  p.goldDeep,
+                  p.gold,
+                  p.goldBright,
                 ],
               ),
               borderColor: Colors.transparent,
@@ -192,7 +192,7 @@ class BasirahActivationCard extends StatelessWidget {
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF962FBF),
+                          foregroundColor: p.goldDeep,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
