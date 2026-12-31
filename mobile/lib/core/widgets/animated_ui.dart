@@ -505,3 +505,54 @@ class FadeSlideRoute<T> extends PageRouteBuilder<T> {
           },
         );
 }
+
+/// Springy bookmark toggle icon with micro-interaction bounce (180ms).
+class BookmarkBounceButton extends StatefulWidget {
+  const BookmarkBounceButton({
+    super.key,
+    required this.saved,
+    required this.onToggle,
+    this.tooltip,
+    this.size = 22,
+  });
+
+  final bool saved;
+  final VoidCallback onToggle;
+  final String? tooltip;
+  final double size;
+
+  @override
+  State<BookmarkBounceButton> createState() => _BookmarkBounceButtonState();
+}
+
+class _BookmarkBounceButtonState extends State<BookmarkBounceButton> {
+  bool _popping = false;
+
+  void _handleTap() {
+    HapticFeedback.selectionClick();
+    setState(() => _popping = true);
+    widget.onToggle();
+    Future.delayed(const Duration(milliseconds: 180), () {
+      if (mounted) setState(() => _popping = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    return IconButton(
+      tooltip: widget.tooltip,
+      onPressed: _handleTap,
+      icon: AnimatedScale(
+        scale: _popping ? 1.28 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        child: Icon(
+          widget.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          size: widget.size,
+          color: widget.saved ? p.gold : p.sub,
+        ),
+      ),
+    );
+  }
+}

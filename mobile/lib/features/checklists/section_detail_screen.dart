@@ -21,6 +21,7 @@ class SectionDetailScreen extends StatefulWidget {
     required this.section,
     this.highlightItemId,
     required this.onInternalRoute,
+    this.onOpenLesson,
     this.onCelebrate,
   });
 
@@ -28,6 +29,7 @@ class SectionDetailScreen extends StatefulWidget {
   final SecuritySection section;
   final String? highlightItemId;
   final void Function(String route) onInternalRoute;
+  final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final VoidCallback? onCelebrate;
 
   @override
@@ -294,9 +296,11 @@ class _SectionDetailScreenState extends State<SectionDetailScreen> {
                 for (final item in items) ...[
                   _ChecklistItemCard(
                     controller: c,
+                    section: section,
                     item: item,
                     highlighted: item.id == widget.highlightItemId,
                     onInternalRoute: widget.onInternalRoute,
+                    onOpenLesson: widget.onOpenLesson,
                     onExternalFailed: _notifyLinkFailed,
                     onCelebrate: widget.onCelebrate,
                   ),
@@ -347,17 +351,21 @@ class _SectionDetailScreenState extends State<SectionDetailScreen> {
 class _ChecklistItemCard extends StatelessWidget {
   const _ChecklistItemCard({
     required this.controller,
+    required this.section,
     required this.item,
     required this.highlighted,
     required this.onInternalRoute,
+    this.onOpenLesson,
     required this.onExternalFailed,
     this.onCelebrate,
   });
 
   final AppController controller;
+  final SecuritySection section;
   final ChecklistItem item;
   final bool highlighted;
   final void Function(String route) onInternalRoute;
+  final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final VoidCallback onExternalFailed;
   final VoidCallback? onCelebrate;
 
@@ -446,17 +454,11 @@ class _ChecklistItemCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
+                BookmarkBounceButton(
                   tooltip: bookmarked ? s.bookmarked : s.bookmark,
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    controller.toggleItemBookmark(item.id);
-                  },
-                  icon: Icon(
-                    bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                    color: bookmarked ? p.gold : p.sub,
-                    size: 21,
-                  ),
+                  saved: bookmarked,
+                  size: 21,
+                  onToggle: () => controller.toggleItemBookmark(item.id),
                 ),
               ],
             ),
@@ -497,8 +499,19 @@ class _ChecklistItemCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  if (onOpenLesson != null)
+                    TextButton.icon(
+                      onPressed: () => onOpenLesson!(section, item),
+                      icon: Icon(Icons.auto_stories_outlined, size: 17, color: p.gold),
+                      label: Text(
+                        s.readLesson,
+                        style: TextStyle(color: p.gold, fontSize: 12.5, fontWeight: FontWeight.w700),
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
                   TextButton.icon(
                     onPressed: () {
                       HapticFeedback.selectionClick();

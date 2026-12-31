@@ -5,7 +5,9 @@ import 'nexaryx_colors.dart';
 
 class NexaryxTheme {
   static const defaultDisplayFont = 'Alexandria';
-  static const defaultBodyFont = 'ReadexPro';
+  static const defaultBodyFont = 'IBMPlexSansArabic';
+  static const defaultLabelFont = 'Tajawal';
+  static const englishFont = 'Inter';
   static const monoFamily = 'JetBrainsMono';
 
   static String displayFontOf(BuildContext context) {
@@ -16,29 +18,35 @@ class NexaryxTheme {
     return Theme.of(context).textTheme.bodyMedium?.fontFamily ?? defaultBodyFont;
   }
 
+  static String labelFontOf(BuildContext context) {
+    return Theme.of(context).textTheme.labelMedium?.fontFamily ?? defaultLabelFont;
+  }
+
   static ThemeData build(
     NexaryxSkin skin, {
-    NexaryxFontStyle fontStyle = NexaryxFontStyle.alexandria,
+    bool isAr = true,
+    NexaryxFontStyle fontStyle = NexaryxFontStyle.editorial,
   }) {
     final p = NexaryxPalette.forSkin(skin);
     final isDark = p.brightness == Brightness.dark;
-    final displayFont = fontStyle.displayFamily;
-    final bodyFont = fontStyle.bodyFamily;
+    final displayFont = isAr ? fontStyle.displayFamily : englishFont;
+    final bodyFont = isAr ? fontStyle.bodyFamily : englishFont;
+    final labelFont = isAr ? fontStyle.labelFamily : englishFont;
 
     final colorScheme = ColorScheme(
       brightness: p.brightness,
       primary: p.gold,
       onPrimary: p.onGold,
       secondary: p.accentSecondary,
-      onSecondary: p.onGold,
+      onSecondary: Colors.white,
       error: p.advanced,
-      onError: isDark ? const Color(0xFF1A0505) : Colors.white,
+      onError: Colors.white,
       surface: p.surface,
       onSurface: p.text,
       surfaceContainerLowest: p.surface,
       surfaceContainerLow: p.panel,
       surfaceContainer: p.panel,
-      surfaceContainerHigh: Color.alphaBlend(p.gold.withValues(alpha: 0.06), p.panel),
+      surfaceContainerHigh: Color.alphaBlend(p.gold.withValues(alpha: 0.05), p.panel),
       surfaceContainerHighest: p.track,
       onSurfaceVariant: p.sub,
       outline: p.line,
@@ -66,13 +74,15 @@ class NexaryxTheme {
         displaySmall: baseText.displaySmall?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.24),
         headlineLarge: baseText.headlineLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.25),
         headlineMedium: baseText.headlineMedium?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.28),
-        headlineSmall: baseText.headlineSmall?.copyWith(fontFamily: displayFont, fontSize: 25, fontWeight: FontWeight.w800, height: 1.28),
-        titleLarge: baseText.titleLarge?.copyWith(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700, height: 1.34),
-        titleMedium: baseText.titleMedium?.copyWith(fontFamily: displayFont, fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.38),
+        headlineSmall: baseText.headlineSmall?.copyWith(fontFamily: displayFont, fontSize: 24, fontWeight: FontWeight.w800, height: 1.28),
+        titleLarge: baseText.titleLarge?.copyWith(fontFamily: displayFont, fontSize: 19.5, fontWeight: FontWeight.w700, height: 1.35),
+        titleMedium: baseText.titleMedium?.copyWith(fontFamily: displayFont, fontSize: 16, fontWeight: FontWeight.w700, height: 1.38),
         titleSmall: baseText.titleSmall?.copyWith(fontFamily: displayFont, fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.38),
-        labelLarge: baseText.labelLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w700),
+        labelLarge: baseText.labelLarge?.copyWith(fontFamily: labelFont, fontWeight: FontWeight.w700),
+        labelMedium: baseText.labelMedium?.copyWith(fontFamily: labelFont, fontWeight: FontWeight.w600),
+        labelSmall: baseText.labelSmall?.copyWith(fontFamily: labelFont, fontWeight: FontWeight.w600),
         bodyLarge: baseText.bodyLarge?.copyWith(fontFamily: bodyFont, height: 1.72),
-        bodyMedium: baseText.bodyMedium?.copyWith(fontFamily: bodyFont, height: 1.7),
+        bodyMedium: baseText.bodyMedium?.copyWith(fontFamily: bodyFont, height: 1.68),
         bodySmall: baseText.bodySmall?.copyWith(fontFamily: bodyFont, color: p.sub, height: 1.55),
       ),
       appBarTheme: AppBarTheme(
@@ -83,10 +93,10 @@ class NexaryxTheme {
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        shape: Border(bottom: BorderSide(color: p.line.withValues(alpha: 0.7))),
+        shape: Border(bottom: BorderSide(color: p.line.withValues(alpha: 0.75))),
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
-          fontSize: 19,
+          fontSize: 18.5,
           fontWeight: FontWeight.w800,
           color: p.text,
         ),
@@ -96,7 +106,7 @@ class NexaryxTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           side: BorderSide(color: p.line),
         ),
       ),
@@ -105,18 +115,18 @@ class NexaryxTheme {
         filled: true,
         fillColor: p.panel,
         hintStyle: TextStyle(fontFamily: bodyFont, color: p.sub, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: p.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: p.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: p.gold, width: 1.6),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: p.gold, width: 1.8),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -124,14 +134,14 @@ class NexaryxTheme {
         selectedColor: p.tint,
         side: BorderSide(color: p.line),
         checkmarkColor: p.gold,
-        labelStyle: TextStyle(fontFamily: displayFont, fontSize: 12.5, fontWeight: FontWeight.w700, color: p.text),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: TextStyle(fontFamily: labelFont, fontSize: 12.5, fontWeight: FontWeight.w700, color: p.text),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.panel,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: p.line),
         ),
       ),
@@ -139,16 +149,16 @@ class NexaryxTheme {
         backgroundColor: p.panel,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
-        side: BorderSide(color: p.sub, width: 1.5),
+        side: BorderSide(color: p.sub.withValues(alpha: 0.7), width: 1.5),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected) ? p.onGold : p.sub;
+          return states.contains(WidgetState.selected) ? Colors.white : p.sub;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected) ? p.gold : p.track;
@@ -162,8 +172,8 @@ class NexaryxTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: p.gold,
-          foregroundColor: p.onGold,
-          textStyle: TextStyle(fontFamily: displayFont, fontWeight: FontWeight.w700, fontSize: 13.5),
+          foregroundColor: Colors.white,
+          textStyle: TextStyle(fontFamily: labelFont, fontWeight: FontWeight.w700, fontSize: 13.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
@@ -172,19 +182,19 @@ class NexaryxTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: p.text,
           side: BorderSide(color: p.stroke),
-          backgroundColor: p.panel.withValues(alpha: 0.65),
-          textStyle: TextStyle(fontFamily: displayFont, fontWeight: FontWeight.w700, fontSize: 13.5),
+          backgroundColor: p.panel,
+          textStyle: TextStyle(fontFamily: labelFont, fontWeight: FontWeight.w700, fontSize: 13.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? p.panel : p.text,
-        contentTextStyle: TextStyle(fontFamily: displayFont, color: Colors.white, fontWeight: FontWeight.w700),
+        backgroundColor: isDark ? p.panel : const Color(0xFF241A2D),
+        contentTextStyle: TextStyle(fontFamily: labelFont, color: Colors.white, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: p.stroke),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: p.stroke.withValues(alpha: 0.6)),
         ),
       ),
     );

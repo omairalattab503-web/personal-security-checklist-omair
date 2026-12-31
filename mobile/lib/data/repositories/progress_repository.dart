@@ -7,20 +7,28 @@ class ProgressSnapshot {
     required this.completed,
     required this.ignored,
     required this.bookmarks,
+    required this.viewedItems,
+    required this.recentItemIds,
     required this.language,
     required this.themeMode,
     this.skin,
     this.fontStyle,
+    this.displayName = '',
+    this.onboardingCompleted = false,
     this.autoUpdateEnabled = true,
   });
 
   final Map<String, bool> completed;
   final Map<String, bool> ignored;
   final Set<String> bookmarks;
+  final Set<String> viewedItems;
+  final List<String> recentItemIds;
   final String language;
   final String themeMode;
   final String? skin;
   final String? fontStyle;
+  final String displayName;
+  final bool onboardingCompleted;
   final bool autoUpdateEnabled;
 }
 
@@ -29,27 +37,31 @@ class ProgressRepository {
   static const _kCompleted = 'nx_completed_v1';
   static const _kIgnored = 'nx_ignored_v1';
   static const _kBookmarks = 'nx_bookmarks_v1';
+  static const _kViewed = 'nx_viewed_v1';
+  static const _kRecent = 'nx_recent_v1';
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
-  static const _kSkin = 'nx_skin_v1';
-  static const _kFont = 'nx_font_v1';
+  static const _kSkin = 'nx_skin_v2';
+  static const _kFont = 'nx_font_v2';
+  static const _kDisplayName = 'nx_display_name_v1';
+  static const _kOnboarding = 'nx_onboarding_done_v1';
   static const _kAutoUpdate = 'nx_auto_update_v1';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final themeMode = switch (prefs.getString(_kTheme)) {
-      'light' => 'light',
-      'system' => 'system',
-      _ => 'dark',
-    };
+    final themeMode = prefs.getString(_kTheme) ?? 'light';
     return ProgressSnapshot(
       completed: _readBoolMap(prefs.getString(_kCompleted)),
       ignored: _readBoolMap(prefs.getString(_kIgnored)),
       bookmarks: (prefs.getStringList(_kBookmarks) ?? const []).toSet(),
+      viewedItems: (prefs.getStringList(_kViewed) ?? const []).toSet(),
+      recentItemIds: prefs.getStringList(_kRecent) ?? const [],
       language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
-      skin: prefs.getString(_kSkin) ?? (themeMode == 'light' ? 'rosePearl' : 'obsidianGold'),
-      fontStyle: prefs.getString(_kFont) ?? 'alexandria',
+      skin: prefs.getString(_kSkin) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
+      fontStyle: prefs.getString(_kFont) ?? 'editorial',
+      displayName: prefs.getString(_kDisplayName) ?? '',
+      onboardingCompleted: prefs.getBool(_kOnboarding) ?? false,
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
     );
   }
@@ -75,6 +87,16 @@ class ProgressRepository {
     await prefs.setStringList(_kBookmarks, bookmarks.toList()..sort());
   }
 
+  Future<void> saveViewed(Set<String> viewed) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kViewed, viewed.toList()..sort());
+  }
+
+  Future<void> saveRecent(List<String> recentIds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kRecent, recentIds);
+  }
+
   Future<void> saveLanguage(String language) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLanguage, language);
@@ -93,6 +115,16 @@ class ProgressRepository {
   Future<void> saveFontStyle(String fontStyle) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kFont, fontStyle);
+  }
+
+  Future<void> saveDisplayName(String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDisplayName, name.trim());
+  }
+
+  Future<void> saveOnboardingCompleted(bool done) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kOnboarding, done);
   }
 
   Future<void> saveAutoUpdateEnabled(bool enabled) async {

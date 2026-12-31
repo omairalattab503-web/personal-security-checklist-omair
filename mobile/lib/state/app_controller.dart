@@ -6,6 +6,20 @@ import '../data/models/bundle_models.dart';
 import '../data/models/user_state.dart';
 import '../data/repositories/progress_repository.dart';
 
+class AchievementBadge {
+  const AchievementBadge({
+    required this.id,
+    required this.unlocked,
+    required this.icon,
+    required this.colors,
+  });
+
+  final String id;
+  final bool unlocked;
+  final IconData icon;
+  final List<Color> colors;
+}
+
 class AppController extends ChangeNotifier {
   AppController({
     required NexaryxBundle bundle,
@@ -16,13 +30,19 @@ class AppController extends ChangeNotifier {
         _completed = Map<String, bool>.from(initialState.completed),
         _ignored = Map<String, bool>.from(initialState.ignored),
         _bookmarks = Set<String>.from(initialState.bookmarks),
+        _viewedItems = Set<String>.from(initialState.viewedItems),
+        _recentItemIds = List<String>.from(initialState.recentItemIds),
         _isAr = initialState.language != 'en',
-        _themeMode = _parseThemeMode(initialState.themeMode),
         _skin = NexaryxSkin.fromName(initialState.skin),
         _lastDarkSkin = NexaryxSkin.fromName(initialState.skin).isLight
-            ? NexaryxSkin.obsidianGold
+            ? NexaryxSkin.instaDark
             : NexaryxSkin.fromName(initialState.skin),
+        _themeMode = NexaryxSkin.fromName(initialState.skin).isLight
+            ? ThemeMode.light
+            : ThemeMode.dark,
         _fontStyle = NexaryxFontStyle.fromName(initialState.fontStyle),
+        _displayName = initialState.displayName,
+        _onboardingCompleted = initialState.onboardingCompleted,
         _autoUpdateEnabled = initialState.autoUpdateEnabled;
 
   NexaryxBundle _bundle;
@@ -31,11 +51,15 @@ class AppController extends ChangeNotifier {
   final Map<String, bool> _completed;
   final Map<String, bool> _ignored;
   final Set<String> _bookmarks;
+  final Set<String> _viewedItems;
+  final List<String> _recentItemIds;
   bool _isAr;
   ThemeMode _themeMode;
   NexaryxSkin _skin;
   NexaryxSkin _lastDarkSkin;
   NexaryxFontStyle _fontStyle;
+  String _displayName;
+  bool _onboardingCompleted;
   bool _autoUpdateEnabled;
 
   NexaryxBundle get bundle => _bundle;
@@ -44,8 +68,23 @@ class AppController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   NexaryxSkin get skin => _skin;
   NexaryxFontStyle get fontStyle => _fontStyle;
+  String get displayName => _displayName;
+  bool get onboardingCompleted => _onboardingCompleted;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
   AppStrings get strings => AppStrings(_isAr);
+
+  Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
+  Set<String> get viewedItems => Set.unmodifiable(_viewedItems);
+  int get viewedCount => _viewedItems.length;
+
+  static String itemBookmarkKey(String itemId) => 'item:$itemId';
+  static String articleBookmarkKey(String slug) => 'article:$slug';
+
+  /// Estimates calm reading time in minutes (1..10 min).
+  static int estimateReadingMinutes(String text) {
+    final words = text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    return (words / 140).ceil().clamp(1, 10);
+  }
 
   /// Gamified security rank index (0..4) derived from overall completion percentage.
   int get securityRankIndex {
@@ -57,17 +96,123 @@ class AppController extends ChangeNotifier {
     return 0;
   }
 
-  Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
+  /// Real progress-driven achievements for the Profile screen.
+  List<AchievementBadge> get achievements {
+    final authSection = _bundle.sectionBySlug('authentication');
+    final authDone = authSection == null
+        ? 0
+        : authSection.checklist.where((i) => isCompleted(i.id)).length;
+    final totalDone = overallStats.done;
+    final pct = overallStats.percent;
+    return [
+      AchievementBadge(
+        id: 'first_step',
+        unlocked: totalDone >= 1,
+        icon: Icons.auto_awesome_rounded,
+        colors: const [Color(0xFFFEDA75), Color(0xFFFA7E1E)],
+      ),
+      AchievementBadge(
+        id: 'mindful_reader',
+        unlocked: _viewedItems.length >= 5,
+        icon: Icons.menu_book_rounded,
+        colors: const [Color(0xFFD62976), Color(0xFFF472B6)],
+      ),
+      AchievementBadge(
+        id: 'password_guardian',
+        unlocked: authDone >= 3,
+        icon: Icons.key_rounded,
+        colors: const [Color(0xFF962FBF), Color(0xFF4F5BD5)],
+      ),
+      AchievementBadge(
+        id: 'rising_star',
+        unlocked: pct >= 25,
+        icon: Icons.verified_user_rounded,
+        colors: const [Color(0xFF10B981), Color(0xFF34D399)],
+      ),
+      AchievementBadge(
+        id: 'cyber_elite',
+        unlocked: pct >= 75,
+        icon: Icons.workspace_premium_rounded,
+        colors: const [Color(0xFFFA7E1E), Color(0xFFD62976)],
+      ),
+    ];
+  }
 
-  static String itemBookmarkKey(String itemId) => 'item:$itemId';
-  static String articleBookmarkKey(String slug) => 'article:$slug';
+  /// Deterministic daily cybersecurity tip picked from the real 258-item library.
+  SearchItemHit get dailyTip {
+    final all = allLessonHits;
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    return all[dayOfYear % all.length];
+  }
 
-  /// Seamlessly hot-swaps updated checklist & article content while keeping
-  /// all local progress, ignored flags, and bookmarks intact.
+  List<SearchItemHit> get allLessonHits => [
+        for (final s in _bundle.sections)
+          for (final i in s.checklist) SearchItemHit(section: s, item: i),
+      ];
+
+  List<SearchItemHit> get recentLessons {
+    final lookup = <String, SearchItemHit>{};
+    for (final hit in allLessonHits) {
+      lookup[hit.item.id] = hit;
+    }
+    return [
+      for (final id in _recentItemIds)
+        if (lookup.containsKey(id)) lookup[id]!,
+    ];
+  }
+
+  List<SearchItemHit> relatedLessons(SecuritySection section, String excludeItemId, {int limit = 4}) {
+    return section.checklist
+        .where((i) => i.id != excludeItemId)
+        .take(limit)
+        .map((i) => SearchItemHit(section: section, item: i))
+        .toList(growable: false);
+  }
+
   void applyUpdatedBundle(NexaryxBundle next) {
     if (next.sections.isEmpty || next.totalItems == 0) return;
     _bundle = next;
     notifyListeners();
+  }
+
+  bool isIgnored(String itemId) => _ignored[itemId] == true;
+  bool isCompleted(String itemId) => !isIgnored(itemId) && _completed[itemId] == true;
+  bool isItemViewed(String itemId) => _viewedItems.contains(itemId);
+  bool isItemBookmarked(String itemId) => _bookmarks.contains(itemBookmarkKey(itemId));
+  bool isArticleBookmarked(String slug) => _bookmarks.contains(articleBookmarkKey(slug));
+
+  Future<void> markItemViewed(String itemId) async {
+    final addedViewed = _viewedItems.add(itemId);
+    _recentItemIds.remove(itemId);
+    _recentItemIds.insert(0, itemId);
+    if (_recentItemIds.length > 10) {
+      _recentItemIds.removeRange(10, _recentItemIds.length);
+    }
+    notifyListeners();
+    await Future.wait([
+      if (addedViewed) _repository.saveViewed(_viewedItems),
+      _repository.saveRecent(_recentItemIds),
+    ]);
+  }
+
+  Future<void> setDisplayName(String name) async {
+    _displayName = name.trim();
+    notifyListeners();
+    await _repository.saveDisplayName(_displayName);
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_onboardingCompleted) return;
+    _onboardingCompleted = true;
+    notifyListeners();
+    await _repository.saveOnboardingCompleted(true);
+  }
+
+  Future<void> replayOnboarding() async {
+    _onboardingCompleted = false;
+    notifyListeners();
+    await _repository.saveOnboardingCompleted(false);
   }
 
   Future<void> setAutoUpdateEnabled(bool enabled) async {
@@ -76,11 +221,6 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     await _repository.saveAutoUpdateEnabled(enabled);
   }
-
-  bool isIgnored(String itemId) => _ignored[itemId] == true;
-  bool isCompleted(String itemId) => !isIgnored(itemId) && _completed[itemId] == true;
-  bool isItemBookmarked(String itemId) => _bookmarks.contains(itemBookmarkKey(itemId));
-  bool isArticleBookmarked(String slug) => _bookmarks.contains(articleBookmarkKey(slug));
 
   ProgressStats computeStats(Iterable<ChecklistItem> items) {
     var done = 0;
@@ -139,12 +279,16 @@ class AppController extends ChangeNotifier {
     }).toList(growable: false);
   }
 
-  List<SearchItemHit> searchItems(String rawQuery, {int limit = 40}) {
+  List<SearchItemHit> searchItems(String rawQuery, {int limit = 60, String? categorySlug}) {
     final q = normalizeSearch(rawQuery);
-    if (q.isEmpty) return const [];
     final hits = <SearchItemHit>[];
     for (final section in _bundle.sections) {
+      if (categorySlug != null && section.slug != categorySlug) continue;
       for (final item in section.checklist) {
+        if (q.isEmpty) {
+          hits.add(SearchItemHit(section: section, item: item));
+          continue;
+        }
         final hay = normalizeSearch([
           item.ar.point,
           item.ar.details,
@@ -207,13 +351,13 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> toggleQuickTheme() {
-    return setSkin(_skin.isLight ? _lastDarkSkin : NexaryxSkin.rosePearl);
+    return setSkin(_skin.isLight ? _lastDarkSkin : NexaryxSkin.instaLight);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     if (mode == ThemeMode.light) {
-      _skin = NexaryxSkin.rosePearl;
+      _skin = NexaryxSkin.instaLight;
     } else if (mode == ThemeMode.dark && _skin.isLight) {
       _skin = _lastDarkSkin;
     }
@@ -325,10 +469,14 @@ class AppController extends ChangeNotifier {
   Future<void> resetProgress() async {
     _completed.clear();
     _ignored.clear();
+    _viewedItems.clear();
+    _recentItemIds.clear();
     notifyListeners();
     await Future.wait([
       _repository.saveCompleted(_completed),
       _repository.saveIgnored(_ignored),
+      _repository.saveViewed(_viewedItems),
+      _repository.saveRecent(_recentItemIds),
     ]);
   }
 

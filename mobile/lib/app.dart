@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/nexaryx_theme.dart';
 import 'core/widgets/animated_ui.dart';
 import 'features/shell/app_shell.dart';
+import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
 import 'state/update_controller.dart';
 
@@ -13,11 +14,13 @@ class NexaryxApp extends StatelessWidget {
     required this.controller,
     this.updateController,
     this.animateAmbient = true,
+    this.skipIntro = false,
   });
 
   final AppController controller;
   final UpdateController? updateController;
   final bool animateAmbient;
+  final bool skipIntro;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,7 @@ class NexaryxApp extends StatelessWidget {
       builder: (context, _) {
         final theme = NexaryxTheme.build(
           controller.skin,
+          isAr: controller.isAr,
           fontStyle: controller.fontStyle,
         );
         return MaterialApp(
@@ -41,14 +45,19 @@ class NexaryxApp extends StatelessWidget {
           themeMode: controller.skin.isLight ? ThemeMode.light : ThemeMode.dark,
           theme: theme,
           darkTheme: theme,
-          themeAnimationDuration: const Duration(milliseconds: 380),
+          themeAnimationDuration: const Duration(milliseconds: 320),
           themeAnimationCurve: Curves.easeOutCubic,
           home: AmbientMotionScope(
             enabled: animateAmbient,
-            child: AppShell(
-              controller: controller,
-              updateController: updateController,
-            ),
+            child: skipIntro
+                ? AppShell(
+                    controller: controller,
+                    updateController: updateController,
+                  )
+                : SplashScreen(
+                    controller: controller,
+                    updateController: updateController,
+                  ),
           ),
         );
       },

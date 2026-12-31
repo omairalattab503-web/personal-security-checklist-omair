@@ -4,19 +4,28 @@ import 'package:flutter/services.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/design_system.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../data/models/bundle_models.dart';
+import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
 
+enum _LibraryFilter { all, unread, completed, saved }
+
+enum _LibrarySort { defaultOrder, priority, alpha }
+
+/// Searchable, filterable Learning Library housing all 258 lessons and 12 categories.
 class ChecklistsScreen extends StatefulWidget {
   const ChecklistsScreen({
     super.key,
     required this.controller,
     required this.onOpenSection,
+    this.onOpenLesson,
   });
 
   final AppController controller;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
+  final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
 
   @override
   State<ChecklistsScreen> createState() => _ChecklistsScreenState();
@@ -25,6 +34,10 @@ class ChecklistsScreen extends StatefulWidget {
 class _ChecklistsScreenState extends State<ChecklistsScreen> {
   final _searchController = TextEditingController();
   String _query = '';
+  bool _showCategories = false;
+  String? _selectedCategorySlug;
+  _LibraryFilter _filter = _LibraryFilter.all;
+  _LibrarySort _sort = _LibrarySort.defaultOrder;
 
   @override
   void dispose() {
@@ -32,294 +45,288 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     super.dispose();
   }
 
+  List<SearchItemHit> _filteredLessons() {
+    final c = widget.controller;
+    final hits = c
+        .searchItems(_query, limit: 300, categorySlug: _selectedCategorySlug)
+        .where((hit) {
+      return switch (_filter) {
+        _LibraryFilter.all => true,
+        _LibraryFilter.unread => !c.isItemViewed(hit.item.id),
+        _LibraryFilter.completed => c.isCompleted(hit.item.id),
+        _LibraryFilter.saved => c.isItemBookmarked(hit.item.id),
+      };
+    }).toList();
+
+    switch (_sort) {
+      case _LibrarySort.defaultOrder:
+        break;
+      case _LibrarySort.priority:
+        hits.sort((a, b) => a.item.priorityRank.compareTo(b.item.priorityRank));
+      case _LibrarySort.alpha:
+        hits.sort(
+          (a, b) => a.item.copy(c.isAr).point.compareTo(b.item.copy(c.isAr).point),
+        );
+    }
+    return hits;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
     final c = widget.controller;
     final s = c.strings;
-    final trimmed = _query.trim();
-    final isSearching = trimmed.isNotEmpty;
-    final matchedSections = c.searchSections(trimmed);
-    final matchedItems = isSearching ? c.searchItems(trimmed) : const [];
+    final isSearching = _query.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.tabChecklists)),
+      appBar: AppBar(
+        title: Text(s.tabChecklists),
+        actions: [
+          if (!_showCategories)
+            PopupMenuButton<_LibrarySort>(
+              icon: Icon(Icons.sort_rounded, color: p.sub),
+              initialValue: _sort,
+              onSelected: (v) => setState(() => _sort = v),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: _LibrarySort.defaultOrder, child: Text(s.sortDefault)),
+                PopupMenuItem(value: _LibrarySort.priority, child: Text(s.sortPriority)),
+                PopupMenuItem(value: _LibrarySort.alpha, child: Text(s.sortAlpha)),
+              ],
+            ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: s.searchAllHint,
-                prefixIcon: Icon(Icons.search_rounded, color: p.sub),
-                suffixIcon: isSearching
-                    ? IconButton(
-                        tooltip: s.clearSearch,
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                        icon: Icon(Icons.close_rounded, color: p.sub),
-                      )
-                    : null,
-              ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _query = v),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: s.searchAllHint,
+                    prefixIcon: Icon(Icons.search_rounded, color: p.gold),
+                    suffixIcon: isSearching
+                        ? IconButton(
+                            tooltip: s.clearSearch,
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: Icon(Icons.close_rounded, color: p.sub),
+                          )
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(value: false, label: Text('${s.viewModeLessons} (${c.bundle.totalItems})')),
+                    ButtonSegment(value: true, label: Text('${s.viewModeCategories} (${c.bundle.sections.length})')),
+                  ],
+                  selected: {_showCategories},
+                  onSelectionChanged: (sel) => setState(() => _showCategories = sel.first),
+                ),
+              ],
             ),
           ),
+          if (!_showCategories) ...[
+            // Category filter pills
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text(s.filterAll),
+                      selected: _selectedCategorySlug == null,
+                      onSelected: (_) => setState(() => _selectedCategorySlug = null),
+                    ),
+                  ),
+                  for (final section in c.bundle.sections)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        label: Text(section.copy(c.isAr).title),
+                        selected: _selectedCategorySlug == section.slug,
+                        onSelected: (_) => setState(
+                          () => _selectedCategorySlug =
+                              _selectedCategorySlug == section.slug ? null : section.slug,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            // Status filter pills
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final (mode, label) in [
+                    (_LibraryFilter.all, s.filterAll),
+                    (_LibraryFilter.unread, s.filterUnread),
+                    (_LibraryFilter.completed, s.filterCompleted),
+                    (_LibraryFilter.saved, s.filterSaved),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: FilterChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(label, style: const TextStyle(fontSize: 12)),
+                        selected: _filter == mode,
+                        onSelected: (_) => setState(() => _filter = mode),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
           Expanded(
-            child: isSearching
-                ? _buildSearchResults(context, matchedSections, matchedItems)
-                : _buildAccordionList(context),
+            child: _showCategories
+                ? _buildCategoriesList(context)
+                : _buildLessonsList(context, _filteredLessons()),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSearchResults(
-    BuildContext context,
-    List<SecuritySection> sections,
-    List<dynamic> items,
-  ) {
+  Widget _buildLessonsList(BuildContext context, List<SearchItemHit> hits) {
     final p = NexaryxPalette.of(context);
     final c = widget.controller;
     final s = c.strings;
 
-    if (sections.isEmpty && items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.search_off_rounded, size: 48, color: p.sub),
-              const SizedBox(height: 12),
-              Text(s.noResults, style: TextStyle(color: p.sub, fontSize: 15)),
-              const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() => _query = '');
-                },
-                child: Text(s.clearSearch),
-              ),
-            ],
-          ),
-        ),
+    if (hits.isEmpty) {
+      return NexaryxEmptyState(
+        icon: Icons.search_off_rounded,
+        title: s.noResults,
+        actionLabel: s.resetFilters,
+        onAction: () {
+          _searchController.clear();
+          setState(() {
+            _query = '';
+            _selectedCategorySlug = null;
+            _filter = _LibraryFilter.all;
+          });
+        },
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
-      children: [
-        if (sections.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
+      itemCount: hits.length + 1,
+      itemBuilder: (context, idx) {
+        if (idx == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              '${s.matchingSections} (${sections.length})',
-              style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 13.5),
+              '${s.matchingItems} (${hits.length})',
+              style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12.5),
             ),
-          ),
-          for (final section in sections) ...[
-            Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                leading: GradientMedallion(
-                  icon: sectionIconData(section.icon),
-                  colors: p.sectionGradient(section.slug),
-                  size: 42,
-                  iconSize: 20,
-                  radius: 12,
-                ),
-                title: Text(section.copy(c.isAr).title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text(
-                  section.copy(c.isAr).description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: p.sub, fontSize: 12.5),
-                ),
-                trailing: Icon(
-                  c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                  color: p.sub,
-                ),
-                onTap: () => widget.onOpenSection(section),
-              ),
-            ),
-          ],
-        ],
-        if (items.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 8),
-            child: Text(
-              '${s.matchingItems} (${items.length})',
-              style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 13.5),
-            ),
-          ),
-          for (final hit in items) ...[
-            Builder(
-              builder: (_) {
-                final section = hit.section as SecuritySection;
-                final item = hit.item as ChecklistItem;
-                final ignored = c.isIgnored(item.id);
-                final done = c.isCompleted(item.id);
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    leading: Checkbox(
-                      value: done,
-                      onChanged: ignored
-                          ? null
-                          : (_) {
-                              HapticFeedback.selectionClick();
-                              c.toggleCompleted(item.id);
-                            },
-                    ),
-                    title: Text(
-                      item.copy(c.isAr).point,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        decoration: done || ignored ? TextDecoration.lineThrough : null,
-                        color: done || ignored ? p.sub : p.text,
-                      ),
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              section.copy(c.isAr).title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: p.sub, fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          PriorityBadge(priority: item.priority, strings: s, compact: true),
-                        ],
-                      ),
-                    ),
-                    onTap: () => widget.onOpenSection(section, highlightItemId: item.id),
-                  ),
-                );
-              },
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-
-  Widget _buildAccordionList(BuildContext context) {
-    final p = NexaryxPalette.of(context);
-    final c = widget.controller;
-    final s = c.strings;
-
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
-      itemCount: c.bundle.sections.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final section = c.bundle.sections[index];
-        final copy = section.copy(c.isAr);
-        final st = c.sectionStats(section);
+          );
+        }
+        final hit = hits[idx - 1];
+        final item = hit.item;
+        final section = hit.section;
         final grad = p.sectionGradient(section.slug);
-        return StaggeredEntrance(
-          index: index % 6,
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                leading: GradientMedallion(
-                  icon: sectionIconData(section.icon),
-                  colors: grad,
-                  size: 42,
-                  iconSize: 21,
-                  radius: 12,
-                ),
-                title: Text(
-                  copy.title,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        final done = c.isCompleted(item.id);
+        final viewed = c.isItemViewed(item.id);
+        final saved = c.isItemBookmarked(item.id);
+        final readMin = AppController.estimateReadingMinutes(item.copy(c.isAr).details);
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: ScaleTap(
+            onTap: () {
+              if (widget.onOpenLesson != null) {
+                widget.onOpenLesson!(section, item);
+              } else {
+                widget.onOpenSection(section, highlightItemId: item.id);
+              }
+            },
+            child: NexaryxCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              borderColor: done ? p.essential.withValues(alpha: 0.45) : p.line,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Checkbox(
+                    value: done,
+                    activeColor: p.essential,
+                    onChanged: c.isIgnored(item.id)
+                        ? null
+                        : (_) {
+                            HapticFeedback.selectionClick();
+                            c.toggleCompleted(item.id);
+                          },
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            s.doneCountShort(st.done, st.total),
-                            style: TextStyle(color: p.sub, fontSize: 12),
+                          Row(
+                            children: [
+                              if (!viewed) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(color: p.gold, shape: BoxShape.circle),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  item.copy(c.isAr).point,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14.5,
+                                    color: done ? p.sub : p.text,
+                                    decoration: done ? TextDecoration.lineThrough : null,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            '${st.percent}%',
-                            style: TextStyle(color: grad.first, fontWeight: FontWeight.w700, fontSize: 12),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                section.copy(c.isAr).title,
+                                style: TextStyle(color: grad.first, fontSize: 11.5, fontWeight: FontWeight.w700),
+                              ),
+                              PriorityBadge(priority: item.priority, strings: s, compact: true),
+                              Text(
+                                s.readingTimeMin(readMin),
+                                style: TextStyle(color: p.sub, fontSize: 11),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 5),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: st.total == 0 ? 0 : st.done / st.total,
-                          color: grad.first,
-                          backgroundColor: p.track,
-                          minHeight: 4.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                children: [
-                  const Divider(),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          copy.description,
-                          style: TextStyle(color: p.sub, fontSize: 13),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton.icon(
-                        onPressed: () => widget.onOpenSection(section),
-                        icon: Icon(
-                          c.isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: grad.first,
-                        ),
-                        label: Text(
-                          s.viewDetails,
-                          style: TextStyle(color: grad.first, fontWeight: FontWeight.w700, fontSize: 12.5),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  for (final item in section.checklist) ...[
-                    _QuickCheckRow(
-                      item: item,
-                      isAr: c.isAr,
-                      ignored: c.isIgnored(item.id),
-                      completed: c.isCompleted(item.id),
-                      ignoredTag: s.ignoredTag,
-                      onToggle: () {
-                        HapticFeedback.selectionClick();
-                        c.toggleCompleted(item.id);
-                      },
-                      onOpen: () => widget.onOpenSection(section, highlightItemId: item.id),
                     ),
-                  ],
+                  ),
+                  BookmarkBounceButton(
+                    saved: saved,
+                    size: 20,
+                    onToggle: () => c.toggleItemBookmark(item.id),
+                  ),
                 ],
               ),
             ),
@@ -328,55 +335,94 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
       },
     );
   }
-}
 
-class _QuickCheckRow extends StatelessWidget {
-  const _QuickCheckRow({
-    required this.item,
-    required this.isAr,
-    required this.ignored,
-    required this.completed,
-    required this.ignoredTag,
-    required this.onToggle,
-    required this.onOpen,
-  });
-
-  final ChecklistItem item;
-  final bool isAr;
-  final bool ignored;
-  final bool completed;
-  final String ignoredTag;
-  final VoidCallback onToggle;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildCategoriesList(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          children: [
-            Checkbox(
-              value: completed,
-              onChanged: ignored ? null : (_) => onToggle(),
-              visualDensity: VisualDensity.compact,
-            ),
-            Expanded(
-              child: Text(
-                ignored ? '${item.copy(isAr).point} $ignoredTag' : item.copy(isAr).point,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: completed || ignored ? p.sub : p.text,
-                  decoration: completed || ignored ? TextDecoration.lineThrough : null,
-                ),
+    final c = widget.controller;
+    final s = c.strings;
+    final sections = c.searchSections(_query);
+
+    if (sections.isEmpty) {
+      return NexaryxEmptyState(
+        icon: Icons.category_outlined,
+        title: s.noResults,
+        actionLabel: s.clearSearch,
+        onAction: () {
+          _searchController.clear();
+          setState(() => _query = '');
+        },
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
+      itemCount: sections.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final section = sections[index];
+        final copy = section.copy(c.isAr);
+        final st = c.sectionStats(section);
+        final grad = p.sectionGradient(section.slug);
+        return StaggeredEntrance(
+          index: index % 6,
+          child: ScaleTap(
+            onTap: () => widget.onOpenSection(section),
+            child: NexaryxCard(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  GradientMedallion(
+                    icon: sectionIconData(section.icon),
+                    colors: grad,
+                    size: 46,
+                    iconSize: 22,
+                    radius: 14,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                copy.title,
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5),
+                              ),
+                            ),
+                            Text(
+                              '${st.percent}%',
+                              style: TextStyle(color: grad.first, fontWeight: FontWeight.w700, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          copy.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: p.sub, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: st.total == 0 ? 0 : st.done / st.total,
+                            color: grad.first,
+                            backgroundColor: p.track,
+                            minHeight: 5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

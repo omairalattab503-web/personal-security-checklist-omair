@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_markdown.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
@@ -39,16 +39,10 @@ class ArticleDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(copy.title, overflow: TextOverflow.ellipsis),
             actions: [
-              IconButton(
+              BookmarkBounceButton(
                 tooltip: bookmarked ? s.bookmarked : s.bookmark,
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  controller.toggleArticleBookmark(article.slug);
-                },
-                icon: Icon(
-                  bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                  color: bookmarked ? p.gold : p.sub,
-                ),
+                saved: bookmarked,
+                onToggle: () => controller.toggleArticleBookmark(article.slug),
               ),
             ],
           ),

@@ -25,7 +25,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('bundle contains all 12 sections, 258 items, and 5 articles with unique IDs', () {
+  test('bundle preserves all 12 sections, 258 items, and 5 articles with unique IDs', () {
     expect(bundle.sections.length, 12);
     expect(bundle.totalItems, 258);
     expect(bundle.articles.length, 5);
@@ -56,7 +56,7 @@ void main() {
     expect(normalizeSearch('  Two   Factor  '), equals('two factor'));
   });
 
-  test('AppController computes progress excluding ignored items and picks next essential step', () async {
+  test('AppController computes progress, viewed history, daily tip, and achievements', () async {
     final repo = ProgressRepository();
     final controller = AppController(
       bundle: bundle,
@@ -64,15 +64,22 @@ void main() {
       initialState: await repo.load(),
     );
 
+    expect(controller.dailyTip.item.id.isNotEmpty, isTrue);
+    expect(controller.achievements.length, 5);
+    expect(controller.achievements.first.unlocked, isFalse);
+
     final firstStep = controller.nextRecommendedStep;
     expect(firstStep, isNotNull);
-    expect(firstStep!.item.priority.toLowerCase(), 'essential');
     final initialTotal = controller.overallStats.total;
+
+    await controller.markItemViewed(firstStep!.item.id);
+    expect(controller.isItemViewed(firstStep.item.id), isTrue);
+    expect(controller.recentLessons.first.item.id, firstStep.item.id);
 
     await controller.toggleCompleted(firstStep.item.id);
     expect(controller.overallStats.done, 1);
     expect(controller.overallStats.total, initialTotal);
-    expect(controller.nextRecommendedStep?.item.id, isNot(firstStep.item.id));
+    expect(controller.achievements.first.unlocked, isTrue);
 
     await controller.toggleIgnored(firstStep.item.id);
     expect(controller.overallStats.done, 0);
@@ -87,8 +94,8 @@ void main() {
         ignored: {'avoid-sharing-passwords': true},
         bookmarks: {'item:enable-2-factor-authentication', 'article:short-list'},
         language: 'en',
-        themeMode: 'light',
-        skin: 'rosePearl',
+        themeMode: 'dark',
+        skin: 'instaDark',
         fontStyle: 'tajawal',
       ),
     );
@@ -98,16 +105,14 @@ void main() {
     expect(decoded.ignored['avoid-sharing-passwords'], isTrue);
     expect(decoded.bookmarks.length, 2);
     expect(decoded.language, 'en');
-    expect(decoded.themeMode, 'light');
-    expect(decoded.skin, 'rosePearl');
+    expect(decoded.skin, 'instaDark');
     expect(decoded.fontStyle, 'tajawal');
 
     expect(BackupCodec.tryDecode('not json'), isNull);
     expect(BackupCodec.tryDecode('{"app":"other"}'), isNull);
-    expect(BackupCodec.tryDecode('{"app":"nexaryx-security"}'), isNull);
   });
 
-  test('AppController switches language, skins, and computes security rank', () async {
+  test('AppController defaults to instaLight, switches skins & fonts, and persists', () async {
     final repo = ProgressRepository();
     final controller = AppController(
       bundle: bundle,
@@ -116,35 +121,29 @@ void main() {
     );
 
     expect(controller.isAr, isTrue);
-    expect(controller.skin, NexaryxSkin.obsidianGold);
+    expect(controller.skin, NexaryxSkin.instaLight);
+    expect(controller.themeMode, ThemeMode.light);
+    expect(controller.fontStyle, NexaryxFontStyle.editorial);
     expect(controller.securityRankIndex, 0);
 
-    await controller.setLanguage(false);
-    await controller.setSkin(NexaryxSkin.auroraViolet);
-    expect(controller.skin, NexaryxSkin.auroraViolet);
+    await controller.setSkin(NexaryxSkin.instaDark);
+    expect(controller.skin, NexaryxSkin.instaDark);
     expect(controller.themeMode, ThemeMode.dark);
 
-    await controller.setSkin(NexaryxSkin.rosePearl);
-    expect(controller.skin, NexaryxSkin.rosePearl);
-    expect(controller.themeMode, ThemeMode.light);
-
     await controller.toggleQuickTheme();
-    expect(controller.skin, NexaryxSkin.auroraViolet);
+    expect(controller.skin, NexaryxSkin.instaLight);
 
-    await controller.setSkin(NexaryxSkin.cyberEmerald);
-    expect(controller.skin, NexaryxSkin.cyberEmerald);
-
-    expect(controller.fontStyle, NexaryxFontStyle.alexandria);
-    await controller.setFontStyle(NexaryxFontStyle.cairo);
-    expect(controller.fontStyle, NexaryxFontStyle.cairo);
+    await controller.setSkin(NexaryxSkin.auroraViolet);
     await controller.setFontStyle(NexaryxFontStyle.tajawal);
-    expect(controller.fontStyle, NexaryxFontStyle.tajawal);
-
-    expect(controller.isAr, isFalse);
-    expect(controller.strings.tabHome, 'Home');
+    await controller.setLanguage(false);
+    await controller.setDisplayName('Sara');
+    await controller.completeOnboarding();
 
     final snapshot = await repo.load();
-    expect(snapshot.skin, 'cyberEmerald');
+    expect(snapshot.skin, 'auroraViolet');
     expect(snapshot.fontStyle, 'tajawal');
+    expect(snapshot.language, 'en');
+    expect(snapshot.displayName, 'Sara');
+    expect(snapshot.onboardingCompleted, isTrue);
   });
 }

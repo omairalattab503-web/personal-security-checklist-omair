@@ -1,9 +1,7 @@
 /// Normalizes Arabic & English text for forgiving instant search.
 String normalizeSearch(String input) {
   var s = input.trim().toLowerCase();
-  // Remove Arabic diacritics (harakat) and tatweel
   s = s.replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '');
-  // Normalize common Arabic letter variants
   s = s
       .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
       .replaceAll('ة', 'ه')
@@ -13,7 +11,7 @@ String normalizeSearch(String input) {
   return s.replaceAll(RegExp(r'\s+'), ' ');
 }
 
-/// Centralized bilingual UI copy (Arabic default, English secondary).
+/// Centralized bilingual UI copy with a warm, empowering, intelligent feminine tone.
 class AppStrings {
   const AppStrings(this.isAr);
 
@@ -23,32 +21,87 @@ class AppStrings {
 
   // Navigation tabs
   String get tabHome => t('الرئيسية', 'Home');
-  String get tabChecklists => t('قوائم الأمان', 'Checklists');
-  String get tabArticles => t('المقالات', 'Articles');
-  String get tabSettings => t('الإعدادات', 'Settings');
+  String get tabChecklists => t('المكتبة', 'Library');
+  String get tabArticles => t('الأدلة', 'Guides');
+  String get tabSettings => t('حسابي', 'Profile');
 
-  // Home
-  String get eyebrow => t('دليل الأمان الرقمي الشخصي', 'PERSONAL SECURITY CHECKLIST');
-  String get heroTitleLine1 => t('أمانك الرقمي،', 'Digital security,');
-  String get heroTitleLine2 => t('خطوة بخطوة.', 'step by step.');
+  // Splash & Onboarding
+  String get splashTagline => t('عالمك الرقمي يستحق الحماية.', 'Your digital world deserves protection.');
+  String get skip => t('تخطي', 'Skip');
+  String get next => t('التالي', 'Next');
+  String get startJourney => t('ابدئي رحلتك الآن', 'Start your journey');
+
+  List<(String, String)> get onboardingSlides => isAr
+      ? const [
+          (
+            'احمي هويتك الرقمية',
+            'عالمك الرقمي يستحق الحماية. تعلّمي كيف تؤمّنين حساباتك وصورك وخصوصيتك بثقة وأناقة.',
+          ),
+          (
+            'اكتشفي التهديدات بذكاء',
+            'كوني أذكى من محاولات الاحتيال والتصيّد الإلكتروني وتعرّفي على علامات الخطر قبل وقوعها.',
+          ),
+          (
+            'تعلّمي بخطوات بسيطة',
+            'خطوة صغيرة نحو أمان أكبر. أكثر من 250 درسًا وتوصية عملية مقسّمة بوضوح وسهولة.',
+          ),
+          (
+            'كوني واثقة وآمنة',
+            'معرفتك هي خط دفاعك الأول. تابعي تقدّمك واحصلي على شارات إنجاز تُحفظ محليًا على هاتفك.',
+          ),
+        ]
+      : const [
+          (
+            'Protect your digital identity',
+            'Your digital world deserves protection. Learn how to secure your accounts, photos, and privacy with confidence.',
+          ),
+          (
+            'Spot threats smartly',
+            'Stay smarter than phishing and online scams by recognizing warning signs before they happen.',
+          ),
+          (
+            'Learn in simple steps',
+            'A small step toward greater safety. Over 250 clear, practical lessons organized for effortless learning.',
+          ),
+          (
+            'Feel confident & safe',
+            'Your knowledge is your first line of defense. Track progress and unlock achievements saved privately on your device.',
+          ),
+        ];
+
+  // Home Dashboard
+  String get eyebrow => t('عالمك الرقمي يستحق الحماية', 'YOUR DIGITAL SAFETY COMPANION');
+  String welcomeGreeting(String name) {
+    if (name.trim().isNotEmpty) {
+      return isAr ? 'أهلًا بكِ، ${name.trim()} ✨' : 'Welcome back, ${name.trim()} ✨';
+    }
+    return isAr ? 'أهلًا بكِ في مساحتك الآمنة ✨' : 'Welcome to your safe space ✨';
+  }
+
+  String get heroTitleLine1 => t('معرفتك هي', 'Your knowledge is');
+  String get heroTitleLine2 => t('خط دفاعك الأول.', 'your first defense.');
   String heroSummary(int items, int sections) => isAr
-      ? '$items توصية عملية في $sections قسمًا لحماية حساباتك وأجهزتك وخصوصيتك.'
-      : '$items practical steps across $sections checklists to protect your accounts and devices.';
-  String get startNow => t('ابدأ الآن', 'Get started');
-  String get fullChecklist => t('القائمة الكاملة', 'Full checklist');
-  String get overallProgress => t('تقدّمك العام', 'Overall progress');
+      ? '$items توصية ودرسًا عمليًا في $sections تصنيفًا لحماية خصوصيتك بثقة.'
+      : '$items practical lessons across $sections categories to protect your privacy with confidence.';
+  String get startNow => t('ابدئي الآن', 'Get started');
+  String get fullChecklist => t('استكشفي المكتبة', 'Explore library');
+  String get overallProgress => t('تقدّمكِ في الأمان الرقمي', 'Your safety progress');
   String completedOfTotal(int done, int total) =>
-      isAr ? 'أنجزت $done من $total بندًا' : '$done of $total completed';
-  String get progressDetails => t('تفاصيل التقدّم حسب القسم', 'Progress by section');
-  String get nextStepTitle => t('خطوتك التالية المقترحة', 'Recommended next step');
-  String get allDoneTitle => t('أحسنت! أتممت كل البنود النشطة', 'All active steps completed!');
+      isAr ? 'أنجزتِ $done من $total خطوة' : '$done of $total completed';
+  String get progressDetails => t('تفاصيل التقدّم حسب التصنيف', 'Progress by category');
+  String get dailyTipTitle => t('نصيحة اليوم لكِ', 'Daily awareness tip');
+  String get readLesson => t('اقرئي الدرس', 'Read lesson');
+  String get nextStepTitle => t('تحدّي اليوم السريع', 'Daily learning challenge');
+  String get allDoneTitle => t('رائعة! أتممتِ كل الخطوات النشطة', 'Amazing! All active steps completed');
   String get allDoneSubtitle => t(
-        'يمكنك مراجعة البنود المتجاهلة أو قراءة الأدلة الإضافية لتعزيز أمانك.',
-        'Review ignored items or explore the guides for deeper protection.',
+        'يمكنكِ مراجعة الخطوات المتجاهلة أو قراءة الأدلة الإضافية لتعزيز وعيكِ.',
+        'Review ignored items or explore the guides for deeper mastery.',
       );
-  String get openSection => t('افتح القسم', 'Open section');
-  String get markDone => t('تحديد كمنجز', 'Mark done');
-  String get sectionsHeading => t('أقسام الأمان', 'Security checklists');
+  String get openSection => t('التفاصيل', 'Details');
+  String get markDone => t('أنجزتها ✓', 'Done ✓');
+  String get recentlyViewedTitle => t('تابعي من حيث توقفتِ', 'Recently viewed');
+  String get featuredGuidesTitle => t('أدلة مختارة لكِ', 'Featured guides');
+  String get sectionsHeading => t('تصنيفات الأمان', 'Security categories');
 
   // Priorities
   String priorityLabel(String priority) {
@@ -60,26 +113,29 @@ class AppStrings {
     };
   }
 
-  // Checklists & Section Detail
-  String get searchAllHint => t('ابحث في الأقسام أو الـ 258 توصية…', 'Search sections or all tips…');
-  String get matchingSections => t('الأقسام المطابقة', 'Matching sections');
-  String get matchingItems => t('التوصيات المطابقة', 'Matching recommendations');
-  String get noResults => t('لم نجد نتائج مطابقة لبحثك.', 'No matching results found.');
+  // Library & Lesson Details
+  String get viewModeLessons => t('كل الدروس', 'All lessons');
+  String get viewModeCategories => t('التصنيفات', 'Categories');
+  String get searchAllHint => t('ابحثي في أكثر من 250 درسًا وتصنيفًا…', 'Search 250+ lessons & categories…');
+  String get matchingSections => t('التصنيفات المطابقة', 'Matching categories');
+  String get matchingItems => t('الدروس المطابقة', 'Matching lessons');
+  String get noResults => t('لم نجد نتائج مطابقة لبحثكِ.', 'No matching results found.');
   String get clearSearch => t('مسح البحث', 'Clear search');
-  String get viewDetails => t('عرض التفاصيل الكاملة', 'View full details');
+  String get viewDetails => t('عرض كل الدروس', 'View all lessons');
   String get ignoredTag => t('(متجاهل)', '(Ignored)');
-  String doneCountShort(int done, int total) =>
-      isAr ? '$done من $total' : '$done of $total done';
+  String doneCountShort(int done, int total) => isAr ? '$done من $total' : '$done of $total';
   String sectionStats(int done, int total, int percent, int ignored) => isAr
-      ? 'أنجزت $done من $total ($percent٪) وتجاهلت $ignored'
+      ? 'أنجزتِ $done من $total ($percent٪) · متجاهل $ignored'
       : '$done of $total ($percent%) complete · $ignored ignored';
-  String get introTitle => t('مقدمة القسم', 'Section overview');
+  String get introTitle => t('نظرة عامة على التصنيف', 'Category overview');
   String get englishIntroRef => t('المقدمة الإنجليزية والمراجع', 'English intro & references');
   String get englishRef => t('النص الإنجليزي والمراجع', 'English text & references');
   String get filterAll => t('الكل', 'All');
+  String get filterUnread => t('غير مقروء', 'Unread');
   String get filterRemaining => t('المتبقي', 'Remaining');
   String get filterCompleted => t('المكتمل', 'Completed');
   String get filterIgnored => t('المتجاهل', 'Ignored');
+  String get filterSaved => t('المحفوظة', 'Saved');
   String get sortDefault => t('الترتيب الافتراضي', 'Default order');
   String get sortStatus => t('حسب الحالة', 'By status');
   String get sortPriority => t('حسب الأولوية', 'By priority');
@@ -91,59 +147,80 @@ class AppStrings {
   String get bookmarked => t('محفوظ', 'Saved');
   String get usefulLinks => t('روابط وموارد مفيدة', 'Useful resources & tools');
   String get noFilteredItems => t(
-        'لا توجد بنود مطابقة للفلاتر المختارة.',
-        'No checklist items match the selected filters.',
+        'لا توجد دروس مطابقة للفلاتر المختارة.',
+        'No lessons match the selected filters.',
       );
+  String readingTimeMin(int min) => isAr ? '$min دقيقة قراءة' : '$min min read';
+  String get safetyRecommendation => t('توصية عملية لحمايتكِ', 'Practical safety action');
+  String get viewedLabel => t('مقروء', 'Viewed');
+  String get newLessonLabel => t('جديد', 'New');
+  String get relatedLessons => t('دروس ذات صلة', 'Related lessons');
+  String get markStepCompleted => t('تمّت الخطوة — أحسنتِ', 'Mark step completed');
+  String get stepAlreadyCompleted => t('مكتملة بنجاح ✓', 'Completed ✓');
 
-  // Articles
-  String get articlesTitle => t('المقالات والأدلة', 'Articles & guides');
+  // Guides & Articles
+  String get articlesTitle => t('الأدلة والمقالات', 'Guides & articles');
   String get articlesSubtitle => t(
-        'أدلة عملية لفهم الخصوصية وحماية الحسابات والأجهزة.',
-        'Practical guides to privacy, devices and personal security.',
+        'مقالات واضحة وممتعة تساعدكِ على فهم الخصوصية وحماية عالمكِ الرقمي.',
+        'Clear, friendly guides to privacy, devices, and digital safety.',
       );
   String get savedOnly => t('المحفوظة', 'Saved');
-  String get noSavedArticles => t('لم تحفظ أي مقال بعد.', 'No saved articles yet.');
-  String get warningLabel => t('تنبيه', 'Warning');
+  String get noSavedArticles => t('لم تحفظي أي دليل بعد.', 'No saved guides yet.');
+  String get warningLabel => t('تنبيه مهم', 'Important note');
   String get arabicSummaryNote => t('نسخة عربية مختصرة', 'Concise Arabic summary');
   String get fullEnglishArticle => t('المقال الكامل والمراجع بالإنجليزية', 'Full English article & references');
 
-  // Settings
-  String get settingsTitle => t('الإعدادات', 'Settings');
+  // Profile & Settings
+  String get settingsTitle => t('حسابي والإعدادات', 'Profile & Settings');
+  String get editNameTitle => t('تعديل الاسم الترحيبي', 'Edit display name');
+  String get editNameHint => t('اكتبي اسمكِ أو لقبكِ المفضل', 'Enter your preferred name');
+  String get defaultProfileName => t('بطلة الأمان الرقمي', 'Digital Safety Hero');
+  String get save => t('حفظ', 'Save');
+  String get statCompleted => t('منجزة', 'Completed');
+  String get statViewed => t('مقروءة', 'Viewed');
+  String get statSaved => t('محفوظة', 'Saved');
+  String get achievementsTitle => t('شارات الإنجاز', 'Achievements');
+  String achievementTitle(String id) => switch (id) {
+        'first_step' => t('أول خطوة', 'First Step'),
+        'mindful_reader' => t('قارئة واعية', 'Mindful Reader'),
+        'password_guardian' => t('حارسة المفاتيح', 'Key Guardian'),
+        'rising_star' => t('نجمة صاعدة', 'Rising Star'),
+        'cyber_elite' => t('نخبة الأمان', 'Cyber Elite'),
+        _ => id,
+      };
+  String get replayOnboarding => t('إعادة عرض الجولة التعريفية', 'Replay intro tour');
   String get language => t('اللغة', 'Language');
   String get theme => t('المظهر', 'Appearance');
-  String get themeDark => t('فحمي داكن', 'Charcoal');
-  String get themeLight => t('فاتح', 'Light');
-  String get themeSystem => t('حسب النظام', 'System');
-  String get privacyTitle => t('الخصوصية أولًا', 'Privacy first');
+  String get privacyTitle => t('خصوصيتكِ أولًا', 'Your privacy first');
   String get privacyNote => t(
-        'يُحفظ تقدّمك ومفضّلتك محليًا على هاتفك دون حساب أو تتبع أو إرسال بيانات لأي خادم.',
+        'يُحفظ تقدّمكِ ومحفوظاتكِ محليًا على هاتفكِ دون حساب أو تتبع أو إرسال بيانات لأي خادم.',
         'Your progress and bookmarks stay on this device with no account, tracking, or cloud upload.',
       );
   String get bookmarksTitle => t('المحفوظات (المفضّلة)', 'Bookmarks');
   String bookmarksCount(int n) => isAr ? '$n عنصر محفوظ' : '$n saved items';
-  String get noBookmarks => t('لا توجد بنود أو مقالات محفوظة بعد.', 'No bookmarked items or articles yet.');
+  String get noBookmarks => t('لا توجد دروس أو أدلة محفوظة بعد.', 'No bookmarked lessons or guides yet.');
   String get backupRestoreTitle => t('نسخ احتياطي واستعادة التقدّم', 'Backup & restore progress');
   String get exportProgress => t('تصدير التقدّم (JSON)', 'Export progress (JSON)');
   String get importProgress => t('استعادة من نص (JSON)', 'Restore from JSON');
   String get copyJson => t('نسخ النص', 'Copy JSON');
   String get copied => t('تم النسخ إلى الحافظة', 'Copied to clipboard');
-  String get pasteJsonHint => t('الصق هنا ملف النسخة الاحتياطية JSON', 'Paste backup JSON here');
+  String get pasteJsonHint => t('الصقي هنا ملف النسخة الاحتياطية JSON', 'Paste backup JSON here');
   String get restoreConfirm => t('استعادة واستبدال', 'Restore & replace');
   String get invalidBackup => t('ملف النسخة الاحتياطية غير صالح.', 'Invalid backup JSON.');
-  String get backupRestored => t('تمت استعادة تقدّمك بنجاح.', 'Your progress has been restored.');
+  String get backupRestored => t('تمت استعادة تقدّمكِ بنجاح.', 'Your progress has been restored.');
   String get resetProgress => t('مسح التقدّم', 'Reset progress');
   String get resetConfirmTitle => t('مسح التقدّم بالكامل؟', 'Reset all progress?');
   String get resetConfirmBody => t(
-        'سيتم مسح جميع البنود المكتملة والمتجاهلة. لا يمكن التراجع عن هذا الإجراء إلا من نسخة احتياطية.',
-        'This clears all completed and ignored items. You can only recover them from a backup.',
+        'سيتم مسح جميع الخطوات المكتملة والمتجاهلة وسجل القراءة.',
+        'This clears all completed, ignored, and viewed items.',
       );
   String get cancel => t('إلغاء', 'Cancel');
   String get confirm => t('تأكيد', 'Confirm');
   String get aboutSection => t('عن المنصة', 'About');
   String get aboutPlatform => t('عن NEXARYX', 'About NEXARYX');
   String get aboutPlatformBody => t(
-        'تجمع منصة NEXARYX خطوات الأمان الرقمي الشخصي في قوائم تفاعلية بالعربية والإنجليزية، من حماية حساباتك إلى تأمين أجهزتك وشبكتك. ابدأ بالبنود الأساسية وتجاهل ما لا ينطبق عليك ليُستبعد من حساب التقدّم.',
-        'NEXARYX brings personal security guidance into interactive Arabic and English checklists, from protecting your accounts to securing your devices and network. Start with essential steps and ignore items that do not apply.',
+        'منصة تفاعلية بالعربية والإنجليزية تضم أكثر من 250 توصية ودرسًا عمليًا لمساعدتكِ على حماية حساباتكِ وخصوصيتكِ وأجهزتكِ بخطوات واضحة ومبسّطة.',
+        'An interactive bilingual platform with 250+ practical lessons helping you protect your accounts, privacy, and devices with clarity.',
       );
   String get meetDeveloper => t('عن المطوّر', 'Meet the developer');
   String get developerSubtitle => t('م. عمير العطاب — مهندس أمن سيبراني', 'Omair Alattab — Cybersecurity Engineer');
@@ -151,16 +228,16 @@ class AppStrings {
   String get versionLabel => t('الإصدار', 'Version');
   String get autoUpdateTitle => t('التحديث التلقائي عند الاتصال', 'Auto-update when online');
   String get autoUpdateSubtitle => t(
-        'تنزيل أحدث التوصيات والإصدارات الموقّعة تلقائيًا فور اتصال الهاتف بالإنترنت',
-        'Automatically fetch updated checklists and signed APKs when online',
+        'تحديث الدروس والإصدارات الموقّعة تلقائيًا فور اتصال الهاتف بالإنترنت',
+        'Automatically sync lessons and signed APKs when online',
       );
   String get checkUpdates => t('التحقق من التحديثات', 'Check for updates');
   String get checkUpdatesSubtitle => t(
-        'فحص آخر إصدار موقّع ومحتوى القوائم الآن',
-        'Check latest signed release and checklist content now',
+        'فحص آخر إصدار موقّع ومحتوى الدروس الآن',
+        'Check latest signed release and lesson content now',
       );
   String get checkingUpdates => t('جارٍ التحقق من التحديثات…', 'Checking for updates…');
-  String get upToDate => t('أنت على أحدث إصدار', 'You are on the latest version');
+  String get upToDate => t('أنتِ على أحدث إصدار', 'You are on the latest version');
   String get updateError => t('تعذّر التحقق من التحديث حاليًا', 'Could not check for updates right now');
   String updateAvailable(String v) => isAr ? 'يتوفر تحديث جديد: v$v' : 'New update available: v$v';
   String downloadingUpdate(int pct) =>
@@ -175,8 +252,8 @@ class AppStrings {
       );
   String get allowPermissionBtn => t('تفعيل الإذن', 'Allow');
   String get contentSyncedSnack => t(
-        'تم تحديث القوائم والمقالات تلقائيًا إلى أحدث نسخة',
-        'Checklists & articles updated automatically',
+        'تم تحديث الدروس والأدلة تلقائيًا إلى أحدث نسخة',
+        'Lessons & guides updated automatically',
       );
   String get openReleasesPage => t('فتح صفحة الإصدارات على GitHub', 'Open GitHub Releases page');
   String get openLinkFailed => t('تعذّر فتح الرابط على هذا الجهاز.', 'Could not open link on this device.');
@@ -190,8 +267,8 @@ class AppStrings {
         'Cybersecurity engineer specializing in penetration testing',
       );
   String get devBio => t(
-        'متخصص في اختبار الاختراق، وأطوّر مواقع الويب وتطبيقات الهاتف. جمعتُ هذين الاهتمامين في NEXARYX لأساعدك على اختيار أول خطوة لحماية حساباتك وأجهزتك، ومتابعة تقدّمك بالعربية والإنجليزية.',
-        'I specialize in penetration testing and build websites and mobile apps. NEXARYX brings those interests together to help you choose a first step toward protecting your accounts and devices, then track your progress in Arabic or English.',
+        'متخصص في اختبار الاختراق، وأطوّر مواقع الويب وتطبيقات الهاتف. جمعتُ هذين الاهتمامين في NEXARYX لأساعدكِ على اختيار أول خطوة لحماية حساباتكِ وأجهزتكِ بسهولة.',
+        'I specialize in penetration testing and build websites and mobile apps. NEXARYX brings those interests together to help you protect your accounts and devices effortlessly.',
       );
   String get devGithub => t('حسابي على GitHub', 'My GitHub profile');
   String get devSpecialtyLabel => t('تخصصي وشغفي', 'My specialty and passion');
@@ -202,52 +279,52 @@ class AppStrings {
       );
   String get devExpertiseTitle => t('مجالات عملي', 'My expertise');
 
-  // Theme Studio (youth-friendly skins)
-  String get themeStudioTitle => t('اختر طابعك', 'Choose your vibe');
+  // Theme & Font Studio
+  String get themeStudioTitle => t('الطابع والألوان', 'Theme & palette');
   String get themeStudioSubtitle => t(
-        '4 تصاميم عصرية تناسب ذوقك — تتغيّر الألوان والتوهج بنعومة فورية',
-        '4 modern designer skins with smooth animated color transitions',
+        'هوية لونية متدرّجة مصممة بعناية مع وضع ليلي أنيق',
+        'Signature gradient palettes with intentional dark mode',
       );
   String skinName(String skinId) => switch (skinId) {
+        'instaDark' => t('الوضع الليلي', 'Violet Night'),
         'auroraViolet' => t('أورورا بنفسجي', 'Aurora Violet'),
-        'rosePearl' => t('روز بيرل', 'Rose Pearl'),
-        'cyberEmerald' => t('زمردي رقمي', 'Cyber Emerald'),
-        _ => t('ذهبي فاخر', 'Obsidian Gold'),
+        'obsidianGold' => t('ذهبي فاخر', 'Obsidian Gold'),
+        _ => t('توهّج ناعم', 'Gradient Glow'),
       };
   String skinTagline(String skinId) => switch (skinId) {
-        'auroraViolet' => t('ليلي بلمسة لافندر ووردي', 'Midnight lavender & rose'),
-        'rosePearl' => t('فاتح ناعم بلمسة روز جولد', 'Chic luminous rose-gold'),
-        'cyberEmerald' => t('تقني هادئ بلمسة زمردية', 'Futuristic mint & cyan'),
-        _ => t('فحمي كلاسيكي بلمسة ذهبية', 'Classic charcoal & gold'),
+        'instaDark' => t('بنفسجي ليلي عميق ومريح', 'Deep plum-violet dark mode'),
+        'auroraViolet' => t('لافندر مع وردي مضيء', 'Electric lavender & rose'),
+        'obsidianGold' => t('فحمي كلاسيكي وذهبي', 'Classic charcoal & gold'),
+        _ => t('خلفية لؤلؤية وتدرّج حيوي', 'Soft pearl & vibrant gradient'),
       };
 
   // Security Ranks & Celebration
   String securityRankLabel(int rankIndex) => switch (rankIndex) {
         4 => t('نخبة NEXARYX', 'NEXARYX Elite'),
-        3 => t('خبير أمان', 'Vault Master'),
-        2 => t('محترف حماية', 'Cyber Guardian'),
-        1 => t('حارس مبتدئ', 'Shield Scout'),
-        _ => t('بداية الرحلة', 'Starter'),
+        3 => t('خبيرة أمان', 'Vault Master'),
+        2 => t('محترفة حماية', 'Cyber Guardian'),
+        1 => t('حارسة ذكية', 'Shield Scout'),
+        _ => t('بداية واثقة', 'Confident Start'),
       };
-  String get stepSecuredSnack => t('خطوة رائعة نحو أمانك ✨', 'Awesome! Step secured ✨');
+  String get stepSecuredSnack => t('خطوة صغيرة نحو أمان أكبر ✨', 'Small step toward greater safety ✨');
 
-  // Typography Studio (4 bundled offline font personalities)
+  // Typography Studio
   String get fontStudioTitle => t('خط التطبيق', 'Typography');
   String get fontStudioSubtitle => t(
-        'اختر الخط المفضل لديك — معاينة فورية مدمجة تعمل دون إنترنت',
-        'Pick your favorite Arabic & Latin font pairing (100% offline)',
+        'اختر الخط العربي المفضل لديكِ — والإنجليزية بخط Inter',
+        'Choose your Arabic font style — English uses Inter',
       );
   String fontStyleName(String id) => switch (id) {
-        'cairo' => t('كايرو', 'Cairo'),
+        'alexandria' => t('أليكساندريا + ريدكس', 'Alexandria + Readex'),
         'tajawal' => t('تجوّل', 'Tajawal'),
-        'editorial' => t('توقيع NEXARYX', 'NEXARYX Signature'),
-        _ => t('أليكساندريا', 'Alexandria'),
+        'cairo' => t('كايرو', 'Cairo'),
+        _ => t('التوقيع الفاخر', 'Editorial Signature'),
       };
   String fontStyleSample(String id) => switch (id) {
-        'cairo' => t('جريء وعصري جدًا', 'Bold & modern'),
+        'alexandria' => t('هندسي واضح وحديث', 'Geometric & modern'),
         'tajawal' => t('ناعم ورشيق وأنيق', 'Soft & graceful'),
-        'editorial' => t('تقني مطابق للموقع', 'Classic editorial'),
-        _ => t('عناوين هندسية فخمة', 'Luxury geometric'),
+        'cairo' => t('جريء وعصري جدًا', 'Bold & vibrant'),
+        _ => t('أليكساندريا + IBM Plex', 'Alexandria + IBM Plex'),
       };
-  String get fontPreviewPhrase => t('أمانك الرقمي', 'Your security');
+  String get fontPreviewPhrase => t('عالمك الرقمي', 'Digital safety');
 }

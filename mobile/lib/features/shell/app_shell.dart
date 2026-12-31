@@ -12,6 +12,7 @@ import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
 import '../articles/articles_screen.dart';
 import '../checklists/checklists_screen.dart';
+import '../checklists/lesson_detail_screen.dart';
 import '../checklists/section_detail_screen.dart';
 import '../home/home_screen.dart';
 import '../settings/settings_screen.dart';
@@ -104,7 +105,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           section: section,
           highlightItemId: highlightItemId,
           onInternalRoute: _handleInternalRoute,
+          onOpenLesson: _openLesson,
           onCelebrate: () => _celebrate(),
+        ),
+      ),
+    );
+  }
+
+  void _openLesson(SecuritySection section, ChecklistItem item) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => LessonDetailScreen(
+          controller: widget.controller,
+          section: section,
+          item: item,
+          onInternalRoute: _handleInternalRoute,
+          onCelebrate: () => _celebrate(showSnack: true),
         ),
       ),
     );
@@ -161,10 +177,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       builder: (context, _) {
         final s = widget.controller.strings;
         final dockItems = [
-          (Icons.dashboard_outlined, Icons.dashboard_rounded, s.tabHome),
-          (Icons.checklist_outlined, Icons.checklist_rounded, s.tabChecklists),
+          (Icons.home_outlined, Icons.home_rounded, s.tabHome),
+          (Icons.auto_awesome_mosaic_outlined, Icons.auto_awesome_mosaic_rounded, s.tabChecklists),
           (Icons.menu_book_outlined, Icons.menu_book_rounded, s.tabArticles),
-          (Icons.tune_outlined, Icons.tune_rounded, s.tabSettings),
+          (Icons.person_outline_rounded, Icons.person_rounded, s.tabSettings),
         ];
 
         return ConfettiBurstOverlay(
@@ -192,11 +208,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         controller: widget.controller,
                         onOpenChecklistsTab: () => _selectTab(1),
                         onOpenSection: _openSection,
+                        onOpenLesson: _openLesson,
+                        onOpenArticle: _openArticle,
+                        onOpenProfileTab: () => _selectTab(3),
                         onCelebrate: () => _celebrate(showSnack: true),
                       ),
                       ChecklistsScreen(
                         controller: widget.controller,
                         onOpenSection: _openSection,
+                        onOpenLesson: _openLesson,
                       ),
                       ArticlesScreen(
                         controller: widget.controller,
@@ -206,6 +226,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         controller: widget.controller,
                         updateController: uc,
                         onOpenSection: _openSection,
+                        onOpenLesson: _openLesson,
                         onOpenArticle: _openArticle,
                       ),
                     ],
@@ -245,19 +266,20 @@ class _FloatingGlassDock extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(30),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
-              height: 66,
+              height: 68,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
               decoration: BoxDecoration(
-                color: p.panel.withValues(alpha: isDark ? 0.86 : 0.92),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: p.stroke.withValues(alpha: 0.75)),
+                color: p.panel.withValues(alpha: isDark ? 0.88 : 0.94),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: p.stroke.withValues(alpha: 0.85)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.08),
+                    color: (isDark ? Colors.black : p.deepPurple)
+                        .withValues(alpha: isDark ? 0.44 : 0.10),
                     blurRadius: 24,
                     offset: const Offset(0, 10),
                   ),
@@ -271,16 +293,19 @@ class _FloatingGlassDock extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onSelect(i),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
+                          duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(24),
                             gradient: selectedIndex == i
                                 ? LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
                                     colors: [
-                                      p.gold.withValues(alpha: 0.24),
-                                      p.accentSecondary.withValues(alpha: 0.16),
+                                      p.goldBright.withValues(alpha: 0.16),
+                                      p.gold.withValues(alpha: 0.18),
+                                      p.goldDeep.withValues(alpha: 0.14),
                                     ],
                                   )
                                 : null,
@@ -290,11 +315,11 @@ class _FloatingGlassDock extends StatelessWidget {
                             children: [
                               AnimatedScale(
                                 scale: selectedIndex == i ? 1.12 : 1.0,
-                                duration: const Duration(milliseconds: 220),
+                                duration: const Duration(milliseconds: 200),
                                 curve: Curves.easeOutBack,
                                 child: Icon(
                                   selectedIndex == i ? items[i].$2 : items[i].$1,
-                                  size: 21,
+                                  size: 22,
                                   color: selectedIndex == i ? p.gold : p.sub,
                                 ),
                               ),
@@ -304,8 +329,8 @@ class _FloatingGlassDock extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontFamily: NexaryxTheme.displayFontOf(context),
-                                  fontSize: 10.5,
+                                  fontFamily: NexaryxTheme.labelFontOf(context),
+                                  fontSize: 11,
                                   fontWeight:
                                       selectedIndex == i ? FontWeight.w700 : FontWeight.w500,
                                   color: selectedIndex == i ? p.gold : p.sub,

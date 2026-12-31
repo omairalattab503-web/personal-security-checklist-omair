@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
-import '../../data/models/bundle_models.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/design_system.dart';
+import '../../core/widgets/nexaryx_logo.dart';
+import '../../data/models/bundle_models.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'developer_screen.dart';
 import 'theme_studio.dart';
 
@@ -18,17 +21,46 @@ class SettingsScreen extends StatelessWidget {
     required this.controller,
     this.updateController,
     required this.onOpenSection,
+    this.onOpenLesson,
     required this.onOpenArticle,
   });
 
   final AppController controller;
   final UpdateController? updateController;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
+  final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
 
   static const _repoUrl = 'https://github.com/omairalattab503-web/personal-security-checklist-omair';
   static const _latestReleaseUrl =
       'https://github.com/omairalattab503-web/personal-security-checklist-omair/releases/latest';
+
+  void _editDisplayName(BuildContext context) {
+    final s = controller.strings;
+    final textCtrl = TextEditingController(text: controller.displayName);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.editNameTitle),
+        content: TextField(
+          controller: textCtrl,
+          autofocus: true,
+          maxLength: 32,
+          decoration: InputDecoration(hintText: s.editNameHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel)),
+          FilledButton(
+            onPressed: () async {
+              await controller.setDisplayName(textCtrl.text);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(s.save),
+          ),
+        ],
+      ),
+    ).whenComplete(textCtrl.dispose);
+  }
 
   void _showBookmarksSheet(BuildContext context) {
     final p = NexaryxPalette.of(context);
@@ -39,27 +71,25 @@ class SettingsScreen extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.65,
         maxChildSize: 0.9,
         builder: (_, scrollController) => Column(
           children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: p.line,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: Row(
                 children: [
-                  Icon(Icons.bookmark_rounded, color: p.gold),
-                  const SizedBox(width: 8),
+                  GradientMedallion(
+                    icon: Icons.bookmark_rounded,
+                    colors: [p.gold, p.goldDeep],
+                    size: 36,
+                    iconSize: 19,
+                    radius: 11,
+                  ),
+                  const SizedBox(width: 10),
                   Text(s.bookmarksTitle, style: Theme.of(context).textTheme.titleLarge),
                 ],
               ),
@@ -67,19 +97,26 @@ class SettingsScreen extends StatelessWidget {
             const Divider(),
             Expanded(
               child: items.isEmpty && articles.isEmpty
-                  ? Center(child: Text(s.noBookmarks, style: TextStyle(color: p.sub)))
+                  ? NexaryxEmptyState(
+                      icon: Icons.bookmark_border_rounded,
+                      title: s.noBookmarks,
+                    )
                   : ListView(
                       controller: scrollController,
                       padding: const EdgeInsets.all(12),
                       children: [
                         for (final hit in items)
                           ListTile(
-                            leading: Icon(Icons.check_box_outlined, color: p.gold),
+                            leading: Icon(Icons.auto_stories_outlined, color: p.gold),
                             title: Text(hit.item.copy(controller.isAr).point),
                             subtitle: Text(hit.section.copy(controller.isAr).title),
                             onTap: () {
                               Navigator.pop(ctx);
-                              onOpenSection(hit.section, highlightItemId: hit.item.id);
+                              if (onOpenLesson != null) {
+                                onOpenLesson!(hit.section, hit.item);
+                              } else {
+                                onOpenSection(hit.section, highlightItemId: hit.item.id);
+                              }
                             },
                           ),
                         for (final article in articles)
@@ -117,7 +154,7 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: p.surface,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: p.line),
             ),
             child: SingleChildScrollView(
@@ -211,7 +248,7 @@ class SettingsScreen extends StatelessWidget {
     final notices = await ContentRepository().loadNotices();
     if (!context.mounted) return;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      FadeSlideRoute<void>(
         builder: (_) => Scaffold(
           appBar: AppBar(title: Text(controller.strings.creditsLicenses)),
           body: SingleChildScrollView(
@@ -238,43 +275,163 @@ class SettingsScreen extends StatelessWidget {
     final p = NexaryxPalette.of(context);
     final s = controller.strings;
     final bookmarkCount = controller.bookmarks.length;
+    final stats = controller.overallStats;
+    final achievements = controller.achievements;
+    final profileName = controller.displayName.isEmpty
+        ? s.defaultProfileName
+        : controller.displayName;
 
     return Scaffold(
       appBar: AppBar(title: Text(s.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
         children: [
-          // Privacy banner
-          Card(
-            color: p.tint,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(color: p.stroke),
+          // Personal Profile Header Card
+          NexaryxCard(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [p.panel, p.lavender.withValues(alpha: p.brightness == Brightness.dark ? 0.5 : 0.72)],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.shield_outlined, color: p.gold, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(s.privacyTitle, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: p.gold)),
-                        const SizedBox(height: 4),
-                        Text(s.privacyNote, style: TextStyle(color: p.sub, fontSize: 13, height: 1.5)),
-                      ],
+            borderColor: p.stroke,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(colors: p.brandGradient),
+                      ),
+                      child: CircleAvatar(
+                        radius: 28,
+                        backgroundColor: p.panel,
+                        child: const NexaryxLogo(
+                          size: 32,
+                          variant: NexaryxLogoVariant.standalone,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  profileName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: s.editNameTitle,
+                                onPressed: () => _editDisplayName(context),
+                                icon: Icon(Icons.edit_outlined, size: 17, color: p.gold),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            s.securityRankLabel(controller.securityRankIndex),
+                            style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _StatPill(value: '${stats.done}', label: s.statCompleted, color: p.essential),
+                    const SizedBox(width: 10),
+                    _StatPill(value: '${controller.viewedCount}', label: s.statViewed, color: p.info),
+                    const SizedBox(width: 10),
+                    _StatPill(value: '$bookmarkCount', label: s.statSaved, color: p.gold),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
 
-          // Language & Theme Studio card
+          // Achievements Showcase
+          Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 104,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: achievements.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, idx) {
+                final badge = achievements[idx];
+                return SizedBox(
+                  width: 96,
+                  child: NexaryxCard(
+                    padding: const EdgeInsets.all(10),
+                    borderColor: badge.unlocked ? badge.colors.first.withValues(alpha: 0.55) : p.line,
+                    child: Opacity(
+                      opacity: badge.unlocked ? 1.0 : 0.45,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GradientMedallion(
+                            icon: badge.icon,
+                            colors: badge.unlocked ? badge.colors : [p.track, p.track],
+                            size: 42,
+                            iconSize: 21,
+                            radius: 14,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            s.achievementTitle(badge.id),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Privacy banner
+          NexaryxCard(
+            gradient: LinearGradient(colors: p.softGradient),
+            borderColor: p.stroke,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield_outlined, color: p.gold, size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.privacyTitle, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: p.deepPurple)),
+                      const SizedBox(height: 3),
+                      Text(s.privacyNote, style: TextStyle(color: p.sub, fontSize: 12.8, height: 1.5)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Language, Theme & Typography Studio card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -373,6 +530,21 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(),
                 ListTile(
+                  leading: Icon(Icons.auto_awesome_outlined, color: p.gold),
+                  title: Text(s.replayOnboarding, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      FadeSlideRoute<void>(
+                        builder: (_) => OnboardingScreen(
+                          controller: controller,
+                          updateController: updateController,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(),
+                ListTile(
                   leading: Icon(Icons.delete_outline_rounded, color: p.advanced),
                   title: Text(
                     s.resetProgress,
@@ -385,7 +557,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // About & Developer
+          // About, Auto-Updates & Developer
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(s.aboutSection, style: TextStyle(color: p.gold, fontWeight: FontWeight.w700)),
@@ -448,9 +620,9 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: CircleAvatar(
+                  leading: const CircleAvatar(
                     radius: 18,
-                    backgroundImage: const AssetImage('assets/images/omair-alattab.webp'),
+                    backgroundImage: AssetImage('assets/images/omair-alattab.webp'),
                   ),
                   title: Text(s.meetDeveloper, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(s.developerSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
@@ -460,7 +632,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      FadeSlideRoute<void>(
                         builder: (_) => DeveloperScreen(controller: controller),
                       ),
                     );
@@ -498,6 +670,54 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: p.surface.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.line),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: NexaryxTheme.displayFontOf(context),
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: color,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: p.sub, fontSize: 11.5, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
     );
   }

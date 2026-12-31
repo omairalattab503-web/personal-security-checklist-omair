@@ -5,6 +5,7 @@ import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../core/widgets/radial_progress.dart';
@@ -18,12 +19,18 @@ class HomeScreen extends StatefulWidget {
     required this.controller,
     required this.onOpenChecklistsTab,
     required this.onOpenSection,
+    this.onOpenLesson,
+    this.onOpenArticle,
+    this.onOpenProfileTab,
     this.onCelebrate,
   });
 
   final AppController controller;
   final VoidCallback onOpenChecklistsTab;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
+  final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
+  final void Function(GuideArticle article)? onOpenArticle;
+  final VoidCallback? onOpenProfileTab;
   final VoidCallback? onCelebrate;
 
   @override
@@ -40,6 +47,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final s = c.strings;
     final overall = c.overallStats;
     final nextStep = c.nextRecommendedStep;
+    final dailyTip = c.dailyTip;
+    final recent = c.recentLessons;
     final rankIndex = c.securityRankIndex;
 
     final rankIcon = switch (rankIndex) {
@@ -52,19 +61,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const NexaryxLogo(size: 26),
+        title: const NexaryxLogo(size: 28),
         actions: [
           IconButton(
             tooltip: s.themeStudioTitle,
             onPressed: () => showThemeStudioSheet(context, c),
             icon: Icon(Icons.palette_outlined, color: p.gold),
           ),
-          TextButton.icon(
+          TextButton(
             onPressed: c.toggleLanguage,
-            icon: Icon(Icons.language_rounded, size: 17, color: p.sub),
-            label: Text(
+            child: Text(
               c.isAr ? 'EN' : 'عربي',
-              style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 13),
+              style: TextStyle(
+                fontFamily: NexaryxTheme.labelFontOf(context),
+                color: p.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
           ),
           IconButton(
@@ -82,272 +95,158 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 680;
           final crossAxisCount = constraints.maxWidth >= 900 ? 3 : 2;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
             children: [
-              // Animated Aurora Hero Card
+              // Welcome & Avatar Strip
               StaggeredEntrance(
                 index: 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: p.stroke),
-                    boxShadow: [
-                      BoxShadow(
-                        color: p.glowA.withValues(alpha: 0.16),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: AuroraBackdrop(
-                    borderRadius: 24,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Row(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: p.gold.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(color: p.gold.withValues(alpha: 0.35)),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.auto_awesome_rounded, size: 13, color: p.gold),
-                                      const SizedBox(width: 5),
-                                      Flexible(
-                                        child: Text(
-                                          s.eyebrow,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: p.gold,
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  s.heroTitleLine1,
-                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                        fontFamily: NexaryxTheme.displayFontOf(context),
-                                        fontSize: 28,
-                                        color: p.text,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.25,
-                                      ),
-                                ),
-                                ShaderMask(
-                                  shaderCallback: (bounds) => LinearGradient(
-                                    colors: p.heroGradient,
-                                  ).createShader(bounds),
-                                  child: Text(
-                                    s.heroTitleLine2,
-                                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                          fontFamily: NexaryxTheme.displayFontOf(context),
-                                          fontSize: 28,
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w800,
-                                          height: 1.25,
-                                        ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  s.heroSummary(c.bundle.totalItems, c.bundle.sections.length),
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: p.sub,
-                                      ),
-                                ),
-                                const SizedBox(height: 16),
-                                Wrap(
-                                  spacing: 10,
-                                  runSpacing: 8,
-                                  children: [
-                                    ScaleTap(
-                                      onTap: () {
-                                        if (nextStep != null) {
-                                          widget.onOpenSection(
-                                            nextStep.section,
-                                            highlightItemId: nextStep.item.id,
-                                          );
-                                        } else {
-                                          widget.onOpenChecklistsTab();
-                                        }
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(14),
-                                          gradient: LinearGradient(
-                                            colors: [p.goldBright, p.gold, p.accentSecondary],
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: p.glowA.withValues(alpha: 0.35),
-                                              blurRadius: 16,
-                                              offset: const Offset(0, 6),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              c.isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-                                              size: 18,
-                                              color: p.onGold,
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              s.startNow,
-                                              style: TextStyle(
-                                                color: p.onGold,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    OutlinedButton.icon(
-                                      onPressed: widget.onOpenChecklistsTab,
-                                      icon: const Icon(Icons.list_alt_rounded, size: 18),
-                                      label: Text(s.fullChecklist),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                          Text(
+                            s.welcomeGreeting(c.displayName),
+                            style: TextStyle(
+                              fontFamily: NexaryxTheme.displayFontOf(context),
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: p.text,
                             ),
                           ),
-                          if (isWide) ...[
-                            const SizedBox(width: 16),
-                            Image.asset(
-                              'assets/images/crest.webp',
-                              width: 220,
-                              fit: BoxFit.contain,
-                            ),
-                          ],
+                          const SizedBox(height: 2),
+                          Text(
+                            s.splashTagline,
+                            style: TextStyle(color: p.sub, fontSize: 13),
+                          ),
                         ],
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    ScaleTap(
+                      onTap: widget.onOpenProfileTab,
+                      child: Container(
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(colors: p.brandGradient),
+                        ),
+                        child: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: p.panel,
+                          child: const NexaryxLogo(
+                            size: 26,
+                            variant: NexaryxLogoVariant.standalone,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
 
-              // Security Rank & Progress Card
+              // Learning Progress Hero Card
               StaggeredEntrance(
                 index: 1,
-                child: Card(
+                child: NexaryxCard(
+                  padding: EdgeInsets.zero,
+                  borderColor: p.stroke,
                   child: Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                RadialProgress(percent: overall.percent, size: 84, strokeWidth: 7.5),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(999),
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              p.gold.withValues(alpha: 0.2),
-                                              p.accentSecondary.withValues(alpha: 0.14),
-                                            ],
+                      AuroraBackdrop(
+                        borderRadius: 22,
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  RadialProgress(percent: overall.percent, size: 86, strokeWidth: 8),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(999),
+                                            color: p.panel.withValues(alpha: 0.85),
+                                            border: Border.all(color: p.stroke),
                                           ),
-                                          border: Border.all(color: p.stroke),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(rankIcon, size: 14, color: p.gold),
-                                            const SizedBox(width: 5),
-                                            Flexible(
-                                              child: Text(
-                                                s.securityRankLabel(rankIndex),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: p.gold,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(rankIcon, size: 14, color: p.gold),
+                                              const SizedBox(width: 5),
+                                              Flexible(
+                                                child: Text(
+                                                  s.securityRankLabel(rankIndex),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: p.gold,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        s.overallProgress,
-                                        style: Theme.of(context).textTheme.titleMedium,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        s.completedOfTotal(overall.done, overall.total),
-                                        style: TextStyle(color: p.sub, fontSize: 13),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: s.progressDetails,
-                                  onPressed: () => setState(() => _showBreakdown = !_showBreakdown),
-                                  icon: AnimatedRotation(
-                                    turns: _showBreakdown ? 0.5 : 0,
-                                    duration: const Duration(milliseconds: 240),
-                                    child: Icon(Icons.keyboard_arrow_down_rounded, color: p.gold, size: 26),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              children: [
-                                for (final entry in [
-                                  ('Essential', p.essential),
-                                  ('Optional', p.optional),
-                                  ('Advanced', p.advanced),
-                                ]) ...[
-                                  Expanded(
-                                    child: _PriorityBar(
-                                      label: s.priorityLabel(entry.$1),
-                                      stats: c.priorityStats(entry.$1),
-                                      color: entry.$2,
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          s.overallProgress,
+                                          style: Theme.of(context).textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          s.completedOfTotal(overall.done, overall.total),
+                                          style: TextStyle(color: p.sub, fontSize: 13),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  if (entry.$1 != 'Advanced') const SizedBox(width: 12),
+                                  IconButton(
+                                    tooltip: s.progressDetails,
+                                    onPressed: () => setState(() => _showBreakdown = !_showBreakdown),
+                                    icon: AnimatedRotation(
+                                      turns: _showBreakdown ? 0.5 : 0,
+                                      duration: const Duration(milliseconds: 220),
+                                      child: Icon(Icons.keyboard_arrow_down_rounded, color: p.gold, size: 26),
+                                    ),
+                                  ),
                                 ],
-                              ],
-                            ),
-                          ],
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  for (final entry in [
+                                    ('Essential', p.essential),
+                                    ('Optional', p.optional),
+                                    ('Advanced', p.advanced),
+                                  ]) ...[
+                                    Expanded(
+                                      child: _PriorityBar(
+                                        label: s.priorityLabel(entry.$1),
+                                        stats: c.priorityStats(entry.$1),
+                                        color: entry.$2,
+                                      ),
+                                    ),
+                                    if (entry.$1 != 'Advanced') const SizedBox(width: 12),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       AnimatedSize(
-                        duration: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
                         child: _showBreakdown
                             ? Column(
@@ -384,157 +283,316 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Smart Next Recommended Step Card
+              // Daily Cybersecurity Awareness Tip
               StaggeredEntrance(
                 index: 2,
-                child: nextStep != null
-                    ? Card(
-                        color: p.tint,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          side: BorderSide(color: p.stroke),
+                child: ScaleTap(
+                  onTap: () {
+                    if (widget.onOpenLesson != null) {
+                      widget.onOpenLesson!(dailyTip.section, dailyTip.item);
+                    } else {
+                      widget.onOpenSection(dailyTip.section, highlightItemId: dailyTip.item.id);
+                    }
+                  },
+                  child: NexaryxCard(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: p.softGradient,
+                    ),
+                    borderColor: p.stroke,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GradientMedallion(
+                          icon: Icons.lightbulb_outline_rounded,
+                          colors: [p.warmYellow, p.orange],
+                          size: 42,
+                          iconSize: 21,
+                          radius: 13,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
+                        const SizedBox(width: 12),
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  GradientMedallion(
-                                    icon: Icons.bolt_rounded,
-                                    colors: [p.gold, p.accentSecondary],
-                                    size: 30,
-                                    iconSize: 17,
-                                    radius: 9,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      s.nextStepTitle,
-                                      style: TextStyle(
-                                        color: p.gold,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                  PriorityBadge(
-                                    priority: nextStep.item.priority,
-                                    strings: s,
-                                    compact: true,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
                               Text(
-                                nextStep.item.copy(c.isAr).point,
-                                style: Theme.of(context).textTheme.titleMedium,
+                                s.dailyTipTitle,
+                                style: TextStyle(
+                                  fontFamily: NexaryxTheme.labelFontOf(context),
+                                  color: p.deepPurple,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12.5,
+                                ),
                               ),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 4),
                               Text(
-                                nextStep.section.copy(c.isAr).title,
-                                style: TextStyle(color: p.sub, fontSize: 12.5),
+                                dailyTip.item.copy(c.isAr).point,
+                                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 15),
                               ),
-                              const SizedBox(height: 14),
-                              Row(
-                                children: [
-                                  ScaleTap(
-                                    onTap: () {
-                                      HapticFeedback.mediumImpact();
-                                      c.toggleCompleted(nextStep.item.id);
-                                      widget.onCelebrate?.call();
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        gradient: LinearGradient(colors: [p.goldBright, p.gold]),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.check_rounded, size: 17, color: p.onGold),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            s.markDone,
-                                            style: TextStyle(
-                                              color: p.onGold,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  OutlinedButton(
-                                    onPressed: () => widget.onOpenSection(
-                                      nextStep.section,
-                                      highlightItemId: nextStep.item.id,
-                                    ),
-                                    child: Text(s.openSection),
-                                  ),
-                                ],
+                              const SizedBox(height: 4),
+                              Text(
+                                dailyTip.item.copy(c.isAr).details.replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: p.sub, fontSize: 12.5, height: 1.5),
                               ),
                             ],
                           ),
                         ),
-                      )
-                    : Card(
-                        color: p.tint,
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Row(
-                            children: [
-                              GradientMedallion(
-                                icon: Icons.verified_rounded,
-                                colors: [p.essential, p.info],
-                                size: 44,
-                                iconSize: 24,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(s.allDoneTitle, style: Theme.of(context).textTheme.titleMedium),
-                                    const SizedBox(height: 2),
-                                    Text(s.allDoneSubtitle, style: TextStyle(color: p.sub, fontSize: 13)),
-                                  ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Daily Learning Challenge Card
+              StaggeredEntrance(
+                index: 3,
+                child: nextStep != null
+                    ? NexaryxCard(
+                        borderColor: p.stroke,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                GradientMedallion(
+                                  icon: Icons.bolt_rounded,
+                                  colors: [p.gold, p.goldDeep],
+                                  size: 30,
+                                  iconSize: 17,
+                                  radius: 10,
                                 ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    s.nextStepTitle,
+                                    style: TextStyle(
+                                      color: p.gold,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                                PriorityBadge(
+                                  priority: nextStep.item.priority,
+                                  strings: s,
+                                  compact: true,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              nextStep.item.copy(c.isAr).point,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              nextStep.section.copy(c.isAr).title,
+                              style: TextStyle(color: p.sub, fontSize: 12.5),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                NexaryxGradientButton(
+                                  label: s.markDone,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                  onPressed: () {
+                                    HapticFeedback.mediumImpact();
+                                    c.toggleCompleted(nextStep.item.id);
+                                    widget.onCelebrate?.call();
+                                  },
+                                ),
+                                const SizedBox(width: 10),
+                                NexaryxSecondaryButton(
+                                  label: s.readLesson,
+                                  onPressed: () {
+                                    if (widget.onOpenLesson != null) {
+                                      widget.onOpenLesson!(nextStep.section, nextStep.item);
+                                    } else {
+                                      widget.onOpenSection(
+                                        nextStep.section,
+                                        highlightItemId: nextStep.item.id,
+                                      );
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    : NexaryxCard(
+                        gradient: LinearGradient(colors: p.softGradient),
+                        child: Row(
+                          children: [
+                            GradientMedallion(
+                              icon: Icons.verified_rounded,
+                              colors: [p.essential, p.info],
+                              size: 46,
+                              iconSize: 24,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(s.allDoneTitle, style: Theme.of(context).textTheme.titleMedium),
+                                  const SizedBox(height: 2),
+                                  Text(s.allDoneSubtitle, style: TextStyle(color: p.sub, fontSize: 13)),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
               ),
 
-              const SizedBox(height: 22),
+              // Recently viewed horizontal strip
+              if (recent.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                Text(s.recentlyViewedTitle, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 106,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: recent.length.clamp(0, 6),
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    itemBuilder: (context, index) {
+                      final hit = recent[index];
+                      final grad = p.sectionGradient(hit.section.slug);
+                      return SizedBox(
+                        width: 215,
+                        child: ScaleTap(
+                          onTap: () => widget.onOpenLesson?.call(hit.section, hit.item),
+                          child: NexaryxCard(
+                            padding: const EdgeInsets.all(13),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(sectionIconData(hit.section.icon), size: 15, color: grad.first),
+                                    const SizedBox(width: 5),
+                                    Expanded(
+                                      child: Text(
+                                        hit.section.copy(c.isAr).title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(color: grad.first, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+                                Text(
+                                  hit.item.copy(c.isAr).point,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.35),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
 
-              // Sections heading
+              // Featured Guides horizontal strip
+              if (widget.onOpenArticle != null && c.bundle.articles.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                Text(s.featuredGuidesTitle, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 118,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: c.bundle.articles.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    itemBuilder: (context, index) {
+                      final article = c.bundle.articles[index];
+                      final copy = article.copy(c.isAr);
+                      final grad = p.sectionGradient(c.bundle.sections[index % c.bundle.sections.length].slug);
+                      return SizedBox(
+                        width: 230,
+                        child: ScaleTap(
+                          onTap: () => widget.onOpenArticle!(article),
+                          child: NexaryxCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    GradientMedallion(
+                                      icon: Icons.menu_book_rounded,
+                                      colors: grad,
+                                      size: 28,
+                                      iconSize: 15,
+                                      radius: 8,
+                                    ),
+                                    const Spacer(),
+                                    Text(
+                                      s.readingTimeMin(AppController.estimateReadingMinutes(copy.body)),
+                                      style: TextStyle(color: p.sub, fontSize: 11),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+                                Text(
+                                  copy.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 24),
+
+              // Categories Heading
               Row(
                 children: [
                   Text(s.sectionsHeading, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     decoration: BoxDecoration(
                       color: p.tint,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: p.stroke),
                     ),
                     child: Text(
                       '${c.bundle.sections.length}',
-                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12),
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: widget.onOpenChecklistsTab,
+                    child: Text(
+                      s.fullChecklist,
+                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
-              // Vibrant 12-Section Grid
+              // Vibrant 12-Category Grid
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -543,7 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: crossAxisCount,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  mainAxisExtent: 174,
+                  mainAxisExtent: 172,
                 ),
                 itemBuilder: (context, index) {
                   final section = c.bundle.sections[index];
@@ -551,73 +609,71 @@ class _HomeScreenState extends State<HomeScreen> {
                   final st = c.sectionStats(section);
                   final grad = p.sectionGradient(section.slug);
                   return StaggeredEntrance(
-                    index: 3 + (index % 6),
+                    index: 2 + (index % 6),
                     child: ScaleTap(
                       onTap: () => widget.onOpenSection(section),
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  GradientMedallion(
-                                    icon: sectionIconData(section.icon),
-                                    colors: grad,
-                                    size: 40,
-                                    iconSize: 19,
-                                    radius: 12,
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: grad.first.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      '${st.percent}%',
-                                      style: TextStyle(
-                                        color: grad.first,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 11),
-                              Text(
-                                copy.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 15),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                copy.description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: p.sub, fontSize: 12, height: 1.35),
-                              ),
-                              const Spacer(),
-                              Text(
-                                s.doneCountShort(st.done, st.total),
-                                style: TextStyle(color: p.sub, fontSize: 11.5),
-                              ),
-                              const SizedBox(height: 5),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(999),
-                                child: LinearProgressIndicator(
-                                  value: st.total == 0 ? 0 : st.done / st.total,
-                                  color: grad.first,
-                                  backgroundColor: p.track,
-                                  minHeight: 5,
+                      child: NexaryxCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                GradientMedallion(
+                                  icon: sectionIconData(section.icon),
+                                  colors: grad,
+                                  size: 40,
+                                  iconSize: 19,
+                                  radius: 12,
                                 ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: grad.first.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    '${st.percent}%',
+                                    style: TextStyle(
+                                      color: grad.first,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 11),
+                            Text(
+                              copy.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 14.5),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              copy.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: p.sub, fontSize: 11.8, height: 1.38),
+                            ),
+                            const Spacer(),
+                            Text(
+                              s.doneCountShort(st.done, st.total),
+                              style: TextStyle(color: p.sub, fontSize: 11.5),
+                            ),
+                            const SizedBox(height: 5),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: st.total == 0 ? 0 : st.done / st.total,
+                                color: grad.first,
+                                backgroundColor: p.track,
+                                minHeight: 5,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -659,7 +715,7 @@ class _PriorityBar extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p.text),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text),
               ),
             ),
             Directionality(

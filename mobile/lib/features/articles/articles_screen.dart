@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/design_system.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
 
@@ -62,17 +62,9 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
           ),
           const SizedBox(height: 14),
           if (articles.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  children: [
-                    Icon(Icons.bookmark_border_rounded, size: 42, color: p.sub),
-                    const SizedBox(height: 10),
-                    Text(s.noSavedArticles, style: TextStyle(color: p.sub)),
-                  ],
-                ),
-              ),
+            NexaryxEmptyState(
+              icon: Icons.bookmark_border_rounded,
+              title: s.noSavedArticles,
             )
           else
             for (var i = 0; i < articles.length; i++) ...[
@@ -86,11 +78,8 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                   warningLabel: s.warningLabel,
                   summaryLabel: s.arabicSummaryNote,
                   onTap: () => widget.onOpenArticle(articles[i]),
-                  onToggleBookmark: () {
-                    HapticFeedback.selectionClick();
-                    c.toggleArticleBookmark(articles[i].slug);
-                  },
-                ),
+                  onToggleBookmark: () => c.toggleArticleBookmark(articles[i].slug),
+              ),
               ),
               const SizedBox(height: 12),
             ],
@@ -143,12 +132,9 @@ class _ArticleCard extends StatelessWidget {
                     iconSize: 21,
                   ),
                   const Spacer(),
-                  IconButton(
-                    onPressed: onToggleBookmark,
-                    icon: Icon(
-                      bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                      color: bookmarked ? p.gold : p.sub,
-                    ),
+                  BookmarkBounceButton(
+                    saved: bookmarked,
+                    onToggle: onToggleBookmark,
                   ),
                 ],
               ),

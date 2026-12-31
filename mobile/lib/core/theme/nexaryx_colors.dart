@@ -1,56 +1,66 @@
 import 'package:flutter/material.dart';
 
-/// Designer color skins appealing to both young women and young men.
+/// Designer color themes with the signature Instagram-inspired feminine identity.
 enum NexaryxSkin {
-  obsidianGold,
+  instaLight,
+  instaDark,
   auroraViolet,
-  rosePearl,
-  cyberEmerald;
+  obsidianGold;
 
-  bool get isLight => this == NexaryxSkin.rosePearl;
+  bool get isLight => this == NexaryxSkin.instaLight;
 
   static NexaryxSkin fromName(String? raw) {
     return switch (raw) {
+      'instaDark' => NexaryxSkin.instaDark,
       'auroraViolet' => NexaryxSkin.auroraViolet,
-      'rosePearl' => NexaryxSkin.rosePearl,
-      'cyberEmerald' => NexaryxSkin.cyberEmerald,
-      _ => NexaryxSkin.obsidianGold,
+      'obsidianGold' => NexaryxSkin.obsidianGold,
+      'rosePearl' => NexaryxSkin.instaLight,
+      'cyberEmerald' => NexaryxSkin.instaDark,
+      _ => NexaryxSkin.instaLight,
     };
   }
 }
 
-/// Curated Arabic + Latin typography personalities bundled 100% offline.
+/// Curated Arabic typography personalities bundled 100% offline.
+/// English (LTR) always pairs cleanly with Inter.
 enum NexaryxFontStyle {
+  editorial,
   alexandria,
-  cairo,
   tajawal,
-  editorial;
+  cairo;
 
   String get displayFamily => switch (this) {
-        NexaryxFontStyle.alexandria => 'Alexandria',
-        NexaryxFontStyle.cairo => 'Cairo',
-        NexaryxFontStyle.tajawal => 'Tajawal',
         NexaryxFontStyle.editorial => 'Alexandria',
+        NexaryxFontStyle.alexandria => 'Alexandria',
+        NexaryxFontStyle.tajawal => 'Tajawal',
+        NexaryxFontStyle.cairo => 'Cairo',
       };
 
   String get bodyFamily => switch (this) {
-        NexaryxFontStyle.alexandria => 'ReadexPro',
-        NexaryxFontStyle.cairo => 'Cairo',
-        NexaryxFontStyle.tajawal => 'Tajawal',
         NexaryxFontStyle.editorial => 'IBMPlexSansArabic',
+        NexaryxFontStyle.alexandria => 'ReadexPro',
+        NexaryxFontStyle.tajawal => 'Tajawal',
+        NexaryxFontStyle.cairo => 'Cairo',
+      };
+
+  String get labelFamily => switch (this) {
+        NexaryxFontStyle.editorial => 'Tajawal',
+        NexaryxFontStyle.alexandria => 'Tajawal',
+        NexaryxFontStyle.tajawal => 'Tajawal',
+        NexaryxFontStyle.cairo => 'Cairo',
       };
 
   static NexaryxFontStyle fromName(String? raw) {
     return switch (raw) {
-      'cairo' => NexaryxFontStyle.cairo,
+      'alexandria' => NexaryxFontStyle.alexandria,
       'tajawal' => NexaryxFontStyle.tajawal,
-      'editorial' => NexaryxFontStyle.editorial,
-      _ => NexaryxFontStyle.alexandria,
+      'cairo' => NexaryxFontStyle.cairo,
+      _ => NexaryxFontStyle.editorial,
     };
   }
 }
 
-/// Animated ThemeExtension holding every color, gradient, and glow token.
+/// Complete design token system (Instagram-inspired feminine cybersecurity palette).
 class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
   const NexaryxPalette({
     required this.brightness,
@@ -63,6 +73,10 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
     required this.goldBright,
     required this.goldDeep,
     required this.accentSecondary,
+    required this.warmYellow,
+    required this.orange,
+    required this.deepPurple,
+    required this.lavender,
     required this.glowA,
     required this.glowB,
     required this.onGold,
@@ -82,50 +96,100 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
   final Color text;
   final Color sub;
   final Color line;
-  final Color gold;
-  final Color goldBright;
-  final Color goldDeep;
-  final Color accentSecondary;
+  final Color gold; // Primary brand accent
+  final Color goldBright; // Warm gradient highlight
+  final Color goldDeep; // Deep gradient anchor
+  final Color accentSecondary; // Secondary brand accent
+  final Color warmYellow;
+  final Color orange;
+  final Color deepPurple;
+  final Color lavender;
   final Color glowA;
   final Color glowB;
   final Color onGold;
   final Color track;
   final Color tint;
   final Color stroke;
-  final Color essential;
-  final Color optional;
-  final Color advanced;
+  final Color essential; // Safe / Completed
+  final Color optional; // Medium / Warning
+  final Color advanced; // High risk / Critical
   final Color info;
   final Color rose;
 
+  /// Signature Instagram-inspired 5-stop gradient.
+  List<Color> get brandGradient => const [
+        Color(0xFFFEDA75),
+        Color(0xFFFA7E1E),
+        Color(0xFFD62976),
+        Color(0xFF962FBF),
+        Color(0xFF4F5BD5),
+      ];
+
+  /// Three-stop vibrant action gradient (crisp on buttons & progress rings).
   List<Color> get heroGradient => [goldBright, gold, accentSecondary];
 
-  /// Classic luxury dark gold & obsidian.
-  static const obsidianGold = NexaryxPalette(
-    brightness: Brightness.dark,
-    surface: Color(0xFF09090D),
-    panel: Color(0xFF14141A),
-    text: Color(0xFFF6F4EF),
-    sub: Color(0xFFABA9B2),
-    line: Color(0xFF2B2A32),
-    gold: Color(0xFFF2C97D),
-    goldBright: Color(0xFFFFE4A8),
-    goldDeep: Color(0xFFD99B38),
-    accentSecondary: Color(0xFFE8A56E),
-    glowA: Color(0xFFD99B38),
-    glowB: Color(0xFF9F6E24),
-    onGold: Color(0xFF171104),
-    track: Color(0xFF2E2D36),
-    tint: Color(0xFF221D15),
-    stroke: Color(0xFF4F3E23),
-    essential: Color(0xFF4ADE80),
-    optional: Color(0xFFFBBF24),
-    advanced: Color(0xFFF87171),
-    info: Color(0xFF60A5FA),
-    rose: Color(0xFFFB7185),
+  /// Soft surface highlight gradient for daily tip & welcome cards.
+  List<Color> get softGradient => [tint, lavender];
+
+  /// Signature default Light Theme — luminous pearl-rose & Instagram gradient.
+  static const instaLight = NexaryxPalette(
+    brightness: Brightness.light,
+    surface: Color(0xFFFFF9FC),
+    panel: Color(0xFFFFFFFF),
+    text: Color(0xFF241A2D),
+    sub: Color(0xFF82758A),
+    line: Color(0xFFEFE3F4),
+    gold: Color(0xFFD62976),
+    goldBright: Color(0xFFFA7E1E),
+    goldDeep: Color(0xFF962FBF),
+    accentSecondary: Color(0xFF4F5BD5),
+    warmYellow: Color(0xFFFEDA75),
+    orange: Color(0xFFFA7E1E),
+    deepPurple: Color(0xFF54247A),
+    lavender: Color(0xFFEDE5FF),
+    glowA: Color(0xFFD62976),
+    glowB: Color(0xFF962FBF),
+    onGold: Color(0xFFFFFFFF),
+    track: Color(0xFFF2E6F7),
+    tint: Color(0xFFFCE7F3),
+    stroke: Color(0xFFE8D5F2),
+    essential: Color(0xFF10B981),
+    optional: Color(0xFFFA7E1E),
+    advanced: Color(0xFFD62976),
+    info: Color(0xFF4F5BD5),
+    rose: Color(0xFFF472B6),
   );
 
-  /// Trendy midnight indigo with electric lavender & magenta-rose aurora.
+  /// Intentional Dark Theme — deep plum-violet with luminous pink & lavender glow.
+  static const instaDark = NexaryxPalette(
+    brightness: Brightness.dark,
+    surface: Color(0xFF11091D),
+    panel: Color(0xFF1C112E),
+    text: Color(0xFFFAF6FF),
+    sub: Color(0xFFB7A7C9),
+    line: Color(0xFF32214B),
+    gold: Color(0xFFF472B6),
+    goldBright: Color(0xFFFEDA75),
+    goldDeep: Color(0xFF962FBF),
+    accentSecondary: Color(0xFF818CF8),
+    warmYellow: Color(0xFFFEDA75),
+    orange: Color(0xFFFA7E1E),
+    deepPurple: Color(0xFFE9D5FF),
+    lavender: Color(0xFF25173D),
+    glowA: Color(0xFFD62976),
+    glowB: Color(0xFF4F5BD5),
+    onGold: Color(0xFF1D0A29),
+    track: Color(0xFF2E1E47),
+    tint: Color(0xFF2B1942),
+    stroke: Color(0xFF462D69),
+    essential: Color(0xFF34D399),
+    optional: Color(0xFFFBBF24),
+    advanced: Color(0xFFFB7185),
+    info: Color(0xFF818CF8),
+    rose: Color(0xFFF472B6),
+  );
+
+  /// Bonus moody indigo & electric lavender skin.
   static const auroraViolet = NexaryxPalette(
     brightness: Brightness.dark,
     surface: Color(0xFF0B0918),
@@ -137,6 +201,10 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
     goldBright: Color(0xFFDCC7FF),
     goldDeep: Color(0xFF8B5CF6),
     accentSecondary: Color(0xFFF472B6),
+    warmYellow: Color(0xFFFEDA75),
+    orange: Color(0xFFFA7E1E),
+    deepPurple: Color(0xFFEDE5FF),
+    lavender: Color(0xFF221A40),
     glowA: Color(0xFF8B5CF6),
     glowB: Color(0xFFEC4899),
     onGold: Color(0xFF140826),
@@ -150,73 +218,51 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
     rose: Color(0xFFF472B6),
   );
 
-  /// Chic luminous pearl-blush light theme with rose-gold & warm champagne.
-  static const rosePearl = NexaryxPalette(
-    brightness: Brightness.light,
-    surface: Color(0xFFFFF9FB),
-    panel: Color(0xFFFFFFFF),
-    text: Color(0xFF231820),
-    sub: Color(0xFF705D69),
-    line: Color(0xFFF0DDE6),
-    gold: Color(0xFFD9468F),
-    goldBright: Color(0xFFF472B6),
-    goldDeep: Color(0xFFBE185D),
-    accentSecondary: Color(0xFFF59E0B),
-    glowA: Color(0xFFF9A8D4),
-    glowB: Color(0xFFFDE68A),
-    onGold: Color(0xFFFFFFFF),
-    track: Color(0xFFF2E2EA),
-    tint: Color(0xFFFFF0F6),
-    stroke: Color(0xFFF3C6DB),
-    essential: Color(0xFF059669),
-    optional: Color(0xFFD97706),
-    advanced: Color(0xFFE11D48),
-    info: Color(0xFF2563EB),
-    rose: Color(0xFFDB2777),
-  );
-
-  /// Crisp futuristic deep slate-teal with emerald-mint & sky cyan glow.
-  static const cyberEmerald = NexaryxPalette(
+  /// Bonus classic luxury obsidian & champagne gold skin.
+  static const obsidianGold = NexaryxPalette(
     brightness: Brightness.dark,
-    surface: Color(0xFF061214),
-    panel: Color(0xFF0F2024),
-    text: Color(0xFFF0FDFA),
-    sub: Color(0xFF9AC0C4),
-    line: Color(0xFF1F3B40),
-    gold: Color(0xFF2DD4BF),
-    goldBright: Color(0xFF99F6E4),
-    goldDeep: Color(0xFF0D9488),
-    accentSecondary: Color(0xFF38BDF8),
-    glowA: Color(0xFF14B8A6),
-    glowB: Color(0xFF0EA5E9),
-    onGold: Color(0xFF031A19),
-    track: Color(0xFF1D353A),
-    tint: Color(0xFF0F292D),
-    stroke: Color(0xFF23565C),
+    surface: Color(0xFF09090D),
+    panel: Color(0xFF14141A),
+    text: Color(0xFFF6F4EF),
+    sub: Color(0xFFABA9B2),
+    line: Color(0xFF2B2A32),
+    gold: Color(0xFFF2C97D),
+    goldBright: Color(0xFFFFE4A8),
+    goldDeep: Color(0xFFD99B38),
+    accentSecondary: Color(0xFFE8A56E),
+    warmYellow: Color(0xFFFEDA75),
+    orange: Color(0xFFFA7E1E),
+    deepPurple: Color(0xFFF6E3BA),
+    lavender: Color(0xFF1F1A12),
+    glowA: Color(0xFFD99B38),
+    glowB: Color(0xFF9F6E24),
+    onGold: Color(0xFF171104),
+    track: Color(0xFF2E2D36),
+    tint: Color(0xFF221D15),
+    stroke: Color(0xFF4F3E23),
     essential: Color(0xFF4ADE80),
     optional: Color(0xFFFBBF24),
-    advanced: Color(0xFFFB7185),
-    info: Color(0xFF38BDF8),
+    advanced: Color(0xFFF87171),
+    info: Color(0xFF60A5FA),
     rose: Color(0xFFFB7185),
   );
 
-  // Backwards-compatible aliases
-  static const dark = obsidianGold;
-  static const light = rosePearl;
+  static const light = instaLight;
+  static const dark = instaDark;
 
   static NexaryxPalette forSkin(NexaryxSkin skin) {
     return switch (skin) {
-      NexaryxSkin.obsidianGold => obsidianGold,
+      NexaryxSkin.instaLight => instaLight,
+      NexaryxSkin.instaDark => instaDark,
       NexaryxSkin.auroraViolet => auroraViolet,
-      NexaryxSkin.rosePearl => rosePearl,
-      NexaryxSkin.cyberEmerald => cyberEmerald,
+      NexaryxSkin.obsidianGold => obsidianGold,
     };
   }
 
   static NexaryxPalette of(BuildContext context) {
     final ext = Theme.of(context).extension<NexaryxPalette>();
     if (ext != null) return ext;
-    return Theme.of(context).brightness == Brightness.dark ? dark : light;
+    return Theme.of(context).brightness == Brightness.dark ? instaDark : instaLight;
   }
 
   Color toneColor(String tone) {
@@ -229,21 +275,21 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
     };
   }
 
-  /// Tasteful duotone gradient pair for each of the 12 security sections.
+  /// Harmonious Instagram-family duotone gradients for each of the 12 categories.
   List<Color> sectionGradient(String slug) {
     return switch (slug) {
-      'authentication' => const [Color(0xFFF59E0B), Color(0xFFFCD34D)],
-      'web-browsing' => const [Color(0xFF0EA5E9), Color(0xFF6366F1)],
-      'email' => const [Color(0xFFEC4899), Color(0xFFF472B6)],
+      'authentication' => const [Color(0xFFFA7E1E), Color(0xFFFEDA75)],
+      'web-browsing' => const [Color(0xFF4F5BD5), Color(0xFF818CF8)],
+      'email' => const [Color(0xFFD62976), Color(0xFFF472B6)],
       'messaging' => const [Color(0xFF10B981), Color(0xFF34D399)],
-      'social-media' => const [Color(0xFF8B5CF6), Color(0xFFD946EF)],
-      'networks' => const [Color(0xFF06B6D4), Color(0xFF3B82F6)],
-      'mobile-devices' => const [Color(0xFFF97316), Color(0xFFFB7185)],
-      'personal-computers' => const [Color(0xFF6366F1), Color(0xFF38BDF8)],
-      'smart-home' => const [Color(0xFF14B8A6), Color(0xFF2DD4BF)],
-      'personal-finance' => const [Color(0xFFEAB308), Color(0xFFF59E0B)],
-      'human-aspect' => const [Color(0xFFF43F5E), Color(0xFFEC4899)],
-      'physical-security' => const [Color(0xFF64748B), Color(0xFF94A3B8)],
+      'social-media' => const [Color(0xFF962FBF), Color(0xFFD62976)],
+      'networks' => const [Color(0xFF0EA5E9), Color(0xFF4F5BD5)],
+      'mobile-devices' => const [Color(0xFFFA7E1E), Color(0xFFD62976)],
+      'personal-computers' => const [Color(0xFF6366F1), Color(0xFF962FBF)],
+      'smart-home' => const [Color(0xFF14B8A6), Color(0xFF4F5BD5)],
+      'personal-finance' => const [Color(0xFFF59E0B), Color(0xFFFA7E1E)],
+      'human-aspect' => const [Color(0xFFF472B6), Color(0xFF962FBF)],
+      'physical-security' => const [Color(0xFF54247A), Color(0xFF962FBF)],
       _ => [gold, accentSecondary],
     };
   }
@@ -260,6 +306,10 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
     Color? goldBright,
     Color? goldDeep,
     Color? accentSecondary,
+    Color? warmYellow,
+    Color? orange,
+    Color? deepPurple,
+    Color? lavender,
     Color? glowA,
     Color? glowB,
     Color? onGold,
@@ -283,6 +333,10 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
       goldBright: goldBright ?? this.goldBright,
       goldDeep: goldDeep ?? this.goldDeep,
       accentSecondary: accentSecondary ?? this.accentSecondary,
+      warmYellow: warmYellow ?? this.warmYellow,
+      orange: orange ?? this.orange,
+      deepPurple: deepPurple ?? this.deepPurple,
+      lavender: lavender ?? this.lavender,
       glowA: glowA ?? this.glowA,
       glowB: glowB ?? this.glowB,
       onGold: onGold ?? this.onGold,
@@ -312,6 +366,10 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
       goldBright: l(goldBright, other.goldBright),
       goldDeep: l(goldDeep, other.goldDeep),
       accentSecondary: l(accentSecondary, other.accentSecondary),
+      warmYellow: l(warmYellow, other.warmYellow),
+      orange: l(orange, other.orange),
+      deepPurple: l(deepPurple, other.deepPurple),
+      lavender: l(lavender, other.lavender),
       glowA: l(glowA, other.glowA),
       glowB: l(glowB, other.glowB),
       onGold: l(onGold, other.onGold),

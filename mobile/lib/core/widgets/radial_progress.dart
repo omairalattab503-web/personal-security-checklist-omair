@@ -34,9 +34,8 @@ class RadialProgress extends StatelessWidget {
             painter: _RadialPainter(
               progress: value,
               trackColor: p.track,
-              progressColor: p.gold,
-              progressHighlight: p.goldBright,
-              accentSecondary: p.accentSecondary,
+              gradientColors: p.brandGradient,
+              progressHighlight: p.gold,
               strokeWidth: strokeWidth,
             ),
             child: Center(
@@ -65,17 +64,15 @@ class _RadialPainter extends CustomPainter {
   const _RadialPainter({
     required this.progress,
     required this.trackColor,
-    required this.progressColor,
+    required this.gradientColors,
     required this.progressHighlight,
-    required this.accentSecondary,
     required this.strokeWidth,
   });
 
   final double progress;
   final Color trackColor;
-  final Color progressColor;
+  final List<Color> gradientColors;
   final Color progressHighlight;
-  final Color accentSecondary;
   final double strokeWidth;
 
   @override
@@ -84,7 +81,6 @@ class _RadialPainter extends CustomPainter {
     final radius = (math.min(size.width, size.height) - strokeWidth - 6) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    // Subtle halo glow behind gauge
     if (progress > 0.01) {
       canvas.drawCircle(
         center,
@@ -92,8 +88,8 @@ class _RadialPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              progressColor.withValues(alpha: 0.16),
-              progressColor.withValues(alpha: 0),
+              progressHighlight.withValues(alpha: 0.14),
+              progressHighlight.withValues(alpha: 0),
             ],
           ).createShader(Rect.fromCircle(center: center, radius: radius + 12)),
       );
@@ -115,7 +111,7 @@ class _RadialPainter extends CustomPainter {
       ..shader = SweepGradient(
         startAngle: -math.pi / 2,
         endAngle: 3 * math.pi / 2,
-        colors: [progressColor, accentSecondary, progressHighlight, progressColor],
+        colors: [...gradientColors, gradientColors.first],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -123,7 +119,6 @@ class _RadialPainter extends CustomPainter {
 
     canvas.drawArc(rect, -math.pi / 2, sweep, false, arcPaint);
 
-    // Glowing dot marker at the arc tip
     final tipAngle = -math.pi / 2 + sweep;
     final tip = Offset(
       center.dx + radius * math.cos(tipAngle),
@@ -137,7 +132,7 @@ class _RadialPainter extends CustomPainter {
     canvas.drawCircle(
       tip,
       strokeWidth * 0.48,
-      Paint()..color = progressHighlight,
+      Paint()..color = Colors.white,
     );
   }
 
@@ -145,7 +140,6 @@ class _RadialPainter extends CustomPainter {
   bool shouldRepaint(covariant _RadialPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.trackColor != trackColor ||
-        oldDelegate.progressColor != progressColor ||
-        oldDelegate.accentSecondary != accentSecondary;
+        oldDelegate.progressHighlight != progressHighlight;
   }
 }
