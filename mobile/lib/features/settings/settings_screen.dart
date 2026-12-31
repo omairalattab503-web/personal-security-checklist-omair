@@ -449,6 +449,19 @@ class SettingsScreen extends StatelessWidget {
           // Achievements Showcase
           Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: AspectRatio(
+              aspectRatio: 16 / 7,
+              child: Image.asset(
+                'assets/images/cyberelle/cyberelle_celebration.webp',
+                fit: BoxFit.cover,
+                alignment: const Alignment(0.55, -0.25),
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           SizedBox(
             height: (112 * ts).roundToDouble(),
             child: ListView.separated(
@@ -735,8 +748,18 @@ class SettingsScreen extends StatelessWidget {
             child: Text(s.aboutSection, style: TextStyle(color: p.gold, fontWeight: FontWeight.w700)),
           ),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Image.asset(
+                    'assets/images/cyberelle/cyberelle_hero_wide.webp',
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0.55, -0.2),
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -837,7 +860,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'NEXARYX · ${s.versionLabel} ${UpdateController.currentVersion} (${UpdateController.currentBuildNumber})',
+              'CYBERELLE · ${s.versionLabel} ${UpdateController.currentVersion} (${UpdateController.currentBuildNumber})',
               style: TextStyle(color: p.sub, fontSize: 12),
             ),
           ),

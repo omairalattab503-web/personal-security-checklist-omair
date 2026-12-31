@@ -89,77 +89,128 @@ class _SplashScreenState extends State<SplashScreen>
     final curved = CurvedAnimation(parent: _anim, curve: Curves.easeOutBack);
 
     return Scaffold(
-      body: AuroraBackdrop(
-        borderRadius: 0,
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: p.brightness == Brightness.dark
-                  ? [const Color(0xFF140924), const Color(0xFF1F1038)]
-                  : [const Color(0xFFFFF9FC), const Color(0xFFF3E8FF)],
+      backgroundColor: const Color(0xFF07070D),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Cinematic CYBERELLE character hero photograph (aspect ratio preserved, zero stretching)
+          FadeTransition(
+            opacity: _anim,
+            child: Image.asset(
+              'assets/images/cyberelle/cyberelle_hero_wide.webp',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0.55, -0.25),
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF07070D)),
             ),
           ),
-          child: SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ScaleTransition(
-                  scale: Tween<double>(begin: 0.72, end: 1.0).animate(curved),
-                  child: FadeTransition(
-                    opacity: _anim,
-                    child: const NexaryxLogo(
-                      size: 118,
-                      variant: NexaryxLogoVariant.splash,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                FadeTransition(
-                  opacity: _anim,
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: p.brandGradient,
-                      ).createShader(bounds),
-                      child: const Text(
-                        'NEXARYX',
-                        style: TextStyle(
-                          fontFamily: NexaryxTheme.englishFont,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 4.5,
-                          color: Colors.white,
+
+          // Deep cinematic vignette keeping her face & glasses completely unobstructed
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.0, 0.38, 0.72, 1.0],
+                colors: [
+                  Color(0x3307070D),
+                  Color(0x1807070D),
+                  Color(0xC807070D),
+                  Color(0xF507070D),
+                ],
+              ),
+            ),
+          ),
+
+          // Brand lockup & taglines positioned cleanly in the lower safe area
+          SafeArea(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 34),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ScaleTransition(
+                      scale: Tween<double>(begin: 0.78, end: 1.0).animate(curved),
+                      child: FadeTransition(
+                        opacity: _anim,
+                        child: const NexaryxLogo(
+                          size: 54,
+                          variant: NexaryxLogoVariant.standalone,
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                FadeTransition(
-                  opacity: _anim,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Text(
-                      s.splashTagline,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: NexaryxTheme.labelFontOf(context),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: p.sub,
+                    const SizedBox(height: 12),
+                    FadeTransition(
+                      opacity: _anim,
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ShaderMask(
+                            shaderCallback: (bounds) => LinearGradient(
+                              colors: p.brandGradient,
+                            ).createShader(bounds),
+                            child: Text(
+                              s.brandName,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontFamily: NexaryxTheme.englishFont,
+                                fontSize: 32,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 5.0,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    FadeTransition(
+                      opacity: _anim,
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          s.brandEnglishTagline,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: NexaryxTheme.englishFont,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.9,
+                            color: Colors.white.withValues(alpha: 0.88),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (widget.controller.isAr) ...[
+                      const SizedBox(height: 8),
+                      FadeTransition(
+                        opacity: _anim,
+                        child: Text(
+                          s.brandArabicTagline,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: NexaryxTheme.labelFontOf(context),
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.82),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

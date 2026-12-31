@@ -62,7 +62,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('NEXARYX'), findsOneWidget);
+    expect(find.text('CYBERELLE'), findsOneWidget);
     expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
 
     // Open Theme Studio and switch to Violet Night dark mode + Tajawal

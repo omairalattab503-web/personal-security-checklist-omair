@@ -33,7 +33,7 @@ def patch_manifest() -> pathlib.Path:
 
     manifest = re.sub(
         r'android:label="[^"]*"',
-        'android:label="NEXARYX"',
+        'android:label="CYBERELLE"',
         manifest,
         count=1,
     )

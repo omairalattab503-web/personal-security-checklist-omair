@@ -36,7 +36,7 @@ class NexaryxApp extends StatelessWidget {
           fontStyle: controller.fontStyle,
         );
         return MaterialApp(
-          title: 'NEXARYX',
+          title: 'CYBERELLE',
           debugShowCheckedModeBanner: false,
           locale: controller.locale,
           supportedLocales: const [Locale('ar'), Locale('en')],

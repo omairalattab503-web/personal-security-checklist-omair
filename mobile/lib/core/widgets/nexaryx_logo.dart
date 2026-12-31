@@ -71,7 +71,7 @@ class NexaryxLogo extends StatelessWidget {
           Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
-              'NEXARYX',
+              'CYBERELLE',
               style: TextStyle(
                 fontFamily: NexaryxTheme.englishFont,
                 fontSize: size * 0.28,
@@ -95,7 +95,7 @@ class NexaryxLogo extends StatelessWidget {
           mark,
           const SizedBox(width: 9),
           Text(
-            'NEXARYX',
+            'CYBERELLE',
             style: TextStyle(
               fontFamily: NexaryxTheme.englishFont,
               fontSize: size * 0.54,

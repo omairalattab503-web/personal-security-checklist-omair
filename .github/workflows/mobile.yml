@@ -89,9 +89,9 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Scaffold Android platform project
+      - name: Scaffold Android & iOS platform projects
         working-directory: mobile
-        run: flutter create --platforms=android --org com.nexaryx --project-name nexaryx_security .
+        run: flutter create --platforms=android,ios --org com.nexaryx --project-name nexaryx_security .
 
       - name: Configure release keystore signing
         working-directory: mobile
@@ -127,7 +127,7 @@ jobs:
         working-directory: mobile
         run: flutter pub get
 
-      - name: Generate NEXARYX adaptive launcher icons
+      - name: Generate CYBERELLE Android & iOS launcher icons
         working-directory: mobile
         run: dart run flutter_launcher_icons
 
@@ -249,6 +249,10 @@ jobs:
             echo "$BADGING" | head -n 15
             echo "$BADGING" | grep -q "name='com.nexaryx.nexaryx_security'" || {
               echo "::error::Unexpected package name in arm64 APK!"
+              exit 1
+            }
+            echo "$BADGING" | grep -q "application-label:'CYBERELLE'" || {
+              echo "::error::Expected application-label:'CYBERELLE' in arm64 APK!"
               exit 1
             }
             if echo "$BADGING" | grep -qi "application-debuggable"; then
@@ -392,9 +396,10 @@ jobs:
         working-directory: mobile
         run: |
           flutter create --platforms=ios --org com.nexaryx --project-name nexaryx_security .
-          plutil -replace CFBundleDisplayName -string "NEXARYX" ios/Runner/Info.plist
-          plutil -replace NSFaceIDUsageDescription -string "Use Face ID or Touch ID to unlock NEXARYX Cyber Guardian." ios/Runner/Info.plist
+          plutil -replace CFBundleDisplayName -string "CYBERELLE" ios/Runner/Info.plist
+          plutil -replace NSFaceIDUsageDescription -string "Use Face ID or Touch ID to unlock CYBERELLE Cyber Guardian." ios/Runner/Info.plist
           flutter pub get
+          dart run flutter_launcher_icons
           flutter build ios --release --no-codesign
 
   release:

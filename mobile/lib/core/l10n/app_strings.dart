@@ -139,9 +139,13 @@ class AppStrings {
   String get cgInstructionFingerprint => t('ضعي إصبعك للتحقق من هويتك', 'Place your finger to verify your identity');
   String get cgInstructionFace => t('استخدمي بصمة الوجه للتحقق من هويتك', 'Use Face ID to verify your identity');
   String get cgScanningLabel => t('جارٍ التحقق عبر نظام الجهاز…', 'Verifying with device biometrics…');
+  String get brandName => 'CYBERELLE';
+  String get brandEnglishTagline => 'Her Digital World. Her Power.';
+  String get brandArabicTagline => 'عالمك الرقمي أكثر أماناً، ووعيك هو قوتك.';
+
   String get cgAuthReason => t(
-        'تحققي من هويتك لفتح مساحة NEXARYX الآمنة',
-        'Verify your identity to unlock NEXARYX',
+        'تحققي من هويتك لفتح مساحة CYBERELLE الآمنة',
+        'Verify your identity to unlock CYBERELLE',
       );
   String get cgSuccessTitle => t('تم التحقق من هويتك بنجاح', 'Identity verified successfully');
   String get cgSuccessSubtitle => t('أهلاً بعودتك إلى عالمك الرقمي الآمن.', 'Welcome back to your safe digital world.');
@@ -193,7 +197,10 @@ class AppStrings {
       isAr ? '$done من $total درس مكتمل' : '$done of $total lessons completed';
 
   // Splash & Onboarding
-  String get splashTagline => t('عالمك الرقمي يستحق الحماية.', 'Your digital world deserves protection.');
+  String get splashTagline => t(
+        'عالمك الرقمي أكثر أماناً، ووعيك هو قوتك.',
+        'Her Digital World. Her Power.',
+      );
   String get skip => t('تخطي', 'Skip');
   String get next => t('التالي', 'Next');
   String get startJourney => t('ابدئي رحلتك الآن', 'Start your journey');
@@ -384,7 +391,7 @@ class AppStrings {
   String get cancel => t('إلغاء', 'Cancel');
   String get confirm => t('تأكيد', 'Confirm');
   String get aboutSection => t('عن المنصة', 'About');
-  String get aboutPlatform => t('عن NEXARYX', 'About NEXARYX');
+  String get aboutPlatform => t('عن CYBERELLE', 'About CYBERELLE');
   String get aboutPlatformBody => t(
         'منصة تفاعلية بالعربية والإنجليزية تضم أكثر من 250 توصية ودرسًا عمليًا لمساعدتكِ على حماية حساباتكِ وخصوصيتكِ وأجهزتكِ بخطوات واضحة ومبسّطة.',
         'An interactive bilingual platform with 250+ practical lessons helping you protect your accounts, privacy, and devices with clarity.',
@@ -470,7 +477,7 @@ class AppStrings {
 
   // Security Ranks & Celebration
   String securityRankLabel(int rankIndex) => switch (rankIndex) {
-        4 => t('نخبة NEXARYX', 'NEXARYX Elite'),
+        4 => t('نخبة CYBERELLE', 'CYBERELLE Elite'),
         3 => t('خبيرة أمان', 'Vault Master'),
         2 => t('محترفة حماية', 'Cyber Guardian'),
         1 => t('حارسة ذكية', 'Shield Scout'),

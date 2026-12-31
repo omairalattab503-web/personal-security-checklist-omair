@@ -32,6 +32,7 @@ flutter:
     - assets/data/notices.txt
     - assets/images/app_icon_preview.webp
     - assets/images/omair-alattab.webp
+    - assets/images/cyberelle/
     - assets/images/cybersecurity_stories/
   fonts:
     - family: Alexandria
@@ -102,7 +103,8 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
+  remove_alpha_ios: true
   image_path: 'assets/icon/app_icon.png'
-  adaptive_icon_background: '#180D29'
+  adaptive_icon_background: '#07070D'
   adaptive_icon_foreground: 'assets/icon/app_icon_foreground.png'
