@@ -22,6 +22,7 @@ class AppController extends ChangeNotifier {
         _lastDarkSkin = NexaryxSkin.fromName(initialState.skin).isLight
             ? NexaryxSkin.obsidianGold
             : NexaryxSkin.fromName(initialState.skin),
+        _fontStyle = NexaryxFontStyle.fromName(initialState.fontStyle),
         _autoUpdateEnabled = initialState.autoUpdateEnabled;
 
   NexaryxBundle _bundle;
@@ -34,6 +35,7 @@ class AppController extends ChangeNotifier {
   ThemeMode _themeMode;
   NexaryxSkin _skin;
   NexaryxSkin _lastDarkSkin;
+  NexaryxFontStyle _fontStyle;
   bool _autoUpdateEnabled;
 
   NexaryxBundle get bundle => _bundle;
@@ -41,6 +43,7 @@ class AppController extends ChangeNotifier {
   Locale get locale => Locale(_isAr ? 'ar' : 'en');
   ThemeMode get themeMode => _themeMode;
   NexaryxSkin get skin => _skin;
+  NexaryxFontStyle get fontStyle => _fontStyle;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
   AppStrings get strings => AppStrings(_isAr);
 
@@ -196,6 +199,13 @@ class AppController extends ChangeNotifier {
     ]);
   }
 
+  Future<void> setFontStyle(NexaryxFontStyle next) async {
+    if (_fontStyle == next) return;
+    _fontStyle = next;
+    notifyListeners();
+    await _repository.saveFontStyle(next.name);
+  }
+
   Future<void> toggleQuickTheme() {
     return setSkin(_skin.isLight ? _lastDarkSkin : NexaryxSkin.rosePearl);
   }
@@ -273,6 +283,7 @@ class AppController extends ChangeNotifier {
         language: _isAr ? 'ar' : 'en',
         themeMode: _themeModeName(_themeMode),
         skin: _skin.name,
+        fontStyle: _fontStyle.name,
       ),
     );
   }
@@ -295,6 +306,9 @@ class AppController extends ChangeNotifier {
       _skin = NexaryxSkin.fromName(payload.skin);
       if (!_skin.isLight) _lastDarkSkin = _skin;
     }
+    if (payload.fontStyle != null) {
+      _fontStyle = NexaryxFontStyle.fromName(payload.fontStyle);
+    }
     notifyListeners();
     await Future.wait([
       _repository.saveCompleted(_completed),
@@ -303,6 +317,7 @@ class AppController extends ChangeNotifier {
       _repository.saveLanguage(payload.language),
       _repository.saveThemeMode(payload.themeMode),
       _repository.saveSkin(_skin.name),
+      _repository.saveFontStyle(_fontStyle.name),
     ]);
     return true;
   }

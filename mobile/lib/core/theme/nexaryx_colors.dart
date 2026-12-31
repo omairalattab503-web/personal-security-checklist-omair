@@ -19,6 +19,37 @@ enum NexaryxSkin {
   }
 }
 
+/// Curated Arabic + Latin typography personalities bundled 100% offline.
+enum NexaryxFontStyle {
+  alexandria,
+  cairo,
+  tajawal,
+  editorial;
+
+  String get displayFamily => switch (this) {
+        NexaryxFontStyle.alexandria => 'Alexandria',
+        NexaryxFontStyle.cairo => 'Cairo',
+        NexaryxFontStyle.tajawal => 'Tajawal',
+        NexaryxFontStyle.editorial => 'Alexandria',
+      };
+
+  String get bodyFamily => switch (this) {
+        NexaryxFontStyle.alexandria => 'ReadexPro',
+        NexaryxFontStyle.cairo => 'Cairo',
+        NexaryxFontStyle.tajawal => 'Tajawal',
+        NexaryxFontStyle.editorial => 'IBMPlexSansArabic',
+      };
+
+  static NexaryxFontStyle fromName(String? raw) {
+    return switch (raw) {
+      'cairo' => NexaryxFontStyle.cairo,
+      'tajawal' => NexaryxFontStyle.tajawal,
+      'editorial' => NexaryxFontStyle.editorial,
+      _ => NexaryxFontStyle.alexandria,
+    };
+  }
+}
+
 /// Animated ThemeExtension holding every color, gradient, and glow token.
 class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
   const NexaryxPalette({

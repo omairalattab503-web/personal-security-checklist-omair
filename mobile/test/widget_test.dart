@@ -88,6 +88,8 @@ void main() {
         bookmarks: {'item:enable-2-factor-authentication', 'article:short-list'},
         language: 'en',
         themeMode: 'light',
+        skin: 'rosePearl',
+        fontStyle: 'tajawal',
       ),
     );
     final decoded = BackupCodec.tryDecode(encoded);
@@ -97,6 +99,8 @@ void main() {
     expect(decoded.bookmarks.length, 2);
     expect(decoded.language, 'en');
     expect(decoded.themeMode, 'light');
+    expect(decoded.skin, 'rosePearl');
+    expect(decoded.fontStyle, 'tajawal');
 
     expect(BackupCodec.tryDecode('not json'), isNull);
     expect(BackupCodec.tryDecode('{"app":"other"}'), isNull);
@@ -130,10 +134,17 @@ void main() {
     await controller.setSkin(NexaryxSkin.cyberEmerald);
     expect(controller.skin, NexaryxSkin.cyberEmerald);
 
+    expect(controller.fontStyle, NexaryxFontStyle.alexandria);
+    await controller.setFontStyle(NexaryxFontStyle.cairo);
+    expect(controller.fontStyle, NexaryxFontStyle.cairo);
+    await controller.setFontStyle(NexaryxFontStyle.tajawal);
+    expect(controller.fontStyle, NexaryxFontStyle.tajawal);
+
     expect(controller.isAr, isFalse);
     expect(controller.strings.tabHome, 'Home');
 
     final snapshot = await repo.load();
     expect(snapshot.skin, 'cyberEmerald');
+    expect(snapshot.fontStyle, 'tajawal');
   });
 }

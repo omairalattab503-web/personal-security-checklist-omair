@@ -47,10 +47,12 @@ class NexaryxMarkdown extends StatelessWidget {
 
   Widget _buildBlock(BuildContext context, _MdBlock block, TextDirection dir) {
     final p = NexaryxPalette.of(context);
+    final bodyFont = NexaryxTheme.bodyFontOf(context);
+    final displayFont = NexaryxTheme.displayFontOf(context);
     final baseStyle = TextStyle(
-      fontFamily: NexaryxTheme.fontFamily,
+      fontFamily: bodyFont,
       fontSize: fontSize,
-      height: 1.65,
+      height: 1.74,
       color: p.text,
     );
 
@@ -58,7 +60,7 @@ class NexaryxMarkdown extends StatelessWidget {
       case _MdBlockType.heading:
         final size = switch (block.level) {
           1 => fontSize + 9,
-          2 => fontSize + 5,
+          2 => fontSize + 5.5,
           3 => fontSize + 2.5,
           _ => fontSize + 1,
         };
@@ -66,10 +68,11 @@ class NexaryxMarkdown extends StatelessWidget {
           context,
           block.text,
           baseStyle.copyWith(
+            fontFamily: displayFont,
             fontSize: size,
-            fontWeight: FontWeight.w700,
+            fontWeight: block.level <= 2 ? FontWeight.w800 : FontWeight.w700,
             color: block.level <= 2 ? p.gold : p.text,
-            height: 1.38,
+            height: 1.36,
           ),
           dir,
         );

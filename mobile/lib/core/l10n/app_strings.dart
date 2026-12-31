@@ -230,4 +230,24 @@ class AppStrings {
         _ => t('بداية الرحلة', 'Starter'),
       };
   String get stepSecuredSnack => t('خطوة رائعة نحو أمانك ✨', 'Awesome! Step secured ✨');
+
+  // Typography Studio (4 bundled offline font personalities)
+  String get fontStudioTitle => t('خط التطبيق', 'Typography');
+  String get fontStudioSubtitle => t(
+        'اختر الخط المفضل لديك — معاينة فورية مدمجة تعمل دون إنترنت',
+        'Pick your favorite Arabic & Latin font pairing (100% offline)',
+      );
+  String fontStyleName(String id) => switch (id) {
+        'cairo' => t('كايرو', 'Cairo'),
+        'tajawal' => t('تجوّل', 'Tajawal'),
+        'editorial' => t('توقيع NEXARYX', 'NEXARYX Signature'),
+        _ => t('أليكساندريا', 'Alexandria'),
+      };
+  String fontStyleSample(String id) => switch (id) {
+        'cairo' => t('جريء وعصري جدًا', 'Bold & modern'),
+        'tajawal' => t('ناعم ورشيق وأنيق', 'Soft & graceful'),
+        'editorial' => t('تقني مطابق للموقع', 'Classic editorial'),
+        _ => t('عناوين هندسية فخمة', 'Luxury geometric'),
+      };
+  String get fontPreviewPhrase => t('أمانك الرقمي', 'Your security');
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_logo.dart';
@@ -142,9 +143,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Text(
                                   s.heroTitleLine1,
                                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                        fontFamily: NexaryxTheme.displayFontOf(context),
+                                        fontSize: 28,
                                         color: p.text,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.24,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.25,
                                       ),
                                 ),
                                 ShaderMask(
@@ -154,9 +157,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Text(
                                     s.heroTitleLine2,
                                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                          fontFamily: NexaryxTheme.displayFontOf(context),
+                                          fontSize: 28,
                                           color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.24,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.25,
                                         ),
                                   ),
                                 ),
@@ -661,7 +666,12 @@ class _PriorityBar extends StatelessWidget {
               textDirection: TextDirection.ltr,
               child: Text(
                 '$done/$total',
-                style: TextStyle(fontSize: 11.5, color: p.sub, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: p.sub,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ],

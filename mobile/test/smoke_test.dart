@@ -42,6 +42,14 @@ void main() {
     await tester.tap(find.text('روز بيرل'));
     await tester.pumpAndSettle();
     expect(controller.skin, NexaryxSkin.rosePearl);
+    await tester.ensureVisible(find.text('كايرو'));
+    await tester.tap(find.text('كايرو'));
+    await tester.pumpAndSettle();
+    expect(controller.fontStyle, NexaryxFontStyle.cairo);
+    await tester.ensureVisible(find.text('تجوّل'));
+    await tester.tap(find.text('تجوّل'));
+    await tester.pumpAndSettle();
+    expect(controller.fontStyle, NexaryxFontStyle.tajawal);
     Navigator.of(tester.element(find.text('أورورا بنفسجي'))).pop();
     await tester.pumpAndSettle();
 

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/nexaryx_colors.dart';
+import '../theme/nexaryx_theme.dart';
 
 /// Smoothly animated circular gradient progress gauge with luminous tip dot.
 class RadialProgress extends StatelessWidget {
@@ -44,9 +45,11 @@ class RadialProgress extends StatelessWidget {
                 child: Text(
                   '${(value * 100).round()}%',
                   style: TextStyle(
+                    fontFamily: NexaryxTheme.displayFontOf(context),
                     fontSize: size * 0.22,
                     fontWeight: FontWeight.w800,
                     color: p.gold,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),

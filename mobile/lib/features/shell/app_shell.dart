@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
@@ -303,11 +304,12 @@ class _FloatingGlassDock extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
+                                  fontFamily: NexaryxTheme.displayFontOf(context),
                                   fontSize: 10.5,
                                   fontWeight:
                                       selectedIndex == i ? FontWeight.w700 : FontWeight.w500,
                                   color: selectedIndex == i ? p.gold : p.sub,
-                                  height: 1.1,
+                                  height: 1.15,
                                 ),
                               ),
                             ],

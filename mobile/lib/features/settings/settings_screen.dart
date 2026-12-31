@@ -315,6 +315,30 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   ThemeSkinGrid(controller: controller),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      GradientMedallion(
+                        icon: Icons.text_fields_rounded,
+                        colors: [p.accentSecondary, p.info],
+                        size: 32,
+                        iconSize: 17,
+                        radius: 10,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.fontStudioTitle, style: Theme.of(context).textTheme.titleSmall),
+                            Text(s.fontStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 11.5)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  FontStyleGrid(controller: controller),
                 ],
               ),
             ),

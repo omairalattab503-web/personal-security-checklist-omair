@@ -4,12 +4,26 @@ import 'package:flutter/services.dart';
 import 'nexaryx_colors.dart';
 
 class NexaryxTheme {
-  static const fontFamily = 'IBMPlexSansArabic';
+  static const defaultDisplayFont = 'Alexandria';
+  static const defaultBodyFont = 'ReadexPro';
   static const monoFamily = 'JetBrainsMono';
 
-  static ThemeData build(NexaryxSkin skin) {
+  static String displayFontOf(BuildContext context) {
+    return Theme.of(context).textTheme.titleLarge?.fontFamily ?? defaultDisplayFont;
+  }
+
+  static String bodyFontOf(BuildContext context) {
+    return Theme.of(context).textTheme.bodyMedium?.fontFamily ?? defaultBodyFont;
+  }
+
+  static ThemeData build(
+    NexaryxSkin skin, {
+    NexaryxFontStyle fontStyle = NexaryxFontStyle.alexandria,
+  }) {
     final p = NexaryxPalette.forSkin(skin);
     final isDark = p.brightness == Brightness.dark;
+    final displayFont = fontStyle.displayFamily;
+    final bodyFont = fontStyle.bodyFamily;
 
     final colorScheme = ColorScheme(
       brightness: p.brightness,
@@ -34,7 +48,7 @@ class NexaryxTheme {
     final baseText = Typography.material2021(platform: TargetPlatform.android)
         .englishLike
         .apply(
-          fontFamily: fontFamily,
+          fontFamily: bodyFont,
           bodyColor: p.text,
           displayColor: p.text,
         );
@@ -44,18 +58,22 @@ class NexaryxTheme {
       brightness: p.brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: p.surface,
-      fontFamily: fontFamily,
+      fontFamily: bodyFont,
       extensions: [p],
       textTheme: baseText.copyWith(
-        headlineLarge: baseText.headlineLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.28),
-        headlineMedium: baseText.headlineMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.32),
-        headlineSmall: baseText.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.35),
-        titleLarge: baseText.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.38),
-        titleMedium: baseText.titleMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.4),
-        titleSmall: baseText.titleSmall?.copyWith(fontWeight: FontWeight.w600, height: 1.4),
-        bodyLarge: baseText.bodyLarge?.copyWith(height: 1.65),
-        bodyMedium: baseText.bodyMedium?.copyWith(height: 1.6),
-        bodySmall: baseText.bodySmall?.copyWith(color: p.sub, height: 1.5),
+        displayLarge: baseText.displayLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.2),
+        displayMedium: baseText.displayMedium?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.22),
+        displaySmall: baseText.displaySmall?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.24),
+        headlineLarge: baseText.headlineLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.25),
+        headlineMedium: baseText.headlineMedium?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.28),
+        headlineSmall: baseText.headlineSmall?.copyWith(fontFamily: displayFont, fontSize: 25, fontWeight: FontWeight.w800, height: 1.28),
+        titleLarge: baseText.titleLarge?.copyWith(fontFamily: displayFont, fontSize: 20, fontWeight: FontWeight.w700, height: 1.34),
+        titleMedium: baseText.titleMedium?.copyWith(fontFamily: displayFont, fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.38),
+        titleSmall: baseText.titleSmall?.copyWith(fontFamily: displayFont, fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.38),
+        labelLarge: baseText.labelLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w700),
+        bodyLarge: baseText.bodyLarge?.copyWith(fontFamily: bodyFont, height: 1.72),
+        bodyMedium: baseText.bodyMedium?.copyWith(fontFamily: bodyFont, height: 1.7),
+        bodySmall: baseText.bodySmall?.copyWith(fontFamily: bodyFont, color: p.sub, height: 1.55),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: p.surface,
@@ -67,9 +85,9 @@ class NexaryxTheme {
         systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         shape: Border(bottom: BorderSide(color: p.line.withValues(alpha: 0.7))),
         titleTextStyle: TextStyle(
-          fontFamily: fontFamily,
+          fontFamily: displayFont,
           fontSize: 19,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: p.text,
         ),
       ),
@@ -86,7 +104,7 @@ class NexaryxTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.panel,
-        hintStyle: TextStyle(color: p.sub, fontSize: 14),
+        hintStyle: TextStyle(fontFamily: bodyFont, color: p.sub, fontSize: 14),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -106,7 +124,7 @@ class NexaryxTheme {
         selectedColor: p.tint,
         side: BorderSide(color: p.line),
         checkmarkColor: p.gold,
-        labelStyle: TextStyle(fontFamily: fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: p.text),
+        labelStyle: TextStyle(fontFamily: displayFont, fontSize: 12.5, fontWeight: FontWeight.w700, color: p.text),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       dialogTheme: DialogThemeData(
@@ -145,7 +163,7 @@ class NexaryxTheme {
         style: FilledButton.styleFrom(
           backgroundColor: p.gold,
           foregroundColor: p.onGold,
-          textStyle: const TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w700, fontSize: 14),
+          textStyle: TextStyle(fontFamily: displayFont, fontWeight: FontWeight.w700, fontSize: 13.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
@@ -155,7 +173,7 @@ class NexaryxTheme {
           foregroundColor: p.text,
           side: BorderSide(color: p.stroke),
           backgroundColor: p.panel.withValues(alpha: 0.65),
-          textStyle: const TextStyle(fontFamily: fontFamily, fontWeight: FontWeight.w600, fontSize: 14),
+          textStyle: TextStyle(fontFamily: displayFont, fontWeight: FontWeight.w700, fontSize: 13.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
@@ -163,7 +181,7 @@ class NexaryxTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark ? p.panel : p.text,
-        contentTextStyle: const TextStyle(fontFamily: fontFamily, color: Colors.white, fontWeight: FontWeight.w600),
+        contentTextStyle: TextStyle(fontFamily: displayFont, color: Colors.white, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: p.stroke),

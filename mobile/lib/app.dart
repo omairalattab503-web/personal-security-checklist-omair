@@ -24,7 +24,10 @@ class NexaryxApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final theme = NexaryxTheme.build(controller.skin);
+        final theme = NexaryxTheme.build(
+          controller.skin,
+          fontStyle: controller.fontStyle,
+        );
         return MaterialApp(
           title: 'NEXARYX',
           debugShowCheckedModeBanner: false,

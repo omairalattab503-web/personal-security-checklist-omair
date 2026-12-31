@@ -10,6 +10,7 @@ class ProgressSnapshot {
     required this.language,
     required this.themeMode,
     this.skin,
+    this.fontStyle,
     this.autoUpdateEnabled = true,
   });
 
@@ -19,6 +20,7 @@ class ProgressSnapshot {
   final String language;
   final String themeMode;
   final String? skin;
+  final String? fontStyle;
   final bool autoUpdateEnabled;
 }
 
@@ -30,6 +32,7 @@ class ProgressRepository {
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
   static const _kSkin = 'nx_skin_v1';
+  static const _kFont = 'nx_font_v1';
   static const _kAutoUpdate = 'nx_auto_update_v1';
 
   Future<ProgressSnapshot> load() async {
@@ -46,6 +49,7 @@ class ProgressRepository {
       language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
       skin: prefs.getString(_kSkin) ?? (themeMode == 'light' ? 'rosePearl' : 'obsidianGold'),
+      fontStyle: prefs.getString(_kFont) ?? 'alexandria',
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
     );
   }
@@ -84,6 +88,11 @@ class ProgressRepository {
   Future<void> saveSkin(String skin) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kSkin, skin);
+  }
+
+  Future<void> saveFontStyle(String fontStyle) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kFont, fontStyle);
   }
 
   Future<void> saveAutoUpdateEnabled(bool enabled) async {

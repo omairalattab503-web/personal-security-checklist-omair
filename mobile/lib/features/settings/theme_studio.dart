@@ -5,7 +5,7 @@ import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../state/app_controller.dart';
 
-/// Shows the sleek 2x2 Theme Studio bottom sheet from anywhere in the app.
+/// Shows the sleek Theme & Typography Studio bottom sheet from anywhere.
 Future<void> showThemeStudioSheet(BuildContext context, AppController controller) {
   return showModalBottomSheet<void>(
     context: context,
@@ -19,7 +19,7 @@ Future<void> showThemeStudioSheet(BuildContext context, AppController controller
           final p = NexaryxPalette.of(context);
           return SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,8 +44,32 @@ Future<void> showThemeStudioSheet(BuildContext context, AppController controller
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   ThemeSkinGrid(controller: controller),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      GradientMedallion(
+                        icon: Icons.text_fields_rounded,
+                        colors: [p.accentSecondary, p.info],
+                        size: 36,
+                        iconSize: 19,
+                        radius: 11,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.fontStudioTitle, style: Theme.of(context).textTheme.titleMedium),
+                            Text(s.fontStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  FontStyleGrid(controller: controller),
                 ],
               ),
             ),
@@ -85,6 +109,136 @@ class ThemeSkinGrid extends StatelessWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// Interactive 2x2 grid where each font card renders live in its OWN font family!
+class FontStyleGrid extends StatelessWidget {
+  const FontStyleGrid({super.key, required this.controller});
+
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.strings;
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 1.62,
+      children: [
+        for (final style in NexaryxFontStyle.values)
+          _FontCard(
+            style: style,
+            name: s.fontStyleName(style.name),
+            subtitle: s.fontStyleSample(style.name),
+            previewText: s.fontPreviewPhrase,
+            selected: controller.fontStyle == style,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              controller.setFontStyle(style);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _FontCard extends StatelessWidget {
+  const _FontCard({
+    required this.style,
+    required this.name,
+    required this.subtitle,
+    required this.previewText,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final NexaryxFontStyle style;
+  final String name;
+  final String subtitle;
+  final String previewText;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    return ScaleTap(
+      onTap: onTap,
+      scale: 0.95,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: selected ? p.tint : p.surface,
+          border: Border.all(
+            color: selected ? p.gold : p.line,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: p.glowA.withValues(alpha: 0.24),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : const [],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    previewText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: style.displayFamily,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: selected ? p.gold : p.text,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Icon(Icons.check_circle_rounded, size: 17, color: p.gold),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: style.displayFamily,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                color: p.text,
+              ),
+            ),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: style.bodyFamily,
+                fontSize: 10.5,
+                color: p.sub,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
