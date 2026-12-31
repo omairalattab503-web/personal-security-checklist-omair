@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/theme/nexaryx_colors.dart';
 import '../data/models/bundle_models.dart';
+import '../data/models/story_models.dart';
 import '../data/models/user_state.dart';
 import '../data/repositories/progress_repository.dart';
 
@@ -25,12 +26,15 @@ class AppController extends ChangeNotifier {
     required NexaryxBundle bundle,
     required ProgressRepository repository,
     required ProgressSnapshot initialState,
+    List<CyberStory> stories = const [],
   })  : _bundle = bundle,
+        _stories = List.unmodifiable(stories),
         _repository = repository,
         _completed = Map<String, bool>.from(initialState.completed),
         _ignored = Map<String, bool>.from(initialState.ignored),
         _bookmarks = Set<String>.from(initialState.bookmarks),
         _viewedItems = Set<String>.from(initialState.viewedItems),
+        _readStories = Set<String>.from(initialState.readStories),
         _recentItemIds = List<String>.from(initialState.recentItemIds),
         _isAr = initialState.language != 'en',
         _skin = NexaryxSkin.fromName(initialState.skin),
@@ -48,6 +52,7 @@ class AppController extends ChangeNotifier {
   }
 
   NexaryxBundle _bundle;
+  final List<CyberStory> _stories;
   final ProgressRepository _repository;
   late List<SearchItemHit> _allLessonHits;
   late Map<String, SearchItemHit> _lessonById;
@@ -95,6 +100,7 @@ class AppController extends ChangeNotifier {
   final Map<String, bool> _ignored;
   final Set<String> _bookmarks;
   final Set<String> _viewedItems;
+  final Set<String> _readStories;
   final List<String> _recentItemIds;
   bool _isAr;
   ThemeMode _themeMode;
@@ -106,6 +112,7 @@ class AppController extends ChangeNotifier {
   bool _autoUpdateEnabled;
 
   NexaryxBundle get bundle => _bundle;
+  List<CyberStory> get stories => _stories;
   bool get isAr => _isAr;
   Locale get locale => Locale(_isAr ? 'ar' : 'en');
   ThemeMode get themeMode => _themeMode;
@@ -119,9 +126,61 @@ class AppController extends ChangeNotifier {
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
   Set<String> get viewedItems => Set.unmodifiable(_viewedItems);
   int get viewedCount => _viewedItems.length;
+  int get readStoriesCount => _stories.where((s) => _readStories.contains(s.id)).length;
 
   static String itemBookmarkKey(String itemId) => 'item:$itemId';
   static String articleBookmarkKey(String slug) => 'article:$slug';
+  static String storyBookmarkKey(String storyId) => 'story:$storyId';
+
+  bool isStoryRead(String storyId) => _readStories.contains(storyId);
+  bool isStoryBookmarked(String storyId) => _bookmarks.contains(storyBookmarkKey(storyId));
+
+  List<CyberStory> get bookmarkedStories =>
+      _stories.where((s) => isStoryBookmarked(s.id)).toList(growable: false);
+
+  Future<void> markStoryRead(String storyId) async {
+    if (!_readStories.add(storyId)) return;
+    notifyListeners();
+    await _repository.saveReadStories(_readStories);
+  }
+
+  Future<void> toggleStoryBookmark(String storyId) async {
+    final key = storyBookmarkKey(storyId);
+    if (!_bookmarks.add(key)) _bookmarks.remove(key);
+    notifyListeners();
+    await _repository.saveBookmarks(_bookmarks);
+  }
+
+  List<CyberStory> searchStories(
+    String rawQuery, {
+    StoryCategory? category,
+    bool savedOnly = false,
+  }) {
+    final q = normalizeSearch(rawQuery);
+    return _stories.where((story) {
+      if (category != null && story.category != category) return false;
+      if (savedOnly && !isStoryBookmarked(story.id)) return false;
+      if (q.isEmpty) return true;
+      final hay = normalizeSearch([
+        story.titleAr,
+        story.titleEn,
+        story.summaryAr,
+        story.summaryEn,
+        story.organizationAr,
+        story.organizationEn,
+        story.categoryLabelAr,
+        story.categoryLabelEn,
+        story.incidentDate,
+      ].join(' '));
+      return hay.contains(q);
+    }).toList(growable: false);
+  }
+
+  List<CyberStory> relatedStories(CyberStory current, {int limit = 3}) {
+    final sameCat = _stories.where((s) => s.id != current.id && s.category == current.category);
+    final others = _stories.where((s) => s.id != current.id && s.category != current.category);
+    return [...sameCat, ...others].take(limit).toList(growable: false);
+  }
 
   /// Estimates calm reading time in minutes (1..10 min).
   static int estimateReadingMinutes(String text) {

@@ -14,12 +14,14 @@ Future<void> main() async {
   final progressRepo = ProgressRepository();
 
   final NexaryxBundle bundle = await contentRepo.loadBundle();
+  final stories = await contentRepo.loadStories();
   final ProgressSnapshot initialState = await progressRepo.load();
 
   final controller = AppController(
     bundle: bundle,
     repository: progressRepo,
     initialState: initialState,
+    stories: stories,
   );
 
   final updateController = UpdateController(

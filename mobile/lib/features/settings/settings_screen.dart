@@ -8,6 +8,7 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../data/models/bundle_models.dart';
+import '../../data/models/story_models.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
+    this.onOpenStory,
   });
 
   final AppController controller;
@@ -30,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
+  final void Function(CyberStory story)? onOpenStory;
 
   static const _repoUrl = 'https://github.com/omairalattab503-web/personal-security-checklist-omair';
   static const _latestReleaseUrl =
@@ -67,6 +70,7 @@ class SettingsScreen extends StatelessWidget {
     final s = controller.strings;
     final items = controller.bookmarkedItems;
     final articles = controller.bookmarkedArticles;
+    final stories = controller.bookmarkedStories;
 
     showModalBottomSheet<void>(
       context: context,
@@ -96,7 +100,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             const Divider(),
             Expanded(
-              child: items.isEmpty && articles.isEmpty
+              child: items.isEmpty && articles.isEmpty && stories.isEmpty
                   ? NexaryxEmptyState(
                       icon: Icons.bookmark_border_rounded,
                       title: s.noBookmarks,
@@ -105,6 +109,16 @@ class SettingsScreen extends StatelessWidget {
                       controller: scrollController,
                       padding: const EdgeInsets.all(12),
                       children: [
+                        for (final story in stories)
+                          ListTile(
+                            leading: Icon(Icons.auto_stories_rounded, color: p.gold),
+                            title: Text(story.title(controller.isAr)),
+                            subtitle: Text(s.storiesSectionTitle),
+                            onTap: () {
+                              Navigator.pop(ctx);
+                              onOpenStory?.call(story);
+                            },
+                          ),
                         for (final hit in items)
                           ListTile(
                             leading: Icon(Icons.auto_stories_outlined, color: p.gold),

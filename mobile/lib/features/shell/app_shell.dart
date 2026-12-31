@@ -7,6 +7,7 @@ import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../data/models/bundle_models.dart';
+import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
@@ -16,6 +17,8 @@ import '../checklists/lesson_detail_screen.dart';
 import '../checklists/section_detail_screen.dart';
 import '../home/home_screen.dart';
 import '../settings/settings_screen.dart';
+import '../stories/stories_screen.dart';
+import '../stories/story_detail_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -138,6 +141,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  void _openStory(CyberStory story) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => StoryDetailScreen(
+          controller: widget.controller,
+          story: story,
+        ),
+      ),
+    );
+  }
+
   void _handleInternalRoute(String rawRoute) {
     final cleaned = rawRoute.split('#').first.split('?').first.trim();
     final parts = cleaned.split('/').where((s) => s.isNotEmpty).toList();
@@ -165,7 +179,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         }
       }
       Navigator.of(context).popUntil((r) => r.isFirst);
-      _selectTab(2);
+      _selectTab(3);
     }
   }
 
@@ -179,6 +193,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         final dockItems = [
           (Icons.home_outlined, Icons.home_rounded, s.tabHome),
           (Icons.auto_awesome_mosaic_outlined, Icons.auto_awesome_mosaic_rounded, s.tabChecklists),
+          (Icons.auto_stories_outlined, Icons.auto_stories_rounded, s.tabStories),
           (Icons.menu_book_outlined, Icons.menu_book_rounded, s.tabArticles),
           (Icons.person_outline_rounded, Icons.person_rounded, s.tabSettings),
         ];
@@ -207,16 +222,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                       HomeScreen(
                         controller: widget.controller,
                         onOpenChecklistsTab: () => _selectTab(1),
+                        onOpenStoriesTab: () => _selectTab(2),
                         onOpenSection: _openSection,
                         onOpenLesson: _openLesson,
                         onOpenArticle: _openArticle,
-                        onOpenProfileTab: () => _selectTab(3),
+                        onOpenStory: _openStory,
+                        onOpenProfileTab: () => _selectTab(4),
                         onCelebrate: () => _celebrate(showSnack: true),
                       ),
                       ChecklistsScreen(
                         controller: widget.controller,
                         onOpenSection: _openSection,
                         onOpenLesson: _openLesson,
+                      ),
+                      StoriesScreen(
+                        controller: widget.controller,
+                        onOpenStory: _openStory,
                       ),
                       ArticlesScreen(
                         controller: widget.controller,
@@ -228,6 +249,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         onOpenSection: _openSection,
                         onOpenLesson: _openLesson,
                         onOpenArticle: _openArticle,
+                        onOpenStory: _openStory,
                       ),
                     ],
                   ),

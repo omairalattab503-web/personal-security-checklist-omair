@@ -1,0 +1,982 @@
+{
+  "schemaVersion": 1,
+  "stories": [
+    {
+      "id": "rsa-2011-spear-phishing",
+      "titleAr": "كيف بدأت عملية اختراق شركة RSA برسالة بريد إلكتروني؟",
+      "titleEn": "How the RSA Security Breach Began with a Phishing Email",
+      "summaryAr": "رسالة بريد إلكتروني تبدو بريئة بمرفق جدول بيانات استُخدمت كمدخل لاختراق إحدى أبرز شركات الأمان في العالم والوصول إلى معلومات مرتبطة بنظام SecurID.",
+      "summaryEn": "A targeted spear-phishing email with an Excel attachment served as the entry point to compromise information tied to RSA's SecurID product.",
+      "category": "securityBreaches",
+      "categoryLabelAr": "التصيّد الموجّه (Spear Phishing)",
+      "categoryLabelEn": "Spear Phishing",
+      "status": "confirmedBreach",
+      "isAiPowered": false,
+      "organizationAr": "شركة RSA Security",
+      "organizationEn": "RSA Security",
+      "incidentDate": "2011",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/rsa_spear_phishing.webp",
+      "whatHappened": "في عام 2011 أعلنت شركة RSA Security، المتخصصة في تقنيات المصادقة وحماية الهويات، عن تعرض أنظمتها لاختراق إلكتروني متطور. بدأت الحادثة حين وصلت رسائل بريد إلكتروني مصممة بعناية إلى مجموعات محددة من الموظفين تحمل موضوعاً روتينياً يتعلق بخطط التوظيف، وأرفق بها ملف جدول بيانات بدا طبيعياً ومقنعاً في ظاهره.",
+      "howItHappened": "لم تكن الحادثة مجرد بريد عشوائي؛ بل هجوم تصيّد موجّه استُعد له جيداً، إذ قام أحد الموظفين بفتح المرفق واسترجاعه من مجلد الرسائل غير المرغوب فيها. استغل الملف المرفق ثغرة غير مُعالَجة آنذاك في برنامج Adobe Flash المدمج، ما أتاح للمهاجمين التسلل إلى الجهاز، ثم التحرك داخلياً والوصول إلى معلومات حساسة مرتبطة بمنتج SecurID للمصادقة الثنائية.",
+      "contributingFactors": "اجتمع في هذه الحادثة أكثر من عامل: احترافية رسالة التصيّد التي خاطبت سياق العمل الحقيقي، وغياب وعي كافٍ بمخاطر فتح مرفقات مستردة من مجلد البريد غير المرغوب فيه، إلى جانب وجود ثغرة برمجية غير معروفة وقتها في مكوّن طرف ثالث، والحاجة إلى ضوابط عزل أقوى تقلل من أثر اختراق جهاز واحد.",
+      "impact": "أسفرت الحادثة عن تسريب معلومات مرتبطة بمنتج SecurID دون نشر كامل التفاصيل التقنية للجمهور حفاظاً على أمن العملاء. كما اضطرت الشركة إلى التواصل مع المؤسسات المتأثرة وتقديم إرشادات واستبدال بعض الرموز الأمنية، وتحولت الحادثة إلى مرجع عالمي في فهم سلاسل الهجمات المتقدمة.",
+      "discoveryAndResponse": "اكتشفت فرق الأمن في RSA النشاط المشبوه أثناء مراقبتها لأنظمتها، وبدأت تحقيقاً شاملاً لفهم نطاق الوصول، ثم أصدرت إخطاراً عاماً للعملاء والجهات التنظيمية. وقد أكدت الشركة في شرحها العلني أن مشاركة مراحل الهجوم تهدف إلى رفع جاهزية القطاع كله ضد الهجمات الموجهة.",
+      "keyFacts": [
+        "بدأت الحادثة برسالة تصيّد موجّه أُرسلت إلى مجموعات صغيرة من الموظفين في مارس 2011.",
+        "كان أحد المرفقات جدول بيانات استغل ثغرة برمجية في Adobe Flash.",
+        "أصابت الحادثة معلومات مرتبطة بمنتج SecurID، ما أبرز أهمية حماية سلاسل الإمداد التقنية."
+      ],
+      "lessonsLearned": [
+        "الرسالة المقنعة لا تعني أنها آمنة؛ خصوصاً إذا وصلت إلى مجلد الرسائل غير المرغوب فيها.",
+        "تأمين المؤسسات يعتمد على طبقات دفاع متعددة، لا على يقظة الموظف وحده.",
+        "تحديث البرمجيات والمكونات الخارجية بانتظام يغلق نوافذ استغلال خطيرة."
+      ],
+      "howToProtect": [
+        "تجنّبي فتح أي مرفق غير متوقع حتى لو حمل عنواناً يتعلق بالعمل أو الموارد البشرية.",
+        "تحققي من هوية المرسل عبر قناة اتصال مستقلة قبل التفاعل مع الملفات المسترجعة من البريد المزعج.",
+        "فعّلي التحديثات التلقائية لنظام التشغيل والمتصفح وتطبيقات المكتب."
+      ],
+      "whatWouldYouDo": [
+        "لا تفتحي الملف المرفق ولا تنقلي محتواه إلى جهاز آخر.",
+        "أبلغي فريق الأمن أو الدعم التقني فوراً عبر القناة الرسمية المعتمدة.",
+        "إذا فُتح الملف بالخطأ، افصلي الجهاز عن الشبكة وأخبري الفريق المختص بسرعة دون تردد."
+      ],
+      "preventionChecklist": [
+        "عدم استرجاع وفتح مرفقات من مجلد البريد غير المرغوب فيها دون تحقق.",
+        "تفعيل الحماية المتقدمة للبريد وتصفية المرفقات القابلة للتنفيذ.",
+        "تطبيق مبدأ أقل الصلاحيات وعزل الشبكات الداخلية.",
+        "تحديث الأنظمة والبرامج فور صدور الإصلاحات الأمنية."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما النوع الرئيسي للهجوم الذي بدأ به اختراق RSA؟",
+          "questionEn": "What primary attack type initiated the RSA breach?",
+          "optionsAr": [
+            "تصيّد موجّه عبر البريد الإلكتروني (Spear Phishing)",
+            "تخمين عشوائي لكلمات المرور",
+            "هجوم حجب الخدمة (DDoS)"
+          ],
+          "optionsEn": [
+            "Spear phishing via email",
+            "Random password guessing",
+            "Distributed denial of service (DDoS)"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "استهدف المهاجمون موظفين محددين برسائل بريد مخصصة بمرفق خبيث، وهو تعريف التصيّد الموجّه.",
+          "explanationEn": "Attackers targeted specific employees with crafted emails carrying a malicious attachment—classic spear phishing."
+        },
+        {
+          "questionAr": "لماذا يُعد فتح مرفق من مجلد الرسائل غير المرغوب فيها سلوكاً عالي المخاطر؟",
+          "questionEn": "Why is opening an attachment from the Junk/Spam folder high risk?",
+          "optionsAr": [
+            "لأن البريد هناك صُنّف كمشتبه به وقد يحتوي على برمجية خبيثة",
+            "لأنه يستهلك مساحة التخزين فقط",
+            "لأن المرفقات هناك لا يمكن حفظها"
+          ],
+          "optionsEn": [
+            "Because it was flagged as suspicious and may carry malware",
+            "Because it only consumes storage space",
+            "Because attachments cannot be saved from spam"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "وجود الرسالة في مجلد الرسائل المزعجة إشارة تحذيرية أولية تستدعي التحقق من المرسل قبل أي تفاعل.",
+          "explanationEn": "Spam placement is an early warning sign requiring independent verification before interacting."
+        },
+        {
+          "questionAr": "ما الدرس التنظيمي الأهم من حادثة RSA؟",
+          "questionEn": "What is the key organizational lesson from the RSA incident?",
+          "optionsAr": [
+            "ضرورة الجمع بين وعي الموظفين والضوابط التقنية وتحديث الأنظمة",
+            "إيقاف استخدام البريد الإلكتروني نهائياً",
+            "إلقاء اللوم الكامل على الموظف دون تحسين الأنظمة"
+          ],
+          "optionsEn": [
+            "Combining awareness, technical controls, and timely patching",
+            "Shutting down email completely",
+            "Blaming employees without improving systems"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الدفاع العميق يجمع بين التوعية والضوابط التقنية وإدارة الثغرات لتقليل أثر أي خطأ بشري.",
+          "explanationEn": "Defense-in-depth blends awareness, technical controls, and vulnerability management."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "تحليل Virus Bulletin لبيان شركة RSA عن الهجوم (2011)",
+          "titleEn": "Virus Bulletin — RSA gives insight into anatomy of attack",
+          "url": "https://www.virusbulletin.com/blog/2011/04/rsa-gives-insight-anatomy-attack-its-systems"
+        }
+      ]
+    },
+    {
+      "id": "twitter-2020-vishing",
+      "titleAr": "كيف استطاع المهاجمون خداع موظفي Twitter والوصول إلى حسابات مشهورة؟",
+      "titleEn": "How Attackers Tricked Twitter Employees and Hijacked Famous Accounts",
+      "summaryAr": "مكالمات هاتفية انتحلت صفة الدعم التقني كانت كافية للوصول إلى أدوات داخلية حساسة والاستيلاء مؤقتاً على حسابات لشخصيات وشركات عالمية.",
+      "summaryEn": "Voice phishing calls impersonating IT support enabled attackers to access internal admin tools and hijack high-profile accounts.",
+      "category": "socialEngineering",
+      "categoryLabelAr": "الهندسة الاجتماعية والتصيّد الصوتي",
+      "categoryLabelEn": "Social Engineering & Vishing",
+      "status": "confirmedBreach",
+      "isAiPowered": false,
+      "organizationAr": "منصة Twitter (X حالياً)",
+      "organizationEn": "Twitter (now X)",
+      "incidentDate": "يوليو 2020",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/twitter_vishing_attack.webp",
+      "whatHappened": "في 15 يوليو 2020 شهد العالم واحدة من أكثر حوادث الهندسة الاجتماعية شهرةً، حين ظهرت تغريدات تروّج لعملية احتيال بالعملات الرقمية على عشرات من الحسابات الموثّقة لشخصيات بارزة وشركات تقنية على منصة Twitter.",
+      "howItHappened": "أوضح تقرير وزارة الخدمات المالية في ولاية نيويورك أن المهاجمين بدأوا بمكالمات هاتفية احتيالية (Vishing) انتحلوا فيها صفة موظفي الدعم التقني الداخلي، مستفيدين من العمل عن بُعد آنذاك. أقنعوا عدداً محدوداً من الموظفين بإدخال بيانات دخولهم في صفحة مزيفة تحاكي بوابة الشركة، ثم استخدموا تلك البيانات للوصول إلى أدوات دعم داخلية مكّنتهم من إعادة تعيين حسابات مستخدمين محددين.",
+      "contributingFactors": "لم يكن السبب خطأً فردياً معزولاً؛ فقد أشار التقرير الرسمي إلى ثغرات تنظيمية مثل اتساع صلاحيات بعض الأدوات الداخلية، وغياب مصادقة أقوى مقاومة للتصيّد على حسابات الموظفين، وضعف إجراءات التحقق عند طلبات الدعم غير المتوقعة في بيئة عمل جديدة عن بُعد.",
+      "impact": "استطاع المهاجمون الوصول إلى نحو 130 حساباً، ونشر تغريدات احتيالية من 45 منها، وتحميل بيانات أرشيفية لبعض الحسابات، ما هزّ ثقة المستخدمين مؤقتاً وأبرز خطورة استهداف حسابات الإدارة والدعم.",
+      "discoveryAndResponse": "تحركت فرق Twitter لتجميد النشر مؤقتاً في الحسابات الموثقة، وإعادة ضبط كلمات المرور والأدوات الداخلية، ثم أطلقت تحقيقاً وتحديثاً لإجراءات المصادقة والصلاحيات، كما نشرت الجهات التنظيمية تقريراً مفصلاً بالدروس المستفادة.",
+      "keyFacts": [
+        "استُخدم التصيّد الصوتي (Vishing) لانتحال صفة فريق الدعم التقني.",
+        "أُعيدت هيكلة الصلاحيات الداخلية لاحقاً بعد كشف سهولة الوصول لبعض الأدوات.",
+        "العمل عن بُعد زاد من صعوبة التحقق الفوري من هوية المتصلين."
+      ],
+      "lessonsLearned": [
+        "الدعم التقني الحقيقي لا يطلب كلمة مرورك أو رمز التحقق عبر الهاتف.",
+        "تقييد الصلاحيات الداخلية يمنع تحوّل حساب واحد إلى كارثة شاملة.",
+        "مفاتيح الأمان المادية (Security Keys) أكثر مقاومة للتصيّد من الرموز التقليدية."
+      ],
+      "howToProtect": [
+        "أنهي المكالمة المشبوهة وتواصلي بنفسك مع رقم الدعم التقني الرسمي.",
+        "تحققي دائماً من رابط صفحة تسجيل الدخول قبل إدخال بياناتك.",
+        "اعتمدي تطبيقات المصادقة أو مفاتيح الأمان المادية إن توفرت."
+      ],
+      "whatWouldYouDo": [
+        "توقفي عن مشاركة أي رمز تحقق أو كلمة مرور فوراً.",
+        "أغلقي المكالمة وأبلغي فريق الأمان عبر القنوات الداخلية المعتمدة.",
+        "غيّري كلمة مرورك وألغي الجلسات النشطة إذا دخلتِ رابطاً غير مؤكد."
+      ],
+      "preventionChecklist": [
+        "رفض أي طلب هاتفي عاجل لتسليم بيانات الدخول.",
+        "اعتماد رابط رسمي محفوظ في المفضلة لبوابات العمل.",
+        "تفعيل مصادقة متعددة العوامل مقاومة للتصيّد لحسابات الإدارة.",
+        "مراجعة صلاحيات الوصول الداخلي بصورة دورية."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما الأسلوب الذي استُخدم لخداع موظفي Twitter هاتفياً؟",
+          "questionEn": "Which technique tricked Twitter employees by phone?",
+          "optionsAr": [
+            "التصيّد الصوتي (Vishing) بانتحال صفة الدعم التقني",
+            "اختراق الخوادم عبر USB",
+            "تعديل إعدادات الطابعة"
+          ],
+          "optionsEn": [
+            "Vishing by impersonating IT support",
+            "Compromising servers via USB",
+            "Modifying printer settings"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "انتحل المهاجمون صفة الدعم التقني هاتفياً لإقناع الموظفين بتسليم بيانات الدخول.",
+          "explanationEn": "Attackers posed as IT staff over the phone to lure employees into a fake login page."
+        },
+        {
+          "questionAr": "ما الخطوة الصحيحة عند تلقي اتصال غير متوقع من شخص يدّعي أنه من الدعم التقني؟",
+          "questionEn": "What is the safe action on an unexpected call claiming to be IT support?",
+          "optionsAr": [
+            "إنهاء الاتصال والتحقق عبر رقم أو بريد رسمي مستقل",
+            "إعطاؤه رمز التحقق لإنهاء المشكلة بسرعة",
+            "فتح الرابط المرسل في رسالة نصية فوراً"
+          ],
+          "optionsEn": [
+            "Hang up and verify through an official independent channel",
+            "Give them the verification code to solve it quickly",
+            "Open the texted link immediately"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "التحقق المستقل عبر قناة معروفة يمنع انتحال الشخصية والوقوع في الفخ.",
+          "explanationEn": "Independent verification breaks the attacker's impersonation chain."
+        },
+        {
+          "questionAr": "كيف يقلل مبدأ أقل الصلاحيات من خطر مثل هذه الحادثة؟",
+          "questionEn": "How does least privilege reduce the impact of such an incident?",
+          "optionsAr": [
+            "يمنع أي حساب موظف من التحكم بأدوات حساسة لا يحتاجها",
+            "يضاعف سرعة الإنترنت",
+            "يلغي الحاجة إلى تحديث الأنظمة"
+          ],
+          "optionsEn": [
+            "It prevents a single account from accessing sensitive tools it does not need",
+            "It doubles internet speed",
+            "It removes the need for patching"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "قصر الصلاحيات على الحاجة الفعلية يحدّ من نطاق الضرر عند تعرض أي حساب للخطر.",
+          "explanationEn": "Restricting permissions limits blast radius if any employee account is compromised."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "تقرير وزارة الخدمات المالية في نيويورك عن اختراق Twitter",
+          "titleEn": "NY DFS Report on the Twitter Hack",
+          "url": "https://www.dfs.ny.gov/reports-and-publications/other-reports/Twitter_Report"
+        }
+      ]
+    },
+    {
+      "id": "twilio-2022-smishing",
+      "titleAr": "رسالة SMS مزيفة كانت كافية لاختراق موظفين والوصول إلى بيانات العملاء.",
+      "titleEn": "A Fake SMS Message Compromised Employees and Exposed Customer Data",
+      "summaryAr": "رسائل نصية قصيرة تنتحل صفة قسم تقنية المعلومات دفعت بعض موظفي Twilio لإدخال بياناتهم في صفحة مزيفة، مما سمح بوصول غير مصرح به لبيانات بعض العملاء.",
+      "summaryEn": "Deceptive SMS messages impersonating IT tricked employees into entering credentials, enabling unauthorized access to some customer data.",
+      "category": "socialEngineering",
+      "categoryLabelAr": "التصيّد عبر الرسائل النصية (Smishing)",
+      "categoryLabelEn": "Smishing & Employee Awareness",
+      "status": "confirmedBreach",
+      "isAiPowered": false,
+      "organizationAr": "شركة Twilio",
+      "organizationEn": "Twilio",
+      "incidentDate": "أغسطس 2022",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/twilio_smishing_attack.webp",
+      "whatHappened": "في أغسطس 2022 كشفت شركة Twilio، المعروفة بخدمات الاتصالات السحابية، عن تعرضها لهجوم تصيّد عبر الرسائل النصية القصيرة (Smishing) استهدف موظفيها الحاليين والسابقين، وأدى في النهاية إلى وصول غير مصرح به إلى بيانات مجموعة من عملائها.",
+      "howItHappened": "أرسل المهاجمون رسائل نصية تبدو وكأنها صادرة من قسم تقنية المعلومات في الشركة، تفيد بتغيير كلمة المرور أو تحديث جدول العمل، وأرفقوا رابطاً يوجّه إلى موقع مزيف يحاكي صفحة الدخول الرسمية. وعندما أدخل بعض الموظفين بيانات اعتمادهم هناك، استخدمها المهاجمون للوصول إلى أنظمة داخلية معينة.",
+      "contributingFactors": "تعتمد هجمات الرسائل النصية على استغلال عنصر الاستعجال وصغر شاشة الهاتف التي تُخفي أحياناً تفاصيل الرابط الحقيقي. كما يُظهر الحادث أهمية حماية الهويات الداخلية بمصادقة مقاومة للتصيّد حتى لا تكفي كلمة المرور المسروقة للوصول إلى البيانات.",
+      "impact": "أفصحت الشركة رسمياً عن تأثر بيانات 163 عميلاً، بالإضافة إلى تعرض عدد محدود من مستخدمي تطبيق Authy لتسجيل أجهزة إضافية دون إذن، ما أكّد ضرورة التعامل السريع والشفاف مع الحوادث.",
+      "discoveryAndResponse": "بعد رصد النشاط المشبوه، ألغت Twilio صلاحيات الحسابات المتأثرة، وأوقفت الروابط الاحتيالية بالتعاون مع شركات الاستضافة، وأخطرت العملاء المتأثرين، كما عزّزت تدريب موظفيها وضوابط المصادقة والأجهزة.",
+      "keyFacts": [
+        "استُخدمت رسائل SMS مزيفة تحمل أسماء وروابط تحاكي بوابة الشركة.",
+        "كانت الحادثة جزءاً من حملة أوسع استهدفت عدة مؤسسات في عام 2022.",
+        "أفصحت الشركة عن الحادثة وخطوات المعالجة في ملفاتها التنظيمية الرسمية."
+      ],
+      "lessonsLearned": [
+        "روابط الرسائل النصية تحتاج نفس درجة الحذر التي نمنحها لرسائل البريد الإلكتروني.",
+        "صغر شاشة الجوال يجعل فحص النطاق الحقيقي خطوة أساسية قبل تسجيل الدخول.",
+        "المصادقة المقاومة للتصيّد تمنع استغلال كلمات المرور المسروقة في المواقع المزيفة."
+      ],
+      "howToProtect": [
+        "لا تضغطي على روابط تسجيل الدخول الواردة في رسائل SMS غير متوقعة.",
+        "افتحي الموقع أو التطبيق الرسمي مباشرةً من المتصفح أو الشاشة الرئيسية.",
+        "راقبي إشعارات ربط الأجهزة الجديدة في حساباتك وتطبيقات المصادقة."
+      ],
+      "whatWouldYouDo": [
+        "تجنّبي النقر على الرابط المرسل في الرسالة النصية واحذفيها بعد الإبلاغ.",
+        "إذا أدخلتِ بياناتك بالفعل، غيّري كلمة المرور فوراً وألغي الجلسات والأجهزة غير المعروفة.",
+        "أبلغي فريق الأمن أو الدعم الرسمي لتأمين الحساب."
+      ],
+      "preventionChecklist": [
+        "الوصول إلى بوابات العمل عبر المفضلة فقط لا عبر روابط SMS.",
+        "التحقق من كامل اسم النطاق (Domain) قبل إدخال أي كلمة مرور.",
+        "مراجعة الأجهزة الموثوقة في تطبيقات المصادقة دورياً.",
+        "الإبلاغ السريع عن الرسائل المشبوهة لحماية بقية الفريق."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما المقصود بمصطلح Smishing؟",
+          "questionEn": "What does the term 'Smishing' mean?",
+          "optionsAr": [
+            "التصيّد الاحتيالي عبر الرسائل النصية القصيرة (SMS)",
+            "تشفير الملفات المحلية",
+            "نسخ البيانات احتياطياً"
+          ],
+          "optionsEn": [
+            "Phishing via SMS text messages",
+            "Encrypting local files",
+            "Backing up data"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كلمة Smishing هي دمج لـ SMS وPhishing وتشير إلى محاولات الخداع عبر الرسائل النصية.",
+          "explanationEn": "Smishing combines SMS and phishing to describe text-message deception."
+        },
+        {
+          "questionAr": "لماذا تكون الروابط المزيفة أخطر أحياناً على الهاتف المحمول؟",
+          "questionEn": "Why can fake links be harder to spot on mobile phones?",
+          "optionsAr": [
+            "لأن الشاشة الصغيرة قد تُخفي تفاصيل الرابط الحقيقي كما يعجّل التنبيه بقرار المستخدم",
+            "لأن الهواتف لا تدعم HTTPS",
+            "لأن الرسائل النصية مشفرة دائماً"
+          ],
+          "optionsEn": [
+            "Small screens obscure full URLs and urgent alerts rush decisions",
+            "Phones do not support HTTPS",
+            "SMS messages are always encrypted"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "العجلة وضيق المساحة البصرية يصعّبان التحقق من النطاق الحقيقي للرابط.",
+          "explanationEn": "Urgency plus compact mobile screens make inspecting domains more difficult."
+        },
+        {
+          "questionAr": "ما التصرف الأكثر أماناً إذا وصلتك رسالة نصية تطلب تغيير كلمة مرور حسابك؟",
+          "questionEn": "What is the safest action if an SMS asks you to reset your password?",
+          "optionsAr": [
+            "الدخول مباشرةً إلى التطبيق أو الموقع الرسمي للتحقق",
+            "النقر على الرابط وإدخال كلمة المرور القديمة",
+            "إعادة توجيه الرسالة لزملائك"
+          ],
+          "optionsEn": [
+            "Open the official app or website directly to verify",
+            "Tap the link and enter your old password",
+            "Forward the message to colleagues"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الذهاب للمصدر الرسمي يضمن أنك تتعاملين مع البوابة الحقيقية وليس صفحة تصيّد.",
+          "explanationEn": "Navigating directly ensures you interact only with the authentic service."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "إفصاح Twilio الرسمي لدى هيئة الأوراق المالية الأمريكية",
+          "titleEn": "Twilio Official SEC Filing on the Smishing Incident",
+          "url": "https://investors.twilio.com/node/10541/ixbrl-viewer"
+        }
+      ]
+    },
+    {
+      "id": "uber-2022-mfa-fatigue",
+      "titleAr": "كيف تحولت إشعارات المصادقة المتكررة إلى نقطة دخول لشبكة Uber؟",
+      "titleEn": "How Repeated MFA Prompts Became an Entry Point Into Uber",
+      "summaryAr": "بعد تسرب بيانات متعاقد خارجي، استُخدمت طلبات مصادقة متكررة وانتحال صفة الدعم التقني لتجاوز المصادقة الثنائية والوصول إلى أنظمة داخلية.",
+      "summaryEn": "Using a compromised contractor credential, an attacker spammed MFA push notifications and impersonated IT to gain internal access.",
+      "category": "securityBreaches",
+      "categoryLabelAr": "إرهاق المصادقة الثنائية (MFA Fatigue)",
+      "categoryLabelEn": "MFA Fatigue & Social Engineering",
+      "status": "confirmedBreach",
+      "isAiPowered": false,
+      "organizationAr": "شركة Uber",
+      "organizationEn": "Uber",
+      "incidentDate": "سبتمبر 2022",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/uber_mfa_fatigue.webp",
+      "whatHappened": "في سبتمبر 2022 أبلغت شركة Uber عن حادثة أمنية بعد تمكن مهاجم من الدخول إلى بعض أدواتها الداخلية، مستخدماً حساب متعاقد خارجي تعرضت بيانات اعتماده للاختراق سابقاً.",
+      "howItHappened": "أوضحت الشركة أن المهاجم حاول تسجيل الدخول مراراً عبر إرسال سيل من إشعارات الموافقة على المصادقة الثنائية (MFA Fatigue) لإرهاق صاحب الحساب، ثم تواصل معه عبر تطبيق مراسلة منتحلاً صفة موظف دعم تقني ليطلب منه قبول الإشعار بحجة حل مشكلة تقنية. وبعد الدخول، عثر المهاجم على صلاحيات أخرى مكنته من الوصول إلى عدة أدوات داخلية.",
+      "contributingFactors": "تؤكد هذه الحادثة أن تفعيل المصادقة الثنائية بالإشعار البسيط لا يكفي وحده أمام الضغط النفسي؛ كما سلطت الضوء على مخاطر تخزين بيانات اعتماد عالية الصلاحية في أماكن يسهل الوصول إليها داخلياً، وضرورة وجود تحقق صارم من الهوية.",
+      "impact": "أفادت Uber بأن الأنظمة العامة الخاصة بالرحلات وبيانات دفع المستخدمين وتاريخ رحلاتهم لم تتأثر بالحادثة، إلا أن الحادثة فرضت مراجعة واسعة لإدارة الصلاحيات وإلزامية المصادقة المقاومة للتصيّد.",
+      "discoveryAndResponse": "فور اكتشاف الحادثة، أوقفت الشركة الأدوات المتأثرة مؤقتاً، وأعادت ضبط كلمات المرور، وقيدت الوصول الداخلي، ونشرت تحديثاً رسمياً للجمهور والجهات التنظيمية، إلى جانب تعزيز استخدام مفاتيح الأمان وإزالة كلمات المرور من النصوص البرمجية.",
+      "keyFacts": [
+        "استُخدم حساب متعاقد خارجي مع إشعارات مصادقة متكررة.",
+        "ادّعى المهاجم أنه من الدعم التقني عبر رسالة لإقناع الضحية بقبول الطلب.",
+        "أكدت Uber عدم تأثر أنظمة الركاب أو بيانات بطاقات الدفع."
+      ],
+      "lessonsLearned": [
+        "رفض إشعار مصادقة لم تطلبينه هو إجراء وقائي أساسي.",
+        "مطابقة الأرقام (Number Matching) أو مفاتيح الأمان توقف هجمات إرهاق المصادقة.",
+        "لا ينبغي تخزين كلمات مرور الأنظمة الحساسة بشكل مكشوف داخل السكربتات أو الملفات."
+      ],
+      "howToProtect": [
+        "لا توافقي أبداً على إشعار مصادقة ظهر دون أن تحاولي تسجيل الدخول بنفسك.",
+        "إن تكررت الإشعارات، غيّري كلمة مرورك فوراً لأنها أصبحت معروفة لشخص آخر.",
+        "استبدلي الموافقات البسيطة برموز تحقق مؤقتة أو مفاتيح أمان."
+      ],
+      "whatWouldYouDo": [
+        "اضغطي على رفض (Deny) لكل طلب مصادقة غير متوقع.",
+        "تجاهلي أي رسالة تطلب منك قبول الإشعار لوقف الإزعاج أو الصيانة.",
+        "غيّري كلمة مرورك وأبلغي فريق الأمن فوراً."
+      ],
+      "preventionChecklist": [
+        "معرفة أن تكرار إشعارات MFA يعني تسرب كلمة المرور.",
+        "تفعيل مطابقة الأرقام أو مفاتيح الأمان المادية.",
+        "عدم حفظ أسرار الأنظمة أو كلمات المرور داخل الملفات المشتركة.",
+        "فحص صلاحيات الحسابات المتعاقدة وإلغاؤها عند انتهاء الحاجة."
+      ],
+      "quiz": [
+        {
+          "questionAr": "على ماذا يدل وصول إشعارات مصادقة ثنائية متكررة وأنتِ لا تحاولين الدخول؟",
+          "questionEn": "What do repeated unexpected MFA prompts indicate?",
+          "optionsAr": [
+            "أن شخصاً آخر يملك كلمة مرورك ويحاول إرهاقك للموافقة",
+            "أن الهاتف يحتاج إعادة تشغيل فقط",
+            "أن التطبيق يُحدّث تلقائياً"
+          ],
+          "optionsEn": [
+            "Someone likely has your password and is trying to pressure you into approving",
+            "Your phone just needs a restart",
+            "The app is updating automatically"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "لا يظهر إشعار المصادقة الثنائية عادةً إلا بعد إدخال كلمة مرور صحيحة.",
+          "explanationEn": "MFA push prompts normally trigger only after a valid password is entered."
+        },
+        {
+          "questionAr": "أي خيار مصادقة يقاوم هجمات MFA Fatigue بشكل أفضل؟",
+          "questionEn": "Which MFA method best resists MFA fatigue attacks?",
+          "optionsAr": [
+            "مفاتيح الأمان المادية (FIDO2) أو مطابقة الأرقام",
+            "إلغاء المصادقة الثنائية تماماً",
+            "موافقة بزر واحد دون أي تفاصيل"
+          ],
+          "optionsEn": [
+            "Hardware security keys (FIDO2) or number matching",
+            "Disabling MFA completely",
+            "Blind one-tap push approval"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "المصادقة المقاومة للتصيّد ومطابقة الأرقام تمنع قبول طلبات لا تخص جلستك الحالية.",
+          "explanationEn": "Phishing-resistant keys and number matching block blind push approvals."
+        },
+        {
+          "questionAr": "ماذا تفعلين أولاً إذا رفضتِ إشعاراً غير متوقع ثم استمرت الطلبات؟",
+          "questionEn": "What should you do first if repeated prompts continue after rejecting one?",
+          "optionsAr": [
+            "تغيير كلمة المرور فوراً وإبلاغ الجهة المختصة",
+            "الموافقة مرة واحدة ليتوقف الإزعاج",
+            "كتم إشعارات الهاتف ونسيان الأمر"
+          ],
+          "optionsEn": [
+            "Change your password immediately and report the attempt",
+            "Approve once to make it stop",
+            "Mute phone notifications and ignore it"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "تغيير كلمة المرور يقطع محاولة الدخول من جذورها فوراً.",
+          "explanationEn": "Resetting your password immediately revokes the attacker's login attempt."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "إفصاح Uber الأمني الرسمي لدى هيئة الأوراق المالية الأمريكية",
+          "titleEn": "Uber Official SEC Exhibit on the 2022 Security Incident",
+          "url": "https://www.sec.gov/Archives/edgar/data/1543151/000155278122000558/e22427_ex99-1.htm"
+        }
+      ]
+    },
+    {
+      "id": "caesars-2023-vendor-social-engineering",
+      "titleAr": "كيف أدى استهداف مزود دعم تقني خارجي إلى كشف بيانات العملاء؟",
+      "titleEn": "How Targeting an Outsourced IT Vendor Exposed Loyalty Data at Caesars",
+      "summaryAr": "استغل مهاجمون مزود دعم تقني خارجي عبر الهندسة الاجتماعية للوصول إلى قاعدة بيانات برنامج الولاء لشركة Caesars Entertainment.",
+      "summaryEn": "Attackers used social engineering against an outsourced IT support vendor to access Caesars Entertainment's loyalty program database.",
+      "category": "securityBreaches",
+      "categoryLabelAr": "الهندسة الاجتماعية عبر مزود خارجي",
+      "categoryLabelEn": "Third-Party Social Engineering",
+      "status": "confirmedBreach",
+      "isAiPowered": false,
+      "organizationAr": "شركة Caesars Entertainment",
+      "organizationEn": "Caesars Entertainment",
+      "incidentDate": "سبتمبر 2023",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/caesars_vendor_social_engineering.webp",
+      "whatHappened": "في سبتمبر 2023 أعلنت شركة Caesars Entertainment في إفصاح رسمي لهيئة الأوراق المالية الأمريكية عن تعرض شبكتها لوصول غير مصرح به أدى إلى الحصول على نسخة من قاعدة بيانات برنامج الولاء الخاص بالعملاء.",
+      "howItHappened": "أوضحت الشركة في إفصاحها أن المهاجمين نجحوا في اختراق الشبكة عبر هجوم هندسة اجتماعية استهدف مزود دعم تقني خارجي (Outsourced IT Support Vendor) يعمل مع الشركة. يُبرز هذا المسار حقيقة مهمة: حتى لو استثمرت المؤسسة في حماية أنظمتها الداخلية، قد يصبح الطرف الخارجي المتصل بتلك الأنظمة نقطة عبور إذا لم يُتحقق من الهويات بصرامة.",
+      "contributingFactors": "تتعلق العوامل الأساسية بمخاطر الأطراف الثالثة (Third-Party Risk): إجراءات التحقق عند إعادة تعيين كلمات المرور أو المصادقة عبر مكاتب الدعم، ومستوى الصلاحيات الممنوحة للمزودين الخارجيين، والحاجة إلى مراقبة مستمرة لأنشطة الوصول.",
+      "impact": "تمكن المهاجم من نسخ قاعدة بيانات برنامج الولاء التي ضمت أرقام رخص القيادة وأرقام الضمان الاجتماعي لعدد كبير من الأعضاء، بينما أكدت الشركة عدم وجود دليل على تعرض كلمات المرور أو أرقام بطاقات الدفع أو الحسابات المصرفية للخطر.",
+      "discoveryAndResponse": "فعّلت الشركة بروتوكولات الاستجابة للحوادث، واستعانت بمتخصصي أمن خارجيين، وأخطرت الجهات التنظيمية والعملاء المتأثرين، كما عرضت خدمات مراقبة الائتمان والحماية من سرقة الهوية، وأكدت استمرار عملياتها دون توقف.",
+      "keyFacts": [
+        "نقطة الدخول كانت هجوم هندسة اجتماعية ضد مزود دعم تقني خارجي.",
+        "تأثرت قاعدة بيانات برنامج الولاء وليس أنظمة الدفع البنكية.",
+        "ذكرت الشركة في إفصاحها الرسمي التزامها بإخطار الأعضاء المتأثرين."
+      ],
+      "lessonsLearned": [
+        "الأمان يشمل كل شريك ومزود خدمة يملك وصولاً لأنظمتك، لا موظفيك فقط.",
+        "إجراءات إعادة تعيين كلمة المرور تحتاج تحققاً متعدد الخطوات وموثقاً.",
+        "تطبيق مبدأ أقل الصلاحيات على الموردين يحمي قواعد البيانات الحساسة."
+      ],
+      "howToProtect": [
+        "تابعي إشعارات الخرق الأمني لأي خدمة أو برنامج ولاء تشتركين فيه.",
+        "لا تعطي بيانات شخصية كاملة إلا للخدمات الضرورية فقط.",
+        "فعّلي تنبيهات الائتمان والمراقبة البنكية عند إبلاغ أي جهة بتسريب بياناتك."
+      ],
+      "whatWouldYouDo": [
+        "تحققي عبر الموقع الرسمي للجهة من صحة إشعار التسريب وتفاصيل البيانات المتأثرة.",
+        "استفيدي من خدمات مراقبة الهوية المعروضة رسمياً، وغيّري كلمات المرور المشتركة.",
+        "راقبي أي رسائل احتيالية لاحقة قد تستغل معلوماتك المسربة."
+      ],
+      "preventionChecklist": [
+        "فرض سياسات تحقق صارمة لمكاتب الدعم الداخلي والخارجي.",
+        "تقييم أمني دوري لكل مزود خدمة يتعامل مع بيانات حساسة.",
+        "تشفير قواعد البيانات وتقليل الاحتفاظ بالبيانات غير الضرورية.",
+        "الاحتفاظ بخطة استجابة واضحة لإخطار المتأثرين بسرعة."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما الذي ميّز نقطة الدخول في حادثة Caesars Entertainment؟",
+          "questionEn": "What characterized the entry point in the Caesars Entertainment incident?",
+          "optionsAr": [
+            "استهداف مزود دعم تقني خارجي بالهندسة الاجتماعية",
+            "ثغرة في أجهزة الصراف الآلي",
+            "فقدان هاتف أحد العملاء"
+          ],
+          "optionsEn": [
+            "Social engineering targeting an outsourced IT support vendor",
+            "An ATM hardware flaw",
+            "A lost customer phone"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كشف الإفصاح الرسمي أن الاختراق بدأ من خلال مزود دعم تقني خارجي تعرّض للهندسة الاجتماعية.",
+          "explanationEn": "The SEC filing stated the breach originated through an outsourced IT support vendor targeted via social engineering."
+        },
+        {
+          "questionAr": "ماذا يُسمّى الخطر الناتج عن اتصال شركات أو مزودين خارجيين بأنظمة المؤسسة؟",
+          "questionEn": "What is the risk arising from external vendors connected to company systems?",
+          "optionsAr": [
+            "مخاطر الأطراف الثالثة (Third-Party Risk)",
+            "ازدحام الشبكة اللاسلكية",
+            "انخفاض سطوع الشاشة"
+          ],
+          "optionsEn": [
+            "Third-party risk",
+            "Wi-Fi congestion",
+            "Low screen brightness"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كل شريك يملك وصولاً تقنياً يشكّل امتداداً لسطح الهجوم الخاص بالمؤسسة.",
+          "explanationEn": "Every partner with technical access extends the organization's attack surface."
+        },
+        {
+          "questionAr": "ما التصرف السليم للمستخدم عند الإعلان عن تسريب بيانات برنامج ولاء؟",
+          "questionEn": "What is the right user action when a loyalty program breach is announced?",
+          "optionsAr": [
+            "التحقق من الموقع الرسمي والحذر من رسائل الاحتيال ومراقبة الهوية",
+            "تجاهل الإشعار تماماً لأنه لا يشمل بطاقة البنك",
+            "إرسال صورة الهوية لأي بريد يطلب التأكيد"
+          ],
+          "optionsEn": [
+            "Verify via the official site, watch for phishing, and monitor identity",
+            "Ignore it completely because cards were not listed",
+            "Email your ID photo to any confirming sender"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "المعلومات الشخصية المسربة قد تُستغل في انتحال الشخصية أو التصيّد الموجّه لاحقاً.",
+          "explanationEn": "Leaked personal data can be abused for identity theft or targeted phishing later."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "إفصاح Caesars Entertainment لدى هيئة الأوراق المالية الأمريكية (8-K)",
+          "titleEn": "Caesars Entertainment Form 8-K SEC Filing",
+          "url": "https://www.sec.gov/Archives/edgar/data/1590895/000119312523235015/d537840d8k.htm"
+        }
+      ]
+    },
+    {
+      "id": "arup-2024-deepfake-fraud",
+      "titleAr": "اجتماع بالفيديو كان مزيفاً بالكامل: كيف خُدعت شركة Arup بالذكاء الاصطناعي؟",
+      "titleEn": "A Completely Fake Video Call: How Arup Was Defrauded with AI Deepfakes",
+      "summaryAr": "محتالون استخدموا التزييف العميق للصوت والصورة لانتحال شخصية مسؤولين في اجتماع فيديو، مما أدى لتحويل نحو 25 مليون دولار — دون اختراق الشبكة الداخلية للشركة.",
+      "summaryEn": "Fraudsters used AI deepfake video and audio to impersonate executives on a conference call, leading to roughly $25M in transfers without breaching internal systems.",
+      "category": "aiDeepfakes",
+      "categoryLabelAr": "الاحتيال بالتزييف العميق (Deepfake)",
+      "categoryLabelEn": "AI Deepfake Fraud",
+      "status": "financialFraud",
+      "isAiPowered": true,
+      "organizationAr": "شركة Arup الهندسية",
+      "organizationEn": "Arup",
+      "incidentDate": "يناير / مايو 2024",
+      "readingMinutes": 5,
+      "imageAsset": "assets/images/cybersecurity_stories/arup_deepfake_meeting.webp",
+      "whatHappened": "في عام 2024 كُشف أن شركة Arup الهندسية البريطانية كانت ضحية عملية احتيال مالي متقنة في فرعها بهونغ كونغ، جرى فيها تحويل نحو 25 مليون دولار أمريكي عبر عدة معاملات بعد خداع أحد الموظفين في اجتماع فيديو بدا حقيقياً تماماً.",
+      "howItHappened": "بدأت العملية برسالة تزعم أن هناك صفقة سرية، وعندما شكّ الموظف دُعي إلى مكالمة فيديو جماعية ضمّت صوراً وأصواتاً مزيفة مولدة بالذكاء الاصطناعي لشخصية المدير المالي وزملاء آخرين يعرفهم. وبسبب الإيحاء البصري والسمعي المقنع، اقتنع الموظف بتنفيذ التحويلات المالية.",
+      "contributingFactors": "اعتمد المحتالون على الثقة الطبيعية في الاجتماعات المرئية، وعلى عنصر السرية والاستعجال الذي يمنع سؤال زملاء آخرين، مع غياب التحقق متعدد الأطراف خارج قناة الاتصال نفسها قبل تنفيذ تحويلات مالية ضخمة.",
+      "impact": "بلغت قيمة التحويلات الاحتيالية قرابة 25 مليون دولار أمريكي. ومن المهم توضيح أن هذه الحادثة كانت **احتيالاً مالياً بالتزييف العميق**، وليست اختراقاً مؤكداً لشبكة Arup؛ إذ أكدت الشركة رسمياً أن أنظمتها الحاسوبية الداخلية لم تتعرض للاختراق.",
+      "discoveryAndResponse": "اكتُشفت عملية الاحتيال عند مراجعة الأمر لاحقاً مع المقر الرئيسي، فأبلغت الشركة الجهات الأمنية في هونغ كونغ وشاركت تفاصيل الحادثة علناً لتحذير الشركات العالمية من مخاطر التزييف العميق في المعاملات المالية.",
+      "keyFacts": [
+        "نحو 25 مليون دولار حُوّلت في احتيال مالي استخدم فيديو وصوتاً مولداً بالذكاء الاصطناعي.",
+        "أكدت شركة Arup أن أنظمتها وشبكتها الداخلية لم تُخترق.",
+        "دفع الحادث المؤسسات لإعادة تصميم ضوابط التحقق من أوامر التحويل المالي."
+      ],
+      "lessonsLearned": [
+        "لم يعد الفيديو أو الصوت وحدهما دليلاً قاطعاً على هوية المتحدث.",
+        "طلب السرية المطلقة في التحويلات المالية إشارة خطر تستدعي إيقاف العملية.",
+        "التحقق الخارجي المعتمد (Out-of-Band Verification) ضروري لأي معاملة مالية مهمة."
+      ],
+      "howToProtect": [
+        "تواصلي عبر رقم داخلي معروف مسبقاً أو مقابلة مباشرة قبل تنفيذ أي طلب مالي حساس.",
+        "استخدمي كلمة سر عائلية أو مهنية متفق عليها مسبقاً للحالات الطارئة.",
+        "لا تسمحي لضغط الوقت أو السرية بمنعك من مراجعة جهة أخرى مخولة."
+      ],
+      "whatWouldYouDo": [
+        "أوقفي تنفيذ التحويل مؤقتاً مهما كان الطلب عاجلاً أو سرياً.",
+        "اطرحي سؤالاً لا يعرف إجابته إلا الشخص الحقيقي، أو اتصلي به عبر وسيلة مستقلة موثوقة.",
+        "أبلغي القسم المالي أو الأمني عند ملاحظة أي تناقض في الطلب أو حركة الصوت والصورة."
+      ],
+      "preventionChecklist": [
+        "تطبيق قاعدة الموافقة الثنائية للتحويلات المالية.",
+        "عدم الاعتماد على مكالمات الفيديو وحدها لإثبات الهوية.",
+        "تدريب الفرق على اكتشاف علامات الاحتيال المالي المدعوم بالذكاء الاصطناعي.",
+        "وضع قناة رسمية ثابتة للتحقق من الطلبات السرية."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما التصنيف الأدق لحادثة شركة Arup وفق البيانات المعلنة؟",
+          "questionEn": "What is the most accurate classification of the Arup incident?",
+          "optionsAr": [
+            "احتيال مالي باستخدام التزييف العميق دون اختراق مؤكد للأنظمة الداخلية",
+            "فيروس فدية عطّل جميع أجهزة الشركة",
+            "تسريب كلمات مرور من متجر تطبيقات"
+          ],
+          "optionsEn": [
+            "Financial fraud via AI deepfake with no confirmed internal system breach",
+            "Ransomware shutting down all computers",
+            "Password leak from an app store"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "أكدت Arup أن الواقعة احتيال مالي بالذكاء الاصطناعي وأن أنظمتها الداخلية لم تُخترق.",
+          "explanationEn": "Arup confirmed it was deepfake financial fraud and its internal systems were not compromised."
+        },
+        {
+          "questionAr": "ما الإشارة السلوكية التي زادت من نجاح خدعة الاجتماع؟",
+          "questionEn": "Which behavioral tactic helped make the scam succeed?",
+          "optionsAr": [
+            "الادّعاء بأن الصفقة سرية وعاجلة لمنع الموظف من التحقق مع الآخرين",
+            "إرسال فاتورة ورقية بالبريد العادي",
+            "عقد اجتماع حضوري في المكتب"
+          ],
+          "optionsEn": [
+            "Claiming the transaction was secret and urgent to deter verification",
+            "Sending a paper invoice by regular mail",
+            "Holding an in-person office meeting"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الاستعجال والسرية يهدفان لعزل الضحية عن زملائها ومنع التحقق المستقل.",
+          "explanationEn": "Secrecy and urgency isolate victims from normal checks and colleagues."
+        },
+        {
+          "questionAr": "كيف نتحقق من طلب تحويل مالي ظهر في مكالمة فيديو؟",
+          "questionEn": "How should you verify a transfer request made in a video call?",
+          "optionsAr": [
+            "التواصل عبر قناة رسمية مستقلة وموافقة ثنائية قبل الدفع",
+            "الاكتفاء برؤية وجه المدير في الشاشة",
+            "تنفيذ التحويل ثم السؤال لاحقاً"
+          ],
+          "optionsEn": [
+            "Verify through an independent official channel with dual approval before paying",
+            "Trust seeing the executive's face on screen",
+            "Send the transfer first and ask later"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "التحقق خارج قناة المكالمة يكشف أي انتحال حتى لو كان التزييف شديد الإتقان.",
+          "explanationEn": "Out-of-band verification exposes impersonation regardless of deepfake quality."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "تقرير CNN Business عن عملية احتيال Arup بقيمة 25 مليون دولار",
+          "titleEn": "CNN Business — Arup revealed as $25 million deepfake scam victim",
+          "url": "https://abc17news.com/money/cnn-business-consumer/2024/05/16/british-engineering-giant-arup-revealed-as-25-million-deepfake-scam-victim/"
+        }
+      ]
+    },
+    {
+      "id": "ai-voice-cloning-2019",
+      "titleAr": "صوت المدير التنفيذي لم يكن حقيقياً: أولى قصص الاحتيال باستخدام استنساخ الصوت بالذكاء الاصطناعي.",
+      "titleEn": "The CEO's Voice Wasn't Real: An Early AI Voice Cloning Fraud Case",
+      "summaryAr": "مكالمة هاتفية قُدِّر أنها استُنسخ فيها صوت مسؤول تنفيذي بالذكاء الاصطناعي دفعت مديراً في شركة طاقة بريطانية لتحويل نحو 220 ألف يورو.",
+      "summaryEn": "Fraudsters allegedly used AI voice cloning to mimic a parent company executive, persuading a UK energy firm CEO to transfer about €220,000.",
+      "category": "aiDeepfakes",
+      "categoryLabelAr": "استنساخ الصوت بالذكاء الاصطناعي",
+      "categoryLabelEn": "AI Voice Cloning",
+      "status": "financialFraud",
+      "isAiPowered": true,
+      "organizationAr": "شركة طاقة بريطانية (لم يُعلن اسمها في التقارير الأصلية)",
+      "organizationEn": "Unnamed UK Energy Company",
+      "incidentDate": "مارس 2019",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/ai_voice_cloning_2019.webp",
+      "whatHappened": "في عام 2019 برزت واحدة من أوائل القصص الموثقة إعلامياً حول الاحتيال الصوتي بالذكاء الاصطناعي، حين خُدع مدير تنفيذي لشركة طاقة في المملكة المتحدة بمكالمة هاتفية تقلّد صوت رئيس الشركة الأم، ما دفعه إلى تحويل مبلغ قُدّر بنحو 220 ألف يورو.",
+      "howItHappened": "بحسب التقارير الصحفية وقواعد بيانات حوادث الذكاء الاصطناعي، استخدم المحتالون برمجيات محاكاة صوتية لمطابقة نبرة وأسلوب وطريقة نطق المسؤول الأعلى. وركّزت المكالمة على طلب تحويل مالي عاجل إلى مورد خارجي بحجة أنه إجراء طارئ سيجري تعويضه سريعاً.",
+      "contributingFactors": "استفاد المحتالون من ندرة الوعي العالمي آنذاك بقدرة الذكاء الاصطناعي على استنساخ الأصوات، إلى جانب احترام التسلسل الإداري وضغط الاستعجال، وعدم اشتراط التحقق المستقل قبل التحويلات العاجلة.",
+      "impact": "أسفرت الحادثة عن خسارة مالية قُدّرت بنحو 220 ألف يورو. وتجدر الإشارة بأمانة مهنية إلى أن أسماء الشركات المتأثرة لم تُكشف علناً في التقارير الأصلية، كما أن التفاصيل التقنية الدقيقة للأداة المستخدمة لم تُنشر بالكامل.",
+      "discoveryAndResponse": "بدأ الشك عند تأخر التعويض المزعوم وتلقي مكالمات متابعة إضافية من رقم غير مطابق لرقم المقر الرئيسي، حينها أُدرك أن المكالمة الأولى كانت احتيالية وأُبلغت شركات التأمين والجهات المختصة.",
+      "keyFacts": [
+        "قُدّر المبلغ المحوّل بنحو 220 ألف يورو وفق التقارير المنشورة عام 2019.",
+        "لم تُعلن أسماء الشركات المستهدفة في التغطية الأصلية.",
+        "مثّلت الواقعة إنذاراً مبكراً بانتقال التزييف الصوتي إلى عالم الاحتيال المالي."
+      ],
+      "lessonsLearned": [
+        "الألفة بنبرة صوت شخص ما لم تعد ضماناً لهويته الحقيقية.",
+        "الطلبات المالية العاجلة التي تتجاوز الإجراءات المعتادة علامة حمراء واضحة.",
+        "الوعي المستمر بتطورات الذكاء الاصطناعي يرفع جاهزية الأفراد والمؤسسات."
+      ],
+      "howToProtect": [
+        "تحققي من هوية المتصل بالاتصال المباشر على رقم محفوظ مسبقاً عند أي طلب مالي.",
+        "قلّلي من نشر مقاطع صوتية طويلة واضحة دون حاجة على المنصات العامة.",
+        "لا تترددي في إيقاف طلب التحويل حتى لو صدر بلهجة آمرة من مسؤول أعلى."
+      ],
+      "whatWouldYouDo": [
+        "توقفي واطلبي إرسال الطلب عبر القنوات الرسمية الموثقة أولاً.",
+        "عاودي الاتصال بالمسؤول نفسه على رقمه المعتمد والمحفوظ لديك.",
+        "أبلغي القسم المالي فوراً إذا لاحظتِ أي تناقض في الرقم أو وجهة التحويل."
+      ],
+      "preventionChecklist": [
+        "اعتماد رمز تحقق داخلي للطلبات المالية العاجلة.",
+        "التثبت من أرقام الهواتف ومعلومات الحساب البنكي المستلم.",
+        "توعية العاملين بمخاطر استنساخ الصوت منذ 2019 حتى اليوم.",
+        "فصل صلاحية طلب التحويل عن صلاحية تنفيذه."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما الذي ينبغي توضيحه بدقة حول أسماء الشركات في حادثة 2019؟",
+          "questionEn": "What important accuracy note applies to the 2019 case?",
+          "optionsAr": [
+            "لم يُعلن عن أسماء الشركات المستهدفة في التقارير الأصلية",
+            "كانت شركة طيران عامة معلنة الاسم",
+            "تم استرداد جميع المبالغ في نفس الدقيقة"
+          ],
+          "optionsEn": [
+            "The targeted companies were not publicly named in original reporting",
+            "It was a publicly named airline",
+            "All funds were recovered the same minute"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الأمانة المعلوماتية تقتضي ذكر ما ورد في المصادر الموثوقة فقط دون اختلاق أسماء.",
+          "explanationEn": "Accurate reporting states only documented facts without inventing company names."
+        },
+        {
+          "questionAr": "لماذا يُعد الضغط العاجل في المكالمات المالية أخطر عامل مساعد للمحتالين؟",
+          "questionEn": "Why is urgency one of the strongest enablers of voice fraud?",
+          "optionsAr": [
+            "لأنه يدفع الضحية لتجاوز إجراءات التحقق المعتادة",
+            "لأنه يحسّن جودة الصوت",
+            "لأنه يمنع تسجيل المكالمة"
+          ],
+          "optionsEn": [
+            "It pressures victims into skipping normal verification steps",
+            "It improves audio quality",
+            "It blocks call recording"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "التسرع يمنع العقل من مراجعة المؤشرات المريبة والتأكد من الجهة الطالبة.",
+          "explanationEn": "Rushing stops critical thinking and standard verification controls."
+        },
+        {
+          "questionAr": "ما الوسيلة الأضمن للتأكد من مكالمة مالية تبدو بصوت المدير؟",
+          "questionEn": "What is the safest way to verify an executive-sounding financial call?",
+          "optionsAr": [
+            "إعادة الاتصال بالمدير على رقمه الرسمي المحفوظ مسبقاً",
+            "سؤال المتصل نفسه إن كان حقيقياً",
+            "الاعتماد على نبرة صوته المألوفة"
+          ],
+          "optionsEn": [
+            "Call the executive back on their known official number",
+            "Ask the caller if they are really the executive",
+            "Rely on their familiar voice tone"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الاتصال العكسي برقم معروف يكسر أي محاولة انتحال صوتية فوراً.",
+          "explanationEn": "Calling back a known number immediately bypasses spoofed audio."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "ملخص الحادثة في قاعدة بيانات مخاطر الذكاء الاصطناعي (MIT)",
+          "titleEn": "MIT AI Risk Repository — 2019 UK AI Voice Fraud",
+          "url": "https://airisk.mit.edu/ai-incidents/200-fraudsters-used-ai-to-mimic-voice-of-a-uk-based-firm-s"
+        },
+        {
+          "titleAr": "تقرير قاعدة بيانات حوادث الذكاء الاصطناعي (AIID #1653)",
+          "titleEn": "AI Incident Database Report #1653",
+          "url": "https://incidentdatabase.ai/reports/1653/"
+        }
+      ]
+    },
+    {
+      "id": "ferrari-2024-voice-attempt",
+      "titleAr": "محاولة انتحال صوت الرئيس التنفيذي لشركة Ferrari باستخدام الذكاء الاصطناعي.",
+      "titleEn": "AI Voice Impersonation Attempt Targeting Ferrari CEO",
+      "summaryAr": "محاولة احتيال فاشلة حاولت استنساخ صوت الرئيس التنفيذي لشركة Ferrari لإجراء صفقة مالية، لكن يقظة المسؤول المستهدف وسؤاله الحاسم أبطلا الخدعة.",
+      "summaryEn": "An unsuccessful scam attempted to clone Ferrari CEO Benedetto Vigna's voice, thwarted when a suspicious executive posed a verification challenge.",
+      "category": "aiDeepfakes",
+      "categoryLabelAr": "انتحال الصوت بالذكاء الاصطناعي",
+      "categoryLabelEn": "AI Voice Impersonation",
+      "status": "thwartedAttempt",
+      "isAiPowered": true,
+      "organizationAr": "شركة Ferrari",
+      "organizationEn": "Ferrari",
+      "incidentDate": "يوليو 2024",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/ferrari_voice_impersonation.webp",
+      "whatHappened": "في يوليو 2024 أفادت تقارير إعلامية بمحاولة احتيال فاشلة انتحل فيها محتالون شخصية الرئيس التنفيذي لشركة Ferrari، بينيديتو فينيا، باستخدام رسائل وتقليد صوتي مولّد بالذكاء الاصطناعي لإقناع أحد المسؤولين بتنفيذ معاملة مالية عاجلة.",
+      "howItHappened": "بدأت المحاولة برسائل نصية مريبة تلتها مكالمة هاتفية بدا صوتها مشابهاً جداً لصوت الرئيس التنفيذي بلكنته المميزة، مع تبرير استخدام رقم مختلف بحجة الحفاظ على سرية صفقة استحواذ. غير أن المسؤول شعر بالتناقض وقرّر اختبار المتصل بسؤال شخصي ومهني لا يعرفه المحتال، وهو ما كشف الزيف فوراً.",
+      "contributingFactors": "رغم براعة المحاكاة الصوتية، فإن الوعي الفردي وثقافة الجرأة في التشكيك بالطلبات غير المعتادة أحدثا الفارق الحاسم. توضّح هذه القصة أن اليقظة المدعومة بإجراءات تحقق بسيطة قادرة على إحباط هجمات معقدة.",
+      "impact": "صُنّفت هذه الحادثة كـ **محاولة احتيال أُحبطت** وليست اختراقاً ناجحاً؛ إذ لم تتعرض الشركة لخسارة مالية نتيجة هذه المكالمة حسب ما ورد في التقارير.",
+      "discoveryAndResponse": "بعد أن عجز المتصل عن الإجابة على سؤال التحقق الشخصي وأنهى المكالمة فجأة، أُبلغت الشركة وفتحت تحقيقاً داخلياً لتتبع المحاولة وتنبيه الفرق القيادية.",
+      "keyFacts": [
+        "حادثة محاولة فاشلة لم تسفر عن تحويل مالي وفق التقارير.",
+        "حاول المحتالون تقليد صوت الرئيس التنفيذي بينيديتو فينيا مع ادّعاء السرية.",
+        "كشف سؤال التحقق الشخصي هوية المحتال وأوقف الخدعة فوراً."
+      ],
+      "lessonsLearned": [
+        "الجرأة على سؤال التحقق تحمي المؤسسة ولا تُعد قلة احترام.",
+        "ادّعاء تغيير رقم الهاتف بسبب صفقة سرية علامة مريبة متكررة.",
+        "القصص المُحبطة تعلمنا كيف تنجح خطوات الوعي البشري في الواقع."
+      ],
+      "howToProtect": [
+        "اطرحي سؤال تحقق شخصياً غير متاح على الإنترنت عند أي طلب مالي من رقم غريب.",
+        "لا تقبلي مبرر «الرقم البديل» في المعاملات الحساسة دون اتصال بالرقم الأصلي.",
+        "وثّقي وأبلغي عن أي محاولة انتحال لتنبيه زملائك وعائلتك."
+      ],
+      "whatWouldYouDo": [
+        "حافظي على هدوئك ولا تستجيبي لنبرة الاستعجال أو السلطة.",
+        "اطلبي التحقق بسؤال خاص متفق عليه أو أنهي المكالمة وعاودي الاتصال رسمياً.",
+        "أبلغي فريق الأمن بالموقف والرقم المستخدم لحماية الآخرين."
+      ],
+      "preventionChecklist": [
+        "الاتفاق على أسئلة أو رموز تحقق داخلية غير منشورة.",
+        "الشك التلقائي في طلبات السرية المصحوبة بأرقام جديدة.",
+        "تعزيز بيئة تشجّع الموظفين على التحقق دون حرج.",
+        "الإبلاغ عن محاولات الاحتيال الفاشلة لتحديث أنظمة الكشف."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما النتيجة النهائية لمحاولة انتحال الرئيس التنفيذي لشركة Ferrari؟",
+          "questionEn": "What was the outcome of the Ferrari CEO impersonation attempt?",
+          "optionsAr": [
+            "محاولة أُحبطت بفضل سؤال التحقق واليقظة",
+            "اختراق كامل لخوادم الشركة",
+            "تحويل ملايين الدولارات"
+          ],
+          "optionsEn": [
+            "It was thwarted by a verification question and vigilance",
+            "A full breach of company servers",
+            "Millions of dollars transferred"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كانت الحادثة محاولة احتيال غير ناجحة أُحبطت بعد ارتياب المسؤول وسؤاله الحاسم.",
+          "explanationEn": "The attempt failed when the targeted executive challenged the caller with a personal question."
+        },
+        {
+          "questionAr": "أي مؤشر كان من أبرز علامات الاحتيال في هذه المكالمة؟",
+          "questionEn": "Which red flag stood out in the call?",
+          "optionsAr": [
+            "الاستعجال من رقم مختلف مع ادّعاء صفقة سرية",
+            "إرسال طلب موثق في النظام المالي الرسمي",
+            "الاتفاق المسبق في اجتماع حضوري"
+          ],
+          "optionsEn": [
+            "Urgency from a different phone number claiming a secret deal",
+            "A verified ticket inside the official finance system",
+            "Prior confirmation in an in-person meeting"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الجمع بين رقم غريب وصفقة سرية واستعجال وصفة كلاسيكية لمحاولات الانتحال.",
+          "explanationEn": "Unknown number + secrecy + urgency is a classic impersonation playbook."
+        },
+        {
+          "questionAr": "أي نوع من أسئلة التحقق يكون أكثر فعالية ضد المحتال؟",
+          "questionEn": "Which type of verification question works best against an impersonator?",
+          "optionsAr": [
+            "سؤال مهني أو شخصي غير متوفر على الإنترنت",
+            "سؤال عن تاريخ تأسيس الشركة",
+            "سؤال عن اسم الرئيس التنفيذي"
+          ],
+          "optionsEn": [
+            "A private professional or personal detail unavailable online",
+            "The year the company was founded",
+            "The CEO's public name"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "المعلومات العامة يسهل جمعها، بينما التفاصيل الخاصة تكشف الانتحال فوراً.",
+          "explanationEn": "Public facts are easy to look up; private shared context exposes deepfakes."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "تتبع الحادثة في منصة MIT AI Incident Tracker (#966)",
+          "titleEn": "MIT AI Incident Tracker #966 — Ferrari Deepfake Attempt",
+          "url": "https://airisk.mit.edu/ai-incident-tracker/incident-view?incident=966"
+        }
+      ]
+    },
+    {
+      "id": "wpp-2024-deepfake-attempt",
+      "titleAr": "اجتماع افتراضي مزيف: محاولة خداع مسؤولين باستخدام صور وأصوات مولدة بالذكاء الاصطناعي.",
+      "titleEn": "Fake Virtual Meeting: An Attempted Deepfake Scam Targeting WPP Executives",
+      "summaryAr": "محاولة احتيال غير ناجحة انتحلت فيها حسابات تواصل وصوت مولّد بالذكاء الاصطناعي شخصية الرئيس التنفيذي لمجموعة WPP ومسؤول آخر.",
+      "summaryEn": "An unsuccessful scam impersonated WPP CEO Mark Read and another senior leader using fake messages, an image, and AI-generated voice.",
+      "category": "aiDeepfakes",
+      "categoryLabelAr": "الهندسة الاجتماعية بالتزييف العميق",
+      "categoryLabelEn": "AI Deepfake Social Engineering",
+      "status": "thwartedAttempt",
+      "isAiPowered": true,
+      "organizationAr": "مجموعة WPP",
+      "organizationEn": "WPP",
+      "incidentDate": "مايو 2024",
+      "readingMinutes": 4,
+      "imageAsset": "assets/images/cybersecurity_stories/wpp_deepfake_scam_attempt.webp",
+      "whatHappened": "في مايو 2024 أوردت صحيفة The Guardian عن محاولة احتيال استهدفت مسؤولاً تنفيذياً في مجموعة WPP الإعلانية العالمية، حاول فيها محتالون انتحال شخصية الرئيس التنفيذي مارك ريد ومسؤول تنفيذي آخر عبر مكالمة ومنصات تواصل مزيفة.",
+      "howItHappened": "أنشأ المحتالون حساباً مزيفاً على تطبيق مراسلة مستخدمين صورة متاحة للعامة، ثم نظّموا اجتماعاً افتراضياً استُخدم فيه تقليد صوتي بالذكاء الاصطناعي وصورة مقتبسة من مواد منشورة لإقناع الضحية بتأسيس مشروع جديد يتطلب تحويلاً مالياً.",
+      "contributingFactors": "اعتمد الهجوم على سهولة جمع الصور والمقاطع الصوتية العامة للمسؤولين، ومحاولة خلق انطباع رسمي عبر اجتماع جماعي افتراضي. لكن التزام التحقق البشري والتواصل مع الفرق المعنية حالا دون نجاح الخدعة.",
+      "impact": "كانت الحادثة **محاولة احتيال أُحبطت** ولم تسفر عن تحويل مالي أو اختراق للأنظمة؛ بل دفعت الشركة لتوجيه تعميم تحذيري داخلي لجميع الموظفين حول أساليب انتحال القيادات.",
+      "discoveryAndResponse": "بعد إحباط المحاولة، وجّه الرئيس التنفيذي مارك ريد رسالة تحذيرية واضحة للموظفين تذكّرهم بضرورة التحقق من أي طلبات مالية أو مشاريع غير اعتيادية قادمة عبر قنوات مراسلة غير رسمية.",
+      "keyFacts": [
+        "استهدفت المحاولة انتحال شخصية مارك ريد ومسؤول آخر في WPP.",
+        "استخدمت المحاولة صوراً عامة وصوتاً مقلداً بالذكاء الاصطناعي.",
+        "أُحبطت الخدعة وأصدرت القيادة تحذيراً داخلياً للموظفين."
+      ],
+      "lessonsLearned": [
+        "المحتوى العام على الإنترنت قد يُستخدم لصناعة حسابات ومكالمات انتحال مقنعة.",
+        "مشاركة التحذيرات الداخلية السريعة ترفع مناعة المؤسسة بالكامل.",
+        "المنصات الجانبية مثل تطبيقات المراسلة الخارجية ليست قناة معتمدة للأوامر المالية."
+      ],
+      "howToProtect": [
+        "تحققي من أن طلبات العمل والمشاريع تصدر عبر القنوات المؤسسية المعتمدة فقط.",
+        "انتبهي لأي حساب مراسلة جديد يستخدم صورة معروفة دون توثيق رسمي.",
+        "أبلغي عن الحسابات والمحاولات المزيفة فوراً لمنع استهداف غيرك."
+      ],
+      "whatWouldYouDo": [
+        "توقفي عن متابعة المحادثة المشبوهة ولا ترسلي أي معلومات أو أموال.",
+        "تحققي مباشرة عبر البريد الداخلي الرسمي أو الهاتف المعتمد.",
+        "احفظي تفاصيل المحاولة وأبلغي بها فريق الأمان لتعميم التحذير."
+      ],
+      "preventionChecklist": [
+        "عدم قبول تعليمات مالية عبر تطبيقات مراسلة خارجية.",
+        "التحقق الثنائي عند ورود دعوات لاجتماعات مالية مفاجئة.",
+        "إرسال تنبيهات دورية للموظفين بأحدث أساليب الانتحال الصوتي.",
+        "مراجعة إعدادات الخصوصية للصور والمقاطع الصوتية المنشورة."
+      ],
+      "quiz": [
+        {
+          "questionAr": "ما تصنيف حادثة مجموعة WPP في مايو 2024؟",
+          "questionEn": "How is the May 2024 WPP incident classified?",
+          "optionsAr": [
+            "محاولة احتيال أُحبطت بالذكاء الاصطناعي دون خسارة مالية",
+            "اختراق ناجح لقواعد بيانات العملاء",
+            "توقف كامل لشبكة الشركة"
+          ],
+          "optionsEn": [
+            "A thwarted AI-powered scam attempt with no financial loss",
+            "A successful customer database breach",
+            "A full company network outage"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "أكدت التقارير أن المحاولة لم تنجح وأعقبها تحذير داخلي لرفع الوعي.",
+          "explanationEn": "Reporting confirmed the scam was unsuccessful and followed by an internal warning."
+        },
+        {
+          "questionAr": "من أين يحصل المحتالون غالباً على مواد لتقليد صوت أو صورة مسؤول؟",
+          "questionEn": "Where do fraudsters often obtain material to impersonate executives?",
+          "optionsAr": [
+            "من المقاطع والصور المنشورة للعامة على الإنترنت",
+            "من شاشات المراقبة المنزلية فقط",
+            "من رسائل نصية فارغة"
+          ],
+          "optionsEn": [
+            "From publicly posted audio, video, and photos online",
+            "Only from home security cameras",
+            "From blank text messages"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "المقابلات والمؤتمرات والصور العامة توفر عينات كافية لتدريب نماذج التزييف.",
+          "explanationEn": "Public interviews, talks, and photos supply ample samples for deepfakes."
+        },
+        {
+          "questionAr": "لماذا يُعد التحذير الداخلي السريع بعد محاولة فاشلة خطوة ذكية؟",
+          "questionEn": "Why is sending an internal alert after a failed attempt so effective?",
+          "optionsAr": [
+            "لأنه يحذر بقية الفريق قبل أن يحاول المحتال استهداف شخص آخر",
+            "لأنه يمنع تحديث البرامج",
+            "لأنه يُغني عن كلمات المرور"
+          ],
+          "optionsEn": [
+            "It warns the rest of the team before scammers try another target",
+            "It stops software updates",
+            "It replaces passwords"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "المحتالون يكررون نفس الأسلوب مع أكثر من هدف، لذا فالتنبيه المبكر يعطّل حملتهم.",
+          "explanationEn": "Scammers reuse tactics across targets, so rapid warnings disrupt their campaign."
+        }
+      ],
+      "references": [
+        {
+          "titleAr": "تقرير صحيفة The Guardian حول محاولة احتيال WPP",
+          "titleEn": "The Guardian — WPP CEO targeted in deepfake scam attempt",
+          "url": "https://www.theguardian.com/technology/article/2024/may/10/ceo-wpp-deepfake-scam"
+        }
+      ]
+    }
+  ]
+}

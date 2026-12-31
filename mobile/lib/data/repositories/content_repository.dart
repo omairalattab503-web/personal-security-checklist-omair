@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/bundle_models.dart';
+import '../models/story_models.dart';
 
 /// Loads bundled NEXARYX content with support for silent cached OTA updates.
 class ContentRepository {
   static const bundleAsset = 'assets/data/nexaryx_bundle.json';
+  static const storiesAsset = 'assets/data/cybersecurity_stories.json';
   static const noticesAsset = 'assets/data/notices.txt';
   static const _kCachedBundle = 'nx_cached_bundle_json_v1';
   static const _kCachedSha = 'nx_cached_bundle_sha_v1';
@@ -42,6 +44,16 @@ class ContentRepository {
       prefs.setString(_kCachedBundle, rawJson),
       prefs.setString(_kCachedSha, sha256.toLowerCase()),
     ]);
+  }
+
+  Future<List<CyberStory>> loadStories() async {
+    try {
+      final raw = await rootBundle.loadString(storiesAsset);
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return StoriesCatalog.fromJson(decoded).stories;
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<String> loadNotices() async {

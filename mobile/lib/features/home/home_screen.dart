@@ -10,6 +10,7 @@ import '../../core/widgets/nexaryx_logo.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../core/widgets/radial_progress.dart';
 import '../../data/models/bundle_models.dart';
+import '../../data/models/story_models.dart';
 import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
 import '../settings/theme_studio.dart';
@@ -19,18 +20,22 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onOpenChecklistsTab,
+    this.onOpenStoriesTab,
     required this.onOpenSection,
     this.onOpenLesson,
     this.onOpenArticle,
+    this.onOpenStory,
     this.onOpenProfileTab,
     this.onCelebrate,
   });
 
   final AppController controller;
   final VoidCallback onOpenChecklistsTab;
+  final VoidCallback? onOpenStoriesTab;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article)? onOpenArticle;
+  final void Function(CyberStory story)? onOpenStory;
   final VoidCallback? onOpenProfileTab;
   final VoidCallback? onCelebrate;
 
@@ -353,6 +358,76 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Real-World Cybersecurity Stories Spotlight
+              if (widget.onOpenStoriesTab != null && c.stories.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                StaggeredEntrance(
+                  index: 3,
+                  child: ScaleTap(
+                    onTap: widget.onOpenStoriesTab,
+                    child: NexaryxCard(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: p.brandGradient,
+                      ),
+                      borderColor: Colors.transparent,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(
+                              Icons.auto_stories_rounded,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.storiesSectionTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: NexaryxTheme.displayFontOf(context),
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${s.storiesHomeCta} (${c.stories.length})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
 
               // Daily Learning Challenge Card
               StaggeredEntrance(

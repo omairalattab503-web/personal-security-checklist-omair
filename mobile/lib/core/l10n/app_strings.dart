@@ -22,8 +22,39 @@ class AppStrings {
   // Navigation tabs
   String get tabHome => t('الرئيسية', 'Home');
   String get tabChecklists => t('المكتبة', 'Library');
+  String get tabStories => t('قصص', 'Stories');
   String get tabArticles => t('الأدلة', 'Guides');
   String get tabSettings => t('حسابي', 'Profile');
+
+  // Real-World Cybersecurity Stories
+  String get storiesSectionTitle => t('قصص اختراق من الواقع', 'Real-World Stories');
+  String get storiesSectionSubtitle => t('Real-World Cybersecurity Stories', 'Real-World Cybersecurity Stories');
+  String get storiesSectionIntro => t(
+        'وراء كل اختراق قصة، ووراء كل قصة درس أمني. اكتشفي كيف تحدث الهجمات الحقيقية وتعلمي كيف تحمين نفسك في العالم الرقمي.',
+        'Behind every breach is a story, and behind every story is a lesson. Explore how real incidents happen and learn how to stay safe online.',
+      );
+  String get storiesSearchHint => t('ابحثي في القصص والحوادث…', 'Search stories & incidents…');
+  String get storiesFeaturedLabel => t('قصة مميزة', 'Featured story');
+  String get storiesReadBadge => t('مقروءة', 'Read');
+  String get storiesUnreadBadge => t('جديدة', 'New');
+  String storiesProgressLabel(int read, int total) =>
+      isAr ? 'قرأتِ $read من $total قصص' : '$read of $total stories read';
+  String get storiesHomeCta => t('استكشفي القصص الواقعية', 'Explore real-world stories');
+  String get storiesCategorySocial => t('الهندسة الاجتماعية والوعي البشري', 'Social Engineering');
+  String get storiesCategoryAi => t('هجمات الذكاء الاصطناعي والتزييف العميق', 'AI & Deepfakes');
+  String get storiesCategoryBreaches => t('اختراقات أمنية واقعية', 'Security Breaches');
+  String get storyStatusBreach => t('اختراق فعلي', 'Confirmed Breach');
+  String get storyStatusFraud => t('احتيال مالي', 'Financial Fraud');
+  String get storyStatusThwarted => t('محاولة أُحبطت', 'Thwarted Attempt');
+  String get storyAiBadge => t('تهديد مدعوم بالذكاء الاصطناعي', 'AI-Powered Threat');
+  String get storyQuizTitle => t('اختبري وعيك الأمني', 'Test your awareness');
+  String get storyQuizRetry => t('إعادة الاختبار', 'Retry quiz');
+  String storyQuizScore(int score, int total) =>
+      isAr ? 'نتيجتكِ: $score من $total' : 'Your score: $score of $total';
+  String get storyWhatWouldYouDo => t('ماذا ستفعلين لو واجهتِ موقفاً مشابهاً؟', 'What would you do in a similar situation?');
+  String get storyRelatedTitle => t('قصص أخرى قد تهمّكِ', 'Related stories');
+  String get storySourcesTitle => t('المصادر والمراجع الموثوقة', 'Verified sources & references');
+  String get storyNoResults => t('لا توجد قصص مطابقة لبحثكِ أو الفلتر المختار.', 'No stories match your search or filter.');
 
   // Splash & Onboarding
   String get splashTagline => t('عالمك الرقمي يستحق الحماية.', 'Your digital world deserves protection.');

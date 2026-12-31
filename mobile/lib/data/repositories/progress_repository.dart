@@ -9,6 +9,7 @@ class ProgressSnapshot {
     required this.bookmarks,
     required this.viewedItems,
     required this.recentItemIds,
+    this.readStories = const {},
     required this.language,
     required this.themeMode,
     this.skin,
@@ -23,6 +24,7 @@ class ProgressSnapshot {
   final Set<String> bookmarks;
   final Set<String> viewedItems;
   final List<String> recentItemIds;
+  final Set<String> readStories;
   final String language;
   final String themeMode;
   final String? skin;
@@ -39,6 +41,7 @@ class ProgressRepository {
   static const _kBookmarks = 'nx_bookmarks_v1';
   static const _kViewed = 'nx_viewed_v1';
   static const _kRecent = 'nx_recent_v1';
+  static const _kReadStories = 'nx_read_stories_v1';
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
   static const _kSkin = 'nx_skin_v2';
@@ -56,6 +59,7 @@ class ProgressRepository {
       bookmarks: (prefs.getStringList(_kBookmarks) ?? const []).toSet(),
       viewedItems: (prefs.getStringList(_kViewed) ?? const []).toSet(),
       recentItemIds: prefs.getStringList(_kRecent) ?? const [],
+      readStories: (prefs.getStringList(_kReadStories) ?? const []).toSet(),
       language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
       skin: prefs.getString(_kSkin) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
@@ -95,6 +99,11 @@ class ProgressRepository {
   Future<void> saveRecent(List<String> recentIds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_kRecent, recentIds);
+  }
+
+  Future<void> saveReadStories(Set<String> readStories) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kReadStories, readStories.toList()..sort());
   }
 
   Future<void> saveLanguage(String language) async {
