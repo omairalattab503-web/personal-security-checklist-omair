@@ -5,6 +5,7 @@ import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/custom_toggle_switch.dart';
 import '../../core/widgets/nexaryx_markdown.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../data/models/bundle_models.dart';
@@ -406,52 +407,48 @@ class _ChecklistItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Checkbox(
+                CustomToggleSwitch(
                   value: completed,
-                  activeColor: accent,
-                  checkColor: Colors.black,
+                  semanticLabel: copy.point,
                   onChanged: ignored
                       ? null
                       : (_) {
                           final wasDone = completed;
-                          HapticFeedback.selectionClick();
                           controller.toggleCompleted(item.id);
                           if (!wasDone) onCelebrate?.call();
                         },
                 ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          copy.point,
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: ignored || completed ? p.sub : p.text,
-                            decoration: ignored || completed ? TextDecoration.lineThrough : null,
-                          ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        copy.point,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: ignored || completed ? p.sub : p.text,
+                          decoration: ignored || completed ? TextDecoration.lineThrough : null,
                         ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            PriorityBadge(priority: item.priority, strings: s, compact: true),
-                            if (ignored)
-                              Text(
-                                s.ignoredTag,
-                                style: TextStyle(color: p.sub, fontSize: 12),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          PriorityBadge(priority: item.priority, strings: s, compact: true),
+                          if (ignored)
+                            Text(
+                              s.ignoredTag,
+                              style: TextStyle(color: p.sub, fontSize: 12),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 BookmarkBounceButton(

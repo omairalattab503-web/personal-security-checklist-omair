@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/custom_toggle_switch.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../data/models/bundle_models.dart';
@@ -273,68 +273,63 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               borderColor: done ? p.essential.withValues(alpha: 0.45) : p.line,
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Checkbox(
+                  CustomToggleSwitch(
                     value: done,
-                    activeColor: p.essential,
+                    semanticLabel: item.copy(c.isAr).point,
                     onChanged: c.isIgnored(item.id)
                         ? null
-                        : (_) {
-                            HapticFeedback.selectionClick();
-                            c.toggleCompleted(item.id);
-                          },
+                        : (_) => c.toggleCompleted(item.id),
                   ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (!viewed) ...[
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(color: p.gold, shape: BoxShape.circle),
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  item.copy(c.isAr).point,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14.5,
-                                    color: done ? p.sub : p.text,
-                                    decoration: done ? TextDecoration.lineThrough : null,
-                                  ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (!viewed) ...[
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(color: p.gold, shape: BoxShape.circle),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: Text(
+                                item.copy(c.isAr).point,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14.5,
+                                  color: done ? p.sub : p.text,
+                                  decoration: done ? TextDecoration.lineThrough : null,
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                section.copy(c.isAr).title,
-                                style: TextStyle(color: grad.first, fontSize: 11.5, fontWeight: FontWeight.w700),
-                              ),
-                              PriorityBadge(priority: item.priority, strings: s, compact: true),
-                              Text(
-                                s.readingTimeMin(readMin),
-                                style: TextStyle(color: p.sub, fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              section.copy(c.isAr).title,
+                              style: TextStyle(color: grad.first, fontSize: 11.5, fontWeight: FontWeight.w700),
+                            ),
+                            PriorityBadge(priority: item.priority, strings: s, compact: true),
+                            Text(
+                              s.readingTimeMin(readMin),
+                              style: TextStyle(color: p.sub, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   BookmarkBounceButton(
