@@ -184,11 +184,12 @@ jobs:
         run: |
           set -euo pipefail
           cd build/release-out
-          CERT_INFO=$(keytool -printcert -jarfile NEXARYX-Security-arm64-v8a.apk || true)
-          if [ -z "$CERT_INFO" ]; then
-            echo "keytool -printcert failed to read APK; checking with apksigner..."
-            APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
             CERT_INFO=$("$APKSIGNER" verify --print-certs NEXARYX-Security-arm64-v8a.apk)
+          else
+            CERT_INFO=$(keytool -printcert -jarfile NEXARYX-Security-arm64-v8a.apk)
           fi
           echo "$CERT_INFO"
           if [ "$REQUIRE_RELEASE_SIGNING" = "true" ]; then
