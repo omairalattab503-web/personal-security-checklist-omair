@@ -115,9 +115,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                                     children: [
                                       Icon(Icons.schedule_rounded, size: 12.5, color: p.sub),
                                       const SizedBox(width: 4),
-                                      Text(
-                                        s.readingTimeMin(readMin),
-                                        style: TextStyle(color: p.sub, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                      Flexible(
+                                        child: Text(
+                                          s.readingTimeMin(readMin),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: p.sub, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -161,13 +165,17 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
                         children: [
                           Icon(Icons.shield_outlined, size: 18, color: p.gold),
                           const SizedBox(width: 7),
-                          Text(
-                            s.safetyRecommendation,
-                            style: TextStyle(
-                              fontFamily: NexaryxTheme.labelFontOf(context),
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.gold,
+                          Expanded(
+                            child: Text(
+                              s.safetyRecommendation,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: NexaryxTheme.labelFontOf(context),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: p.gold,
+                              ),
                             ),
                           ),
                         ],

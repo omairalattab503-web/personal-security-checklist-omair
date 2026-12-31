@@ -574,7 +574,14 @@ class _HomeScreenState extends State<HomeScreen> {
               // Categories Heading
               Row(
                 children: [
-                  Text(s.sectionsHeading, style: Theme.of(context).textTheme.titleLarge),
+                  Flexible(
+                    child: Text(
+                      s.sectionsHeading,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -593,6 +600,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: widget.onOpenChecklistsTab,
                     child: Text(
                       s.fullChecklist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
@@ -715,30 +724,28 @@ class _PriorityBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text),
+        ),
+        const SizedBox(height: 1),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '$done/$total',
+              style: TextStyle(
+                fontSize: 11.5,
+                color: p.sub,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                '$done/$total',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: p.sub,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
         const SizedBox(height: 6),
         ClipRRect(

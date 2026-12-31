@@ -329,7 +329,7 @@ void main() {
       expect(controller.isCompleted(targetHit.item.id), isTrue);
 
       // Return from lesson details to shell
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       // Step 7: Navigate to Profile/Settings & check saved count + toggle dark mode
@@ -498,7 +498,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.textContaining('Auth', findRichText: true).first);
+      final authFinder = find.textContaining('Auth', findRichText: true).first;
+      await tester.tapAt(tester.getTopLeft(authFinder) + const Offset(10, 10));
       await tester.pump();
       expect(tappedRoute, '/checklist/authentication');
 
