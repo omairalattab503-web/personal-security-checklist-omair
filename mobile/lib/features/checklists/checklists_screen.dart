@@ -218,7 +218,6 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
   Widget _buildLessonsList(BuildContext context, List<SearchItemHit> hits) {
     final p = NexaryxPalette.of(context);
-    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
 
@@ -354,7 +353,6 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
   Widget _buildCategoriesList(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
     final c = widget.controller;
     final s = c.strings;
     final sections = c.searchSections(_query);
