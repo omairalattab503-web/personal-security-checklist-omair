@@ -103,23 +103,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   // Top bar
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Row(
                       children: [
-                        const NexaryxLogo(size: 28),
-                        const Spacer(),
+                        const Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: NexaryxLogo(size: 26),
+                            ),
+                          ),
+                        ),
                         TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            minimumSize: const Size(40, 40),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
                           onPressed: widget.controller.toggleLanguage,
                           child: Text(
                             widget.controller.isAr ? 'EN' : 'عربي',
+                            maxLines: 1,
                             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
                           ),
                         ),
                         if (!isLast)
                           TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              minimumSize: const Size(40, 40),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             onPressed: _finish,
                             child: Text(
                               s.skip,
+                              maxLines: 1,
                               style: TextStyle(color: p.sub, fontWeight: FontWeight.w600),
                             ),
                           ),

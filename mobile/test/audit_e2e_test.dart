@@ -275,8 +275,9 @@ void main() {
       );
 
       await tester.pumpWidget(
-        NexaryxApp(controller: controller, animateAmbient: false, skipIntro: true),
+        NexaryxApp(controller: controller, animateAmbient: false, skipIntro: false),
       );
+      await tester.pump(const Duration(milliseconds: 1250));
       await tester.pumpAndSettle();
 
       // Step 1: Complete 4-slide onboarding
@@ -370,7 +371,7 @@ void main() {
       final langLabel = isAr ? 'AR RTL' : 'EN LTR';
       final skin = isAr ? NexaryxSkin.instaLight : NexaryxSkin.instaDark;
 
-      testWidgets('Zero overflow on core screens ($langLabel)', (tester) async {
+      testWidgets('Zero overflow on Onboarding ($langLabel)', (tester) async {
         tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
@@ -385,7 +386,6 @@ void main() {
         await controller.setLanguage(isAr);
         await controller.setSkin(skin);
 
-        // Onboarding
         await tester.pumpWidget(
           wrapResponsive(
             isAr: isAr,
@@ -395,95 +395,86 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'Onboarding overflow ($langLabel)');
+      });
 
-        // Home
-        await tester.pumpWidget(
-          wrapResponsive(
-            isAr: isAr,
-            skin: skin,
-            child: HomeScreen(
-              controller: controller,
-              onOpenChecklistsTab: () {},
-              onOpenSection: (_, {highlightItemId}) {},
-              onOpenLesson: (_, __) {},
-              onOpenArticle: (_) {},
-              onOpenProfileTab: () {},
-            ),
+      testWidgets('Zero overflow on Home, Library, Lesson, Settings & Studio ($langLabel)', (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final repo = ProgressRepository();
+        final controller = AppController(
+          bundle: bundle,
+          repository: repo,
+          initialState: await repo.load(),
+        );
+        await controller.setLanguage(isAr);
+        await controller.setSkin(skin);
+        final failures = <String>[];
+
+        Future<void> check(String name, Widget child) async {
+          await tester.pumpWidget(wrapResponsive(isAr: isAr, skin: skin, child: child));
+          await tester.pumpAndSettle();
+          final ex = tester.takeException();
+          if (ex != null) failures.add('$name: $ex');
+        }
+
+        await check(
+          'Home',
+          HomeScreen(
+            controller: controller,
+            onOpenChecklistsTab: () {},
+            onOpenSection: (_, {highlightItemId}) {},
+            onOpenLesson: (_, __) {},
+            onOpenArticle: (_) {},
+            onOpenProfileTab: () {},
           ),
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'Home overflow ($langLabel)');
-
-        // Checklists Library
-        await tester.pumpWidget(
-          wrapResponsive(
-            isAr: isAr,
-            skin: skin,
-            child: ChecklistsScreen(
-              controller: controller,
-              onOpenSection: (_, {highlightItemId}) {},
-              onOpenLesson: (_, __) {},
-            ),
+        await check(
+          'Checklists',
+          ChecklistsScreen(
+            controller: controller,
+            onOpenSection: (_, {highlightItemId}) {},
+            onOpenLesson: (_, __) {},
           ),
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'Checklists overflow ($langLabel)');
-
-        // Lesson Detail
         final sec = bundle.sections.first;
         final item = sec.checklist.first;
-        await tester.pumpWidget(
-          wrapResponsive(
-            isAr: isAr,
-            skin: skin,
-            child: LessonDetailScreen(
-              controller: controller,
-              section: sec,
-              item: item,
-              onInternalRoute: (_) {},
-            ),
+        await check(
+          'LessonDetail',
+          LessonDetailScreen(
+            controller: controller,
+            section: sec,
+            item: item,
+            onInternalRoute: (_) {},
           ),
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'LessonDetail overflow ($langLabel)');
-
-        // Settings & Profile
-        await tester.pumpWidget(
-          wrapResponsive(
-            isAr: isAr,
-            skin: skin,
-            child: SettingsScreen(
-              controller: controller,
-              onOpenSection: (_, {highlightItemId}) {},
-              onOpenLesson: (_, __) {},
-              onOpenArticle: (_) {},
-            ),
+        await check(
+          'Settings',
+          SettingsScreen(
+            controller: controller,
+            onOpenSection: (_, {highlightItemId}) {},
+            onOpenLesson: (_, __) {},
+            onOpenArticle: (_) {},
           ),
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'Settings overflow ($langLabel)');
-
-        // Theme Studio grids standalone
-        await tester.pumpWidget(
-          wrapResponsive(
-            isAr: isAr,
-            skin: skin,
-            child: Scaffold(
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    ThemeSkinGrid(controller: controller),
-                    const SizedBox(height: 16),
-                    FontStyleGrid(controller: controller),
-                  ],
-                ),
+        await check(
+          'ThemeStudio',
+          Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  ThemeSkinGrid(controller: controller),
+                  const SizedBox(height: 16),
+                  FontStyleGrid(controller: controller),
+                ],
               ),
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'ThemeStudio overflow ($langLabel)');
+        expect(failures, isEmpty, reason: failures.join('\n'));
       });
     }
   });
@@ -503,11 +494,11 @@ void main() {
           );
 
       await tester.pumpWidget(
-        buildMd('Visit [Auth](/checklist/authentication) or [Example](https://example.com).'),
+        buildMd('[Auth](/checklist/authentication)\n\nSee also [Example](https://example.com).'),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.textContaining('Auth', findRichText: true));
+      await tester.tap(find.textContaining('Auth', findRichText: true).first);
       await tester.pump();
       expect(tappedRoute, '/checklist/authentication');
 

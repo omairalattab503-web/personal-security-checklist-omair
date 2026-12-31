@@ -64,7 +64,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const NexaryxLogo(size: 28),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: NexaryxLogo(size: 26),
+        ),
         actions: [
           IconButton(
             tooltip: s.themeStudioTitle,
