@@ -170,7 +170,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.searchStories('', category: StoryCategory.aiDeepfakes).length, 4);
 
-    // Search for Arup
+    // Search for Arup (scroll back up so lazy ListView remounts TextField)
+    final verticalScroll = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    ).first;
+    for (var i = 0; i < 6 && find.byType(TextField).evaluate().isEmpty; i++) {
+      await tester.drag(verticalScroll, const Offset(0, 350));
+      await tester.pumpAndSettle();
+    }
     await tester.enterText(find.byType(TextField), 'Arup');
     await tester.pumpAndSettle();
     expect(find.textContaining('Arup'), findsWidgets);
