@@ -13,6 +13,8 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.1
+  http: ^1.2.2
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

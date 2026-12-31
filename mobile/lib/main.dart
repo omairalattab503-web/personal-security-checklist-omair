@@ -5,6 +5,7 @@ import 'data/models/bundle_models.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/repositories/progress_repository.dart';
 import 'state/app_controller.dart';
+import 'state/update_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +22,17 @@ Future<void> main() async {
     initialState: initialState,
   );
 
-  runApp(NexaryxApp(controller: controller));
+  final updateController = UpdateController(
+    appController: controller,
+    contentRepository: contentRepo,
+  );
+
+  runApp(NexaryxApp(
+    controller: controller,
+    updateController: updateController,
+  ));
+
+  // Automatically checks for content & signed APK updates immediately on launch
+  // and whenever internet connectivity returns.
+  updateController.start();
 }

@@ -1,4 +1,4 @@
-"""Patch generated Flutter Android project files with NEXARYX settings & hardening."""
+"""Patch generated Flutter Android project files with NEXARYX settings, hardening, and auto-updater bridge."""
 
 import pathlib
 import re
@@ -12,10 +12,21 @@ def patch_manifest() -> pathlib.Path:
 
     manifest = manifest_path.read_text(encoding="utf-8")
 
-    if "android.permission.INTERNET" not in manifest:
+    # Permissions needed for online auto-update, reconnect detection, and APK install prompt
+    permissions = [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+    ]
+    missing_perms = [
+        f'    <uses-permission android:name="{perm}"/>'
+        for perm in permissions
+        if perm not in manifest
+    ]
+    if missing_perms:
         manifest = manifest.replace(
             "<application",
-            '    <uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+            "\n".join(missing_perms) + "\n    <application",
             1,
         )
 
@@ -30,6 +41,21 @@ def patch_manifest() -> pathlib.Path:
             manifest = re.sub(rf'{attr}="[^"]*"', f'{attr}="{val}"', manifest, count=1)
         else:
             manifest = manifest.replace("<application", f'<application\n        {attr}="{val}"', 1)
+
+    # Register FileProvider for secure content:// APK installation URIs
+    if "androidx.core.content.FileProvider" not in manifest:
+        provider_xml = textwrap.dedent("""\
+                <provider
+                    android:name="androidx.core.content.FileProvider"
+                    android:authorities="${applicationId}.fileprovider"
+                    android:exported="false"
+                    android:grantUriPermissions="true">
+                    <meta-data
+                        android:name="android.support.FILE_PROVIDER_PATHS"
+                        android:resource="@xml/file_paths" />
+                </provider>
+            </application>""")
+        manifest = manifest.replace("</application>", provider_xml, 1)
 
     if 'android:scheme="https"' not in manifest:
         queries_intents = textwrap.dedent("""\
@@ -58,6 +84,22 @@ def patch_manifest() -> pathlib.Path:
     return manifest_path
 
 
+def write_file_paths() -> pathlib.Path:
+    xml_dir = pathlib.Path("android/app/src/main/res/xml")
+    xml_dir.mkdir(parents=True, exist_ok=True)
+    fp_path = xml_dir / "file_paths.xml"
+    fp_path.write_text(
+        textwrap.dedent("""\
+        <?xml version="1.0" encoding="utf-8"?>
+        <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <cache-path name="updates" path="updates/" />
+        </paths>
+        """),
+        encoding="utf-8",
+    )
+    return fp_path
+
+
 def write_proguard() -> pathlib.Path:
     proguard = pathlib.Path("android/app/proguard-rules.pro")
     proguard.write_text(
@@ -69,6 +111,9 @@ def write_proguard() -> pathlib.Path:
         -keep class io.flutter.view.** { *; }
         -keep class io.flutter.** { *; }
         -keep class io.flutter.plugins.** { *; }
+
+        # FileProvider for secure APK self-update URIs
+        -keep class androidx.core.content.FileProvider { *; }
 
         # Silence unused Play Core warnings
         -dontwarn com.google.android.play.core.**
@@ -117,7 +162,6 @@ def _patch_kts(txt: str) -> str:
         if sc_count == 0:
             raise SystemExit("Failed to locate buildTypes block in build.gradle.kts:\n" + txt)
 
-    # Support both `release {` (Flutter 3.29+/3.50) and `getByName("release") {`
     if "isMinifyEnabled" not in txt:
         release_lines = (
             'signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") '
@@ -129,7 +173,6 @@ def _patch_kts(txt: str) -> str:
             '                "proguard-rules.pro"\n'
             '            )'
         )
-        # Try replacing existing signingConfig inside either release block syntax
         patterns_replace = [
             r'((?:getByName\("release"\)|release)\s*\{[^}]*?)signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
             r'((?:getByName\("release"\)|release)\s*\{[^}]*?)signingConfig\s*=\s*signingConfigs\["debug"\]',
@@ -142,7 +185,6 @@ def _patch_kts(txt: str) -> str:
                 patched = True
                 break
         if not patched:
-            # Fallback: inject right after opening brace of release block inside buildTypes
             txt_new, count = re.subn(
                 r'(buildTypes\s*\{[\s\S]*?(?:getByName\("release"\)|release)\s*\{)',
                 r"\1\n            " + release_lines,
@@ -219,11 +261,159 @@ def patch_gradle() -> pathlib.Path:
     raise SystemExit("No Android app Gradle file found")
 
 
+def patch_main_activity() -> pathlib.Path:
+    kt_files = list(pathlib.Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
+    if not kt_files:
+        kt_files = list(pathlib.Path("android/app/src/main/java").rglob("MainActivity.kt"))
+    if not kt_files:
+        raise SystemExit("MainActivity.kt not found")
+
+    kt_path = kt_files[0]
+    original = kt_path.read_text(encoding="utf-8")
+    pkg_line = original.splitlines()[0].strip()
+    if not pkg_line.startswith("package "):
+        raise SystemExit(f"Unexpected MainActivity.kt package line: {pkg_line}")
+
+    kt_path.write_text(
+        textwrap.dedent(f"""\
+        {pkg_line}
+
+        import android.content.Context
+        import android.content.Intent
+        import android.net.ConnectivityManager
+        import android.net.Network
+        import android.net.NetworkCapabilities
+        import android.net.Uri
+        import android.os.Build
+        import android.os.Handler
+        import android.os.Looper
+        import android.provider.Settings
+        import androidx.core.content.FileProvider
+        import io.flutter.embedding.android.FlutterActivity
+        import io.flutter.embedding.engine.FlutterEngine
+        import io.flutter.plugin.common.EventChannel
+        import io.flutter.plugin.common.MethodChannel
+        import java.io.File
+
+        class MainActivity : FlutterActivity() {{
+            private val updaterChannel = "com.nexaryx.security/updater"
+            private val connectivityChannel = "com.nexaryx.security/connectivity"
+            private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+            override fun configureFlutterEngine(flutterEngine: FlutterEngine) {{
+                super.configureFlutterEngine(flutterEngine)
+                val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+                MethodChannel(messenger, updaterChannel).setMethodCallHandler {{ call, result ->
+                    when (call.method) {{
+                        "getDeviceInfo" -> {{
+                            val updatesDir = File(cacheDir, "updates")
+                            if (!updatesDir.exists()) updatesDir.mkdirs()
+                            result.success(
+                                mapOf(
+                                    "abis" to Build.SUPPORTED_ABIS.toList(),
+                                    "cacheDir" to updatesDir.absolutePath,
+                                    "sdkInt" to Build.VERSION.SDK_INT
+                                )
+                            )
+                        }}
+                        "canRequestPackageInstalls" -> {{
+                            val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                                packageManager.canRequestPackageInstalls()
+                            result.success(allowed)
+                        }}
+                        "openInstallPermissionSettings" -> {{
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName")
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                startActivity(intent)
+                            }}
+                            result.success(true)
+                        }}
+                        "installApk" -> {{
+                            val path = call.argument<String>("path")
+                            if (path.isNullOrBlank()) {{
+                                result.error("INVALID_PATH", "APK path is empty", null)
+                                return@setMethodCallHandler
+                            }}
+                            try {{
+                                val updatesRoot = File(cacheDir, "updates").canonicalFile
+                                val apkFile = File(path).canonicalFile
+                                if (!apkFile.exists() || !apkFile.path.startsWith(updatesRoot.path + File.separator)) {{
+                                    result.error("INVALID_FILE", "APK file is missing or outside cache", null)
+                                    return@setMethodCallHandler
+                                }}
+                                val uri = FileProvider.getUriForFile(
+                                    this,
+                                    "$packageName.fileprovider",
+                                    apkFile
+                                )
+                                val intent = Intent(Intent.ACTION_VIEW).apply {{
+                                    setDataAndType(uri, "application/vnd.android.package-archive")
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }}
+                                startActivity(intent)
+                                result.success(true)
+                            }} catch (e: Exception) {{
+                                result.error("INSTALL_ERROR", e.message, null)
+                            }}
+                        }}
+                        else -> result.notImplemented()
+                    }}
+                }}
+
+                EventChannel(messenger, connectivityChannel).setStreamHandler(
+                    object : EventChannel.StreamHandler {{
+                        override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {{
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || events == null) return
+                            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+                            val mainHandler = Handler(Looper.getMainLooper())
+                            val callback = object : ConnectivityManager.NetworkCallback() {{
+                                override fun onAvailable(network: Network) {{
+                                    val caps = cm.getNetworkCapabilities(network)
+                                    if (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) {{
+                                        mainHandler.post {{ events.success(true) }}
+                                    }}
+                                }}
+                            }}
+                            networkCallback = callback
+                            try {{
+                                cm.registerDefaultNetworkCallback(callback)
+                            }} catch (_: Exception) {{
+                            }}
+                        }}
+
+                        override fun onCancel(arguments: Any?) {{
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+                            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+                            networkCallback?.let {{
+                                try {{
+                                    cm.unregisterNetworkCallback(it)
+                                }} catch (_: Exception) {{
+                                }}
+                            }}
+                            networkCallback = null
+                        }}
+                    }}
+                )
+            }}
+        }}
+        """),
+        encoding="utf-8",
+    )
+    return kt_path
+
+
 def main() -> None:
     manifest = patch_manifest()
+    file_paths = write_file_paths()
     proguard = write_proguard()
     gradle = patch_gradle()
-    print(f"Configured Android successfully: {manifest}, {proguard}, {gradle}")
+    activity = patch_main_activity()
+    print(f"Configured Android successfully: {manifest}, {file_paths}, {proguard}, {gradle}, {activity}")
 
 
 if __name__ == "__main__":

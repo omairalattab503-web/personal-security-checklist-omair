@@ -7,24 +7,26 @@ import '../../core/utils/link_launcher.dart';
 import '../../data/models/bundle_models.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
+import '../../state/update_controller.dart';
 import 'developer_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.controller,
+    this.updateController,
     required this.onOpenSection,
     required this.onOpenArticle,
   });
 
   final AppController controller;
+  final UpdateController? updateController;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(GuideArticle article) onOpenArticle;
 
   static const _repoUrl = 'https://github.com/omairalattab503-web/personal-security-checklist-omair';
   static const _latestReleaseUrl =
       'https://github.com/omairalattab503-web/personal-security-checklist-omair/releases/latest';
-  static const _appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
   void _showBookmarksSheet(BuildContext context) {
     final p = NexaryxPalette.of(context);
@@ -382,14 +384,23 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(),
+                SwitchListTile(
+                  secondary: Icon(Icons.autorenew_rounded, color: p.gold),
+                  title: Text(s.autoUpdateTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text(s.autoUpdateSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
+                  value: controller.autoUpdateEnabled,
+                  onChanged: controller.setAutoUpdateEnabled,
+                ),
+                const Divider(),
+                _UpdateCheckTile(
+                  controller: controller,
+                  updateController: updateController,
+                  latestReleaseUrl: _latestReleaseUrl,
+                ),
+                const Divider(),
                 ListTile(
-                  leading: Icon(Icons.system_update_rounded, color: p.gold),
-                  title: Text(s.checkUpdates, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(s.checkUpdatesSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
-                  trailing: Icon(
-                    controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                    color: p.sub,
-                  ),
+                  leading: Icon(Icons.open_in_new_rounded, color: p.sub, size: 20),
+                  title: Text(s.openReleasesPage, style: const TextStyle(fontWeight: FontWeight.w500)),
                   onTap: () async {
                     final ok = await LinkLauncher.openExternal(_latestReleaseUrl);
                     if (!ok && context.mounted) {
@@ -444,12 +455,98 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'NEXARYX · ${s.versionLabel} $_appVersion',
+              'NEXARYX · ${s.versionLabel} ${UpdateController.currentVersion} (${UpdateController.currentBuildNumber})',
               style: TextStyle(color: p.sub, fontSize: 12),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _UpdateCheckTile extends StatelessWidget {
+  const _UpdateCheckTile({
+    required this.controller,
+    required this.updateController,
+    required this.latestReleaseUrl,
+  });
+
+  final AppController controller;
+  final UpdateController? updateController;
+  final String latestReleaseUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    final s = controller.strings;
+    final uc = updateController;
+
+    if (uc == null) {
+      return ListTile(
+        leading: Icon(Icons.system_update_rounded, color: p.gold),
+        title: Text(s.checkUpdates, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(s.checkUpdatesSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
+        onTap: () => LinkLauncher.openExternal(latestReleaseUrl),
+      );
+    }
+
+    return ListenableBuilder(
+      listenable: uc,
+      builder: (context, _) {
+        final pct = (uc.downloadProgress * 100).round();
+        final subtitle = switch (uc.status) {
+          UpdateStatus.checking => s.checkingUpdates,
+          UpdateStatus.upToDate => s.upToDate,
+          UpdateStatus.available => s.updateAvailable(uc.manifest?.version ?? ''),
+          UpdateStatus.downloading => s.downloadingUpdate(pct),
+          UpdateStatus.readyToInstall => s.updateReady,
+          UpdateStatus.awaitingPermission => s.allowInstallSubtitle,
+          UpdateStatus.error => s.updateError,
+          UpdateStatus.idle => s.checkUpdatesSubtitle,
+        };
+
+        final trailing = uc.status == UpdateStatus.checking || uc.status == UpdateStatus.downloading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  value: uc.status == UpdateStatus.downloading && uc.downloadProgress > 0
+                      ? uc.downloadProgress
+                      : null,
+                ),
+              )
+            : Icon(
+                controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                color: p.sub,
+              );
+
+        return ListTile(
+          leading: Icon(Icons.system_update_rounded, color: p.gold),
+          title: Text(s.checkUpdates, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(subtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
+          trailing: trailing,
+          onTap: () {
+            switch (uc.status) {
+              case UpdateStatus.readyToInstall:
+                uc.installDownloadedApk();
+              case UpdateStatus.awaitingPermission:
+                uc.openInstallPermissionSettings();
+              case UpdateStatus.available:
+                if (uc.manifest != null) {
+                  uc.downloadAndInstall(uc.manifest!);
+                } else {
+                  uc.checkForUpdates(automatic: false);
+                }
+              case UpdateStatus.checking || UpdateStatus.downloading:
+                break;
+              case UpdateStatus.idle || UpdateStatus.upToDate || UpdateStatus.error:
+                uc.checkForUpdates(automatic: false);
+            }
+          },
+        );
+      },
     );
   }
 }

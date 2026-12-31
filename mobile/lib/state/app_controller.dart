@@ -7,17 +7,19 @@ import '../data/repositories/progress_repository.dart';
 
 class AppController extends ChangeNotifier {
   AppController({
-    required this.bundle,
+    required NexaryxBundle bundle,
     required ProgressRepository repository,
     required ProgressSnapshot initialState,
-  })  : _repository = repository,
+  })  : _bundle = bundle,
+        _repository = repository,
         _completed = Map<String, bool>.from(initialState.completed),
         _ignored = Map<String, bool>.from(initialState.ignored),
         _bookmarks = Set<String>.from(initialState.bookmarks),
         _isAr = initialState.language != 'en',
-        _themeMode = _parseThemeMode(initialState.themeMode);
+        _themeMode = _parseThemeMode(initialState.themeMode),
+        _autoUpdateEnabled = initialState.autoUpdateEnabled;
 
-  final NexaryxBundle bundle;
+  NexaryxBundle _bundle;
   final ProgressRepository _repository;
 
   final Map<String, bool> _completed;
@@ -25,16 +27,34 @@ class AppController extends ChangeNotifier {
   final Set<String> _bookmarks;
   bool _isAr;
   ThemeMode _themeMode;
+  bool _autoUpdateEnabled;
 
+  NexaryxBundle get bundle => _bundle;
   bool get isAr => _isAr;
   Locale get locale => Locale(_isAr ? 'ar' : 'en');
   ThemeMode get themeMode => _themeMode;
+  bool get autoUpdateEnabled => _autoUpdateEnabled;
   AppStrings get strings => AppStrings(_isAr);
 
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
 
   static String itemBookmarkKey(String itemId) => 'item:$itemId';
   static String articleBookmarkKey(String slug) => 'article:$slug';
+
+  /// Seamlessly hot-swaps updated checklist & article content while keeping
+  /// all local progress, ignored flags, and bookmarks intact.
+  void applyUpdatedBundle(NexaryxBundle next) {
+    if (next.sections.isEmpty || next.totalItems == 0) return;
+    _bundle = next;
+    notifyListeners();
+  }
+
+  Future<void> setAutoUpdateEnabled(bool enabled) async {
+    if (_autoUpdateEnabled == enabled) return;
+    _autoUpdateEnabled = enabled;
+    notifyListeners();
+    await _repository.saveAutoUpdateEnabled(enabled);
+  }
 
   bool isIgnored(String itemId) => _ignored[itemId] == true;
   bool isCompleted(String itemId) => !isIgnored(itemId) && _completed[itemId] == true;
@@ -57,12 +77,12 @@ class AppController extends ChangeNotifier {
   }
 
   ProgressStats get overallStats =>
-      computeStats(bundle.sections.expand((s) => s.checklist));
+      computeStats(_bundle.sections.expand((s) => s.checklist));
 
   ProgressStats priorityStats(String priority) {
     final target = priority.toLowerCase();
     return computeStats(
-      bundle.sections
+      _bundle.sections
           .expand((s) => s.checklist)
           .where((i) => i.priority.toLowerCase() == target),
     );
@@ -70,11 +90,9 @@ class AppController extends ChangeNotifier {
 
   ProgressStats sectionStats(SecuritySection section) => computeStats(section.checklist);
 
-  /// Returns the first incomplete, non-ignored Essential item (falling back to
-  /// Optional then Advanced).
   RecommendedStep? get nextRecommendedStep {
     for (final rank in [0, 1, 2, 3]) {
-      for (final section in bundle.sections) {
+      for (final section in _bundle.sections) {
         for (final item in section.checklist) {
           if (item.priorityRank == rank && !isIgnored(item.id) && !isCompleted(item.id)) {
             return RecommendedStep(section: section, item: item);
@@ -87,8 +105,8 @@ class AppController extends ChangeNotifier {
 
   List<SecuritySection> searchSections(String rawQuery) {
     final q = normalizeSearch(rawQuery);
-    if (q.isEmpty) return bundle.sections;
-    return bundle.sections.where((section) {
+    if (q.isEmpty) return _bundle.sections;
+    return _bundle.sections.where((section) {
       final hay = normalizeSearch([
         section.ar.title,
         section.ar.description,
@@ -104,7 +122,7 @@ class AppController extends ChangeNotifier {
     final q = normalizeSearch(rawQuery);
     if (q.isEmpty) return const [];
     final hits = <SearchItemHit>[];
-    for (final section in bundle.sections) {
+    for (final section in _bundle.sections) {
       for (final item in section.checklist) {
         final hay = normalizeSearch([
           item.ar.point,
@@ -125,7 +143,7 @@ class AppController extends ChangeNotifier {
 
   List<SearchItemHit> get bookmarkedItems {
     final hits = <SearchItemHit>[];
-    for (final section in bundle.sections) {
+    for (final section in _bundle.sections) {
       for (final item in section.checklist) {
         if (isItemBookmarked(item.id)) {
           hits.add(SearchItemHit(section: section, item: item));
@@ -135,7 +153,7 @@ class AppController extends ChangeNotifier {
     return hits;
   }
 
-  List<GuideArticle> get bookmarkedArticles => bundle.articles
+  List<GuideArticle> get bookmarkedArticles => _bundle.articles
       .where((a) => isArticleBookmarked(a.slug))
       .toList(growable: false);
 

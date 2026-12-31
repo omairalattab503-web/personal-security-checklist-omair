@@ -149,11 +149,36 @@ class AppStrings {
   String get developerSubtitle => t('م. عمير العطاب — مهندس أمن سيبراني', 'Omair Alattab — Cybersecurity Engineer');
   String get creditsLicenses => t('الحقوق والتراخيص', 'Credits & licenses');
   String get versionLabel => t('الإصدار', 'Version');
+  String get autoUpdateTitle => t('التحديث التلقائي عند الاتصال', 'Auto-update when online');
+  String get autoUpdateSubtitle => t(
+        'تنزيل أحدث التوصيات والإصدارات الموقّعة تلقائيًا فور اتصال الهاتف بالإنترنت',
+        'Automatically fetch updated checklists and signed APKs when online',
+      );
   String get checkUpdates => t('التحقق من التحديثات', 'Check for updates');
   String get checkUpdatesSubtitle => t(
-        'فتح أحدث إصدار موقّع على GitHub للتحديث المباشر',
-        'Open latest signed GitHub release for in-place updates',
+        'فحص آخر إصدار موقّع ومحتوى القوائم الآن',
+        'Check latest signed release and checklist content now',
       );
+  String get checkingUpdates => t('جارٍ التحقق من التحديثات…', 'Checking for updates…');
+  String get upToDate => t('أنت على أحدث إصدار', 'You are on the latest version');
+  String get updateError => t('تعذّر التحقق من التحديث حاليًا', 'Could not check for updates right now');
+  String updateAvailable(String v) => isAr ? 'يتوفر تحديث جديد: v$v' : 'New update available: v$v';
+  String downloadingUpdate(int pct) =>
+      isAr ? 'جارٍ تنزيل التحديث تلقائيًا ($pct٪)…' : 'Downloading update ($pct%)…';
+  String get updateReady => t('التحديث جاهز للتثبيت المباشر', 'Update ready to install');
+  String get installNow => t('تثبيت الآن', 'Install now');
+  String get downloadAndInstall => t('تنزيل وتثبيت', 'Download & install');
+  String get allowInstallTitle => t('اسمح بتثبيت التحديثات لهذا التطبيق', 'Allow updates from this app');
+  String get allowInstallSubtitle => t(
+        'إذن لمرة واحدة من إعدادات Android ليُثبّت التحديث فوق النسخة الحالية',
+        'One-time Android permission so updates install in place',
+      );
+  String get allowPermissionBtn => t('تفعيل الإذن', 'Allow');
+  String get contentSyncedSnack => t(
+        'تم تحديث القوائم والمقالات تلقائيًا إلى أحدث نسخة',
+        'Checklists & articles updated automatically',
+      );
+  String get openReleasesPage => t('فتح صفحة الإصدارات على GitHub', 'Open GitHub Releases page');
   String get openLinkFailed => t('تعذّر فتح الرابط على هذا الجهاز.', 'Could not open link on this device.');
   String get githubRepo => t('مستودع المشروع على GitHub', 'Project repository on GitHub');
 

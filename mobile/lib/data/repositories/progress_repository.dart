@@ -9,6 +9,7 @@ class ProgressSnapshot {
     required this.bookmarks,
     required this.language,
     required this.themeMode,
+    this.autoUpdateEnabled = true,
   });
 
   final Map<String, bool> completed;
@@ -16,6 +17,7 @@ class ProgressSnapshot {
   final Set<String> bookmarks;
   final String language;
   final String themeMode;
+  final bool autoUpdateEnabled;
 }
 
 /// Local-only persistence using SharedPreferences (no tracking or cloud sync).
@@ -25,6 +27,7 @@ class ProgressRepository {
   static const _kBookmarks = 'nx_bookmarks_v1';
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
+  static const _kAutoUpdate = 'nx_auto_update_v1';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -38,6 +41,7 @@ class ProgressRepository {
         'system' => 'system',
         _ => 'dark',
       },
+      autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
     );
   }
 
@@ -70,6 +74,11 @@ class ProgressRepository {
   Future<void> saveThemeMode(String themeMode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kTheme, themeMode);
+  }
+
+  Future<void> saveAutoUpdateEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kAutoUpdate, enabled);
   }
 
   Map<String, bool> _readBoolMap(String? raw) {
