@@ -58,8 +58,9 @@ void main() {
     final verticalScroll = find.byWidgetPredicate(
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
     ).first;
-    await tester.scrollUntilVisible(find.text(text), 300, scrollable: verticalScroll);
-    await Scrollable.ensureVisible(tester.element(find.text(text)), alignment: 0.5);
+    final finder = find.text(text).first;
+    await tester.scrollUntilVisible(finder, 300, scrollable: verticalScroll);
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
     await tester.pumpAndSettle();
   }
 
@@ -258,7 +259,7 @@ void main() {
       for (final cat in developerServiceCategories.skip(1)) {
         final title = cat.title(isAr);
         await scrollToText(tester, title);
-        await tester.tap(find.text(title));
+        await tester.tap(find.text(title).first);
         await tester.pumpAndSettle();
       }
       expect(tester.takeException(), isNull, reason: 'Overflow in $label');
