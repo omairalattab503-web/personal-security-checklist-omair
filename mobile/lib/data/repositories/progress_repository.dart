@@ -9,6 +9,7 @@ class ProgressSnapshot {
     required this.bookmarks,
     required this.language,
     required this.themeMode,
+    this.skin,
     this.autoUpdateEnabled = true,
   });
 
@@ -17,6 +18,7 @@ class ProgressSnapshot {
   final Set<String> bookmarks;
   final String language;
   final String themeMode;
+  final String? skin;
   final bool autoUpdateEnabled;
 }
 
@@ -27,20 +29,23 @@ class ProgressRepository {
   static const _kBookmarks = 'nx_bookmarks_v1';
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
+  static const _kSkin = 'nx_skin_v1';
   static const _kAutoUpdate = 'nx_auto_update_v1';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
+    final themeMode = switch (prefs.getString(_kTheme)) {
+      'light' => 'light',
+      'system' => 'system',
+      _ => 'dark',
+    };
     return ProgressSnapshot(
       completed: _readBoolMap(prefs.getString(_kCompleted)),
       ignored: _readBoolMap(prefs.getString(_kIgnored)),
       bookmarks: (prefs.getStringList(_kBookmarks) ?? const []).toSet(),
       language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
-      themeMode: switch (prefs.getString(_kTheme)) {
-        'light' => 'light',
-        'system' => 'system',
-        _ => 'dark',
-      },
+      themeMode: themeMode,
+      skin: prefs.getString(_kSkin) ?? (themeMode == 'light' ? 'rosePearl' : 'obsidianGold'),
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
     );
   }
@@ -74,6 +79,11 @@ class ProgressRepository {
   Future<void> saveThemeMode(String themeMode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kTheme, themeMode);
+  }
+
+  Future<void> saveSkin(String skin) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kSkin, skin);
   }
 
   Future<void> saveAutoUpdateEnabled(bool enabled) async {

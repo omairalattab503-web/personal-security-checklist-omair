@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexaryx_security/core/l10n/app_strings.dart';
+import 'package:nexaryx_security/core/theme/nexaryx_colors.dart';
 import 'package:nexaryx_security/data/models/bundle_models.dart';
 import 'package:nexaryx_security/data/models/user_state.dart';
 import 'package:nexaryx_security/data/repositories/progress_repository.dart';
@@ -102,7 +103,7 @@ void main() {
     expect(BackupCodec.tryDecode('{"app":"nexaryx-security"}'), isNull);
   });
 
-  test('AppController switches language and themeMode properly', () async {
+  test('AppController switches language, skins, and computes security rank', () async {
     final repo = ProgressRepository();
     final controller = AppController(
       bundle: bundle,
@@ -111,13 +112,28 @@ void main() {
     );
 
     expect(controller.isAr, isTrue);
-    expect(controller.themeMode, ThemeMode.dark);
+    expect(controller.skin, NexaryxSkin.obsidianGold);
+    expect(controller.securityRankIndex, 0);
 
     await controller.setLanguage(false);
-    await controller.setThemeMode(ThemeMode.light);
+    await controller.setSkin(NexaryxSkin.auroraViolet);
+    expect(controller.skin, NexaryxSkin.auroraViolet);
+    expect(controller.themeMode, ThemeMode.dark);
+
+    await controller.setSkin(NexaryxSkin.rosePearl);
+    expect(controller.skin, NexaryxSkin.rosePearl);
+    expect(controller.themeMode, ThemeMode.light);
+
+    await controller.toggleQuickTheme();
+    expect(controller.skin, NexaryxSkin.auroraViolet);
+
+    await controller.setSkin(NexaryxSkin.cyberEmerald);
+    expect(controller.skin, NexaryxSkin.cyberEmerald);
 
     expect(controller.isAr, isFalse);
-    expect(controller.themeMode, ThemeMode.light);
     expect(controller.strings.tabHome, 'Home');
+
+    final snapshot = await repo.load();
+    expect(snapshot.skin, 'cyberEmerald');
   });
 }

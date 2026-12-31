@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
 
@@ -22,6 +23,14 @@ class ArticlesScreen extends StatefulWidget {
 class _ArticlesScreenState extends State<ArticlesScreen> {
   bool _savedOnly = false;
 
+  static const _articleGradients = [
+    [Color(0xFF8B5CF6), Color(0xFFD946EF)],
+    [Color(0xFFF59E0B), Color(0xFFFB7185)],
+    [Color(0xFF0EA5E9), Color(0xFF2DD4BF)],
+    [Color(0xFFEC4899), Color(0xFFF97316)],
+    [Color(0xFF10B981), Color(0xFF38BDF8)],
+  ];
+
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
@@ -32,7 +41,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.articlesTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 108),
         children: [
           Text(s.articlesSubtitle, style: TextStyle(color: p.sub, fontSize: 14)),
           const SizedBox(height: 12),
@@ -66,18 +75,22 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               ),
             )
           else
-            for (final article in articles) ...[
-              _ArticleCard(
-                article: article,
-                isAr: c.isAr,
-                bookmarked: c.isArticleBookmarked(article.slug),
-                warningLabel: s.warningLabel,
-                summaryLabel: s.arabicSummaryNote,
-                onTap: () => widget.onOpenArticle(article),
-                onToggleBookmark: () {
-                  HapticFeedback.selectionClick();
-                  c.toggleArticleBookmark(article.slug);
-                },
+            for (var i = 0; i < articles.length; i++) ...[
+              StaggeredEntrance(
+                index: i,
+                child: _ArticleCard(
+                  article: articles[i],
+                  colors: _articleGradients[i % _articleGradients.length],
+                  isAr: c.isAr,
+                  bookmarked: c.isArticleBookmarked(articles[i].slug),
+                  warningLabel: s.warningLabel,
+                  summaryLabel: s.arabicSummaryNote,
+                  onTap: () => widget.onOpenArticle(articles[i]),
+                  onToggleBookmark: () {
+                    HapticFeedback.selectionClick();
+                    c.toggleArticleBookmark(articles[i].slug);
+                  },
+                ),
               ),
               const SizedBox(height: 12),
             ],
@@ -90,6 +103,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
 class _ArticleCard extends StatelessWidget {
   const _ArticleCard({
     required this.article,
+    required this.colors,
     required this.isAr,
     required this.bookmarked,
     required this.warningLabel,
@@ -99,6 +113,7 @@ class _ArticleCard extends StatelessWidget {
   });
 
   final GuideArticle article;
+  final List<Color> colors;
   final bool isAr;
   final bool bookmarked;
   final String warningLabel;
@@ -111,8 +126,7 @@ class _ArticleCard extends StatelessWidget {
     final p = NexaryxPalette.of(context);
     final copy = article.copy(isAr);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
+    return ScaleTap(
       onTap: onTap,
       child: Card(
         child: Padding(
@@ -122,15 +136,11 @@ class _ArticleCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: p.tint,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: p.stroke),
-                    ),
-                    child: Icon(Icons.menu_book_rounded, color: p.gold, size: 21),
+                  GradientMedallion(
+                    icon: Icons.menu_book_rounded,
+                    colors: colors,
+                    size: 44,
+                    iconSize: 21,
                   ),
                   const Spacer(),
                   IconButton(
@@ -142,7 +152,7 @@ class _ArticleCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(copy.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 17)),
               const SizedBox(height: 6),
               Text(
@@ -156,7 +166,7 @@ class _ArticleCard extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     if (isAr && article.summary)
-                      _MetaPill(label: summaryLabel, color: p.gold),
+                      _MetaPill(label: summaryLabel, color: colors.first),
                     if (copy.warning.isNotEmpty)
                       _MetaPill(label: warningLabel, color: p.optional, icon: Icons.warning_amber_rounded),
                   ],

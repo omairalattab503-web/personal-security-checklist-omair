@@ -4,13 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexaryx_security/app.dart';
+import 'package:nexaryx_security/core/theme/nexaryx_colors.dart';
 import 'package:nexaryx_security/data/models/bundle_models.dart';
 import 'package:nexaryx_security/data/repositories/progress_repository.dart';
 import 'package:nexaryx_security/state/app_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('App boots in Arabic RTL, switches language, searches and opens articles', (tester) async {
+  testWidgets('App boots in Arabic RTL, switches skins/language, searches and opens articles', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final raw = File('assets/data/nexaryx_bundle.json').readAsStringSync();
     final bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
@@ -21,12 +22,28 @@ void main() {
       initialState: await repo.load(),
     );
 
-    await tester.pumpWidget(NexaryxApp(controller: controller));
+    await tester.pumpWidget(NexaryxApp(controller: controller, animateAmbient: false));
     await tester.pumpAndSettle();
 
-    // Default Arabic RTL home view
+    // Default Arabic RTL home view with security rank
     expect(find.text('NEXARYX'), findsOneWidget);
     expect(find.text('تقدّمك العام'), findsOneWidget);
+    expect(find.text('بداية الرحلة'), findsOneWidget);
+
+    // Open Theme Studio bottom sheet and switch to Rose Pearl & Aurora Violet
+    await tester.tap(find.byTooltip('اختر طابعك'));
+    await tester.pumpAndSettle();
+    expect(find.text('أورورا بنفسجي'), findsOneWidget);
+    expect(find.text('روز بيرل'), findsOneWidget);
+    expect(find.text('زمردي رقمي'), findsOneWidget);
+    await tester.tap(find.text('أورورا بنفسجي'));
+    await tester.pumpAndSettle();
+    expect(controller.skin, NexaryxSkin.auroraViolet);
+    await tester.tap(find.text('روز بيرل'));
+    await tester.pumpAndSettle();
+    expect(controller.skin, NexaryxSkin.rosePearl);
+    Navigator.of(tester.element(find.text('أورورا بنفسجي'))).pop();
+    await tester.pumpAndSettle();
 
     // Toggle to English
     await tester.tap(find.text('EN'));

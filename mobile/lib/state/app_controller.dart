@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
+import '../core/theme/nexaryx_colors.dart';
 import '../data/models/bundle_models.dart';
 import '../data/models/user_state.dart';
 import '../data/repositories/progress_repository.dart';
@@ -17,6 +18,10 @@ class AppController extends ChangeNotifier {
         _bookmarks = Set<String>.from(initialState.bookmarks),
         _isAr = initialState.language != 'en',
         _themeMode = _parseThemeMode(initialState.themeMode),
+        _skin = NexaryxSkin.fromName(initialState.skin),
+        _lastDarkSkin = NexaryxSkin.fromName(initialState.skin).isLight
+            ? NexaryxSkin.obsidianGold
+            : NexaryxSkin.fromName(initialState.skin),
         _autoUpdateEnabled = initialState.autoUpdateEnabled;
 
   NexaryxBundle _bundle;
@@ -27,14 +32,27 @@ class AppController extends ChangeNotifier {
   final Set<String> _bookmarks;
   bool _isAr;
   ThemeMode _themeMode;
+  NexaryxSkin _skin;
+  NexaryxSkin _lastDarkSkin;
   bool _autoUpdateEnabled;
 
   NexaryxBundle get bundle => _bundle;
   bool get isAr => _isAr;
   Locale get locale => Locale(_isAr ? 'ar' : 'en');
   ThemeMode get themeMode => _themeMode;
+  NexaryxSkin get skin => _skin;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
   AppStrings get strings => AppStrings(_isAr);
+
+  /// Gamified security rank index (0..4) derived from overall completion percentage.
+  int get securityRankIndex {
+    final pct = overallStats.percent;
+    if (pct >= 90) return 4;
+    if (pct >= 65) return 3;
+    if (pct >= 40) return 2;
+    if (pct >= 15) return 1;
+    return 0;
+  }
 
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
 
@@ -166,15 +184,34 @@ class AppController extends ChangeNotifier {
     await _repository.saveLanguage(arabic ? 'ar' : 'en');
   }
 
+  Future<void> setSkin(NexaryxSkin next) async {
+    if (_skin == next) return;
+    _skin = next;
+    if (!next.isLight) _lastDarkSkin = next;
+    _themeMode = next.isLight ? ThemeMode.light : ThemeMode.dark;
+    notifyListeners();
+    await Future.wait([
+      _repository.saveSkin(next.name),
+      _repository.saveThemeMode(_themeModeName(_themeMode)),
+    ]);
+  }
+
   Future<void> toggleQuickTheme() {
-    return setThemeMode(_themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
+    return setSkin(_skin.isLight ? _lastDarkSkin : NexaryxSkin.rosePearl);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    if (_themeMode == mode) return;
     _themeMode = mode;
+    if (mode == ThemeMode.light) {
+      _skin = NexaryxSkin.rosePearl;
+    } else if (mode == ThemeMode.dark && _skin.isLight) {
+      _skin = _lastDarkSkin;
+    }
     notifyListeners();
-    await _repository.saveThemeMode(_themeModeName(mode));
+    await Future.wait([
+      _repository.saveThemeMode(_themeModeName(mode)),
+      _repository.saveSkin(_skin.name),
+    ]);
   }
 
   Future<void> toggleCompleted(String itemId) async {
@@ -235,6 +272,7 @@ class AppController extends ChangeNotifier {
         bookmarks: _bookmarks,
         language: _isAr ? 'ar' : 'en',
         themeMode: _themeModeName(_themeMode),
+        skin: _skin.name,
       ),
     );
   }
@@ -253,6 +291,10 @@ class AppController extends ChangeNotifier {
       ..addAll(payload.bookmarks);
     _isAr = payload.language != 'en';
     _themeMode = _parseThemeMode(payload.themeMode);
+    if (payload.skin != null) {
+      _skin = NexaryxSkin.fromName(payload.skin);
+      if (!_skin.isLight) _lastDarkSkin = _skin;
+    }
     notifyListeners();
     await Future.wait([
       _repository.saveCompleted(_completed),
@@ -260,6 +302,7 @@ class AppController extends ChangeNotifier {
       _repository.saveBookmarks(_bookmarks),
       _repository.saveLanguage(payload.language),
       _repository.saveThemeMode(payload.themeMode),
+      _repository.saveSkin(_skin.name),
     ]);
     return true;
   }

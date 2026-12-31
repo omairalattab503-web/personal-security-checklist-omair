@@ -5,10 +5,12 @@ import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
 import '../../data/models/bundle_models.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import 'developer_screen.dart';
+import 'theme_studio.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -240,7 +242,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
         children: [
           // Privacy banner
           Card(
@@ -272,7 +274,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Language & Theme card
+          // Language & Theme Studio card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -289,18 +291,30 @@ class SettingsScreen extends StatelessWidget {
                     selected: {controller.isAr},
                     onSelectionChanged: (sel) => controller.setLanguage(sel.first),
                   ),
-                  const SizedBox(height: 18),
-                  Text(s.theme, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 10),
-                  SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(value: ThemeMode.dark, label: Text(s.themeDark)),
-                      ButtonSegment(value: ThemeMode.light, label: Text(s.themeLight)),
-                      ButtonSegment(value: ThemeMode.system, label: Text(s.themeSystem)),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      GradientMedallion(
+                        icon: Icons.palette_rounded,
+                        colors: [p.gold, p.accentSecondary],
+                        size: 32,
+                        iconSize: 17,
+                        radius: 10,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.themeStudioTitle, style: Theme.of(context).textTheme.titleSmall),
+                            Text(s.themeStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 11.5)),
+                          ],
+                        ),
+                      ),
                     ],
-                    selected: {controller.themeMode},
-                    onSelectionChanged: (sel) => controller.setThemeMode(sel.first),
                   ),
+                  const SizedBox(height: 12),
+                  ThemeSkinGrid(controller: controller),
                 ],
               ),
             ),

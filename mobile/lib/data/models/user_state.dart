@@ -43,6 +43,7 @@ class BackupPayload {
     required this.bookmarks,
     required this.language,
     required this.themeMode,
+    this.skin,
   });
 
   final Map<String, bool> completed;
@@ -50,6 +51,7 @@ class BackupPayload {
   final Set<String> bookmarks;
   final String language;
   final String themeMode;
+  final String? skin;
 }
 
 /// Validates and serializes NEXARYX user progress backups (JSON).
@@ -62,6 +64,7 @@ class BackupCodec {
       'version': 1,
       'language': payload.language,
       'themeMode': payload.themeMode,
+      if (payload.skin != null) 'skin': payload.skin,
       'completed': payload.completed.entries
           .where((e) => e.value)
           .map((e) => e.key)
@@ -142,6 +145,7 @@ class BackupCodec {
         bookmarks: bookmarks,
         language: lang,
         themeMode: theme,
+        skin: decoded['skin'] is String ? decoded['skin'] as String : null,
       );
     } catch (_) {
       return null;

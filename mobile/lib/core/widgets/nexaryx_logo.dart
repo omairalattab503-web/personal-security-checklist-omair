@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nexaryx_colors.dart';
 
-/// Geometric NEXARYX shield mark + optional wordmark.
+/// Geometric NEXARYX shield mark + optional dual-tone wordmark.
 class NexaryxLogo extends StatelessWidget {
   const NexaryxLogo({super.key, this.size = 28, this.showWordmark = true});
 
@@ -19,7 +19,7 @@ class NexaryxLogo extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size(size, size * 0.88),
-            painter: _NexaryxMarkPainter(p.gold, p.goldBright),
+            painter: _NexaryxMarkPainter(p.gold, p.goldBright, p.accentSecondary),
           ),
           if (showWordmark) ...[
             const SizedBox(width: 9),
@@ -40,10 +40,11 @@ class NexaryxLogo extends StatelessWidget {
 }
 
 class _NexaryxMarkPainter extends CustomPainter {
-  const _NexaryxMarkPainter(this.gold, this.goldBright);
+  const _NexaryxMarkPainter(this.gold, this.goldBright, this.accentSecondary);
 
   final Color gold;
   final Color goldBright;
+  final Color accentSecondary;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -63,20 +64,23 @@ class _NexaryxMarkPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [goldBright, gold],
+        colors: [goldBright, gold, accentSecondary],
       ).createShader(Rect.fromLTWH(0, 0, w, h))
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.09
       ..strokeJoin = StrokeJoin.round;
 
     final fillPaint = Paint()
-      ..color = gold.withValues(alpha: 0.12)
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [gold.withValues(alpha: 0.2), accentSecondary.withValues(alpha: 0.08)],
+      ).createShader(Rect.fromLTWH(0, 0, w, h))
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(shield, fillPaint);
     canvas.drawPath(shield, strokePaint);
 
-    // Inner stylized chevron / N stroke
     final inner = Path()
       ..moveTo(w * 0.34, h * 0.66)
       ..lineTo(w * 0.34, h * 0.34)
@@ -95,6 +99,8 @@ class _NexaryxMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NexaryxMarkPainter oldDelegate) {
-    return oldDelegate.gold != gold || oldDelegate.goldBright != goldBright;
+    return oldDelegate.gold != gold ||
+        oldDelegate.goldBright != goldBright ||
+        oldDelegate.accentSecondary != accentSecondary;
   }
 }

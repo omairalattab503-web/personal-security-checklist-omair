@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/section_icons.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
@@ -111,7 +112,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
       children: [
         if (sections.isNotEmpty) ...[
           Padding(
@@ -126,15 +127,12 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: p.tint,
-                    borderRadius: BorderRadius.circular(11),
-                    border: Border.all(color: p.stroke),
-                  ),
-                  child: Icon(sectionIconData(section.icon), color: p.gold, size: 20),
+                leading: GradientMedallion(
+                  icon: sectionIconData(section.icon),
+                  colors: p.sectionGradient(section.slug),
+                  size: 42,
+                  iconSize: 20,
+                  radius: 12,
                 ),
                 title: Text(section.copy(c.isAr).title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(
@@ -222,105 +220,108 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     final s = c.strings;
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
       itemCount: c.bundle.sections.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final section = c.bundle.sections[index];
         final copy = section.copy(c.isAr);
         final st = c.sectionStats(section);
-        return Card(
-          clipBehavior: Clip.antiAlias,
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-              leading: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: p.tint,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: p.stroke),
+        final grad = p.sectionGradient(section.slug);
+        return StaggeredEntrance(
+          index: index % 6,
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                leading: GradientMedallion(
+                  icon: sectionIconData(section.icon),
+                  colors: grad,
+                  size: 42,
+                  iconSize: 21,
+                  radius: 12,
                 ),
-                child: Icon(sectionIconData(section.icon), color: p.gold, size: 21),
-              ),
-              title: Text(
-                copy.title,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          s.doneCountShort(st.done, st.total),
-                          style: TextStyle(color: p.sub, fontSize: 12),
+                title: Text(
+                  copy.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            s.doneCountShort(st.done, st.total),
+                            style: TextStyle(color: p.sub, fontSize: 12),
+                          ),
+                          Text(
+                            '${st.percent}%',
+                            style: TextStyle(color: grad.first, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: st.total == 0 ? 0 : st.done / st.total,
+                          color: grad.first,
+                          backgroundColor: p.track,
+                          minHeight: 4.5,
                         ),
-                        Text(
-                          '${st.percent}%',
-                          style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: st.total == 0 ? 0 : st.done / st.total,
-                        minHeight: 4.5,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              children: [
-                const Divider(),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        copy.description,
-                        style: TextStyle(color: p.sub, fontSize: 13),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      onPressed: () => widget.onOpenSection(section),
-                      icon: Icon(
-                        c.isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: p.gold,
-                      ),
-                      label: Text(
-                        s.viewDetails,
-                        style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12.5),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                for (final item in section.checklist) ...[
-                  _QuickCheckRow(
-                    item: item,
-                    isAr: c.isAr,
-                    ignored: c.isIgnored(item.id),
-                    completed: c.isCompleted(item.id),
-                    ignoredTag: s.ignoredTag,
-                    onToggle: () {
-                      HapticFeedback.selectionClick();
-                      c.toggleCompleted(item.id);
-                    },
-                    onOpen: () => widget.onOpenSection(section, highlightItemId: item.id),
+                    ],
                   ),
+                ),
+                children: [
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          copy.description,
+                          style: TextStyle(color: p.sub, fontSize: 13),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        onPressed: () => widget.onOpenSection(section),
+                        icon: Icon(
+                          c.isAr ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: grad.first,
+                        ),
+                        label: Text(
+                          s.viewDetails,
+                          style: TextStyle(color: grad.first, fontWeight: FontWeight.w700, fontSize: 12.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  for (final item in section.checklist) ...[
+                    _QuickCheckRow(
+                      item: item,
+                      isAr: c.isAr,
+                      ignored: c.isIgnored(item.id),
+                      completed: c.isCompleted(item.id),
+                      ignoredTag: s.ignoredTag,
+                      onToggle: () {
+                        HapticFeedback.selectionClick();
+                        c.toggleCompleted(item.id);
+                      },
+                      onOpen: () => widget.onOpenSection(section, highlightItemId: item.id),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );

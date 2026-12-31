@@ -201,4 +201,33 @@ class AppStrings {
         'What fascinates me about penetration testing is how one small design decision can affect the security of an entire app. I enjoy understanding why a problem occurs, explaining its impact in plain language and checking that the fix works.',
       );
   String get devExpertiseTitle => t('مجالات عملي', 'My expertise');
+
+  // Theme Studio (youth-friendly skins)
+  String get themeStudioTitle => t('اختر طابعك', 'Choose your vibe');
+  String get themeStudioSubtitle => t(
+        '4 تصاميم عصرية تناسب ذوقك — تتغيّر الألوان والتوهج بنعومة فورية',
+        '4 modern designer skins with smooth animated color transitions',
+      );
+  String skinName(String skinId) => switch (skinId) {
+        'auroraViolet' => t('أورورا بنفسجي', 'Aurora Violet'),
+        'rosePearl' => t('روز بيرل', 'Rose Pearl'),
+        'cyberEmerald' => t('زمردي رقمي', 'Cyber Emerald'),
+        _ => t('ذهبي فاخر', 'Obsidian Gold'),
+      };
+  String skinTagline(String skinId) => switch (skinId) {
+        'auroraViolet' => t('ليلي بلمسة لافندر ووردي', 'Midnight lavender & rose'),
+        'rosePearl' => t('فاتح ناعم بلمسة روز جولد', 'Chic luminous rose-gold'),
+        'cyberEmerald' => t('تقني هادئ بلمسة زمردية', 'Futuristic mint & cyan'),
+        _ => t('فحمي كلاسيكي بلمسة ذهبية', 'Classic charcoal & gold'),
+      };
+
+  // Security Ranks & Celebration
+  String securityRankLabel(int rankIndex) => switch (rankIndex) {
+        4 => t('نخبة NEXARYX', 'NEXARYX Elite'),
+        3 => t('خبير أمان', 'Vault Master'),
+        2 => t('محترف حماية', 'Cyber Guardian'),
+        1 => t('حارس مبتدئ', 'Shield Scout'),
+        _ => t('بداية الرحلة', 'Starter'),
+      };
+  String get stepSecuredSnack => t('خطوة رائعة نحو أمانك ✨', 'Awesome! Step secured ✨');
 }

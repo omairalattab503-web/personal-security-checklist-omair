@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../state/app_controller.dart';
 
 class DeveloperScreen extends StatelessWidget {
@@ -53,55 +54,69 @@ class DeveloperScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: p.gold, width: 2),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: p.stroke),
+              boxShadow: [
+                BoxShadow(
+                  color: p.glowA.withValues(alpha: 0.16),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: AuroraBackdrop(
+              borderRadius: 24,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(colors: p.heroGradient),
+                      ),
+                      child: const CircleAvatar(
+                        radius: 56,
+                        backgroundImage: AssetImage('assets/images/omair-alattab.webp'),
+                      ),
                     ),
-                    child: const CircleAvatar(
-                      radius: 56,
-                      backgroundImage: AssetImage('assets/images/omair-alattab.webp'),
+                    const SizedBox(height: 14),
+                    Text(
+                      s.devEyebrow,
+                      style: TextStyle(color: p.gold, fontSize: 12, fontWeight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    s.devEyebrow,
-                    style: TextStyle(color: p.gold, fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(s.devName, style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    s.devRole,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: p.gold, fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    s.devBio,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: p.sub, fontSize: 14, height: 1.65),
-                  ),
-                  const SizedBox(height: 18),
-                  FilledButton.icon(
-                    onPressed: () async {
-                      final ok = await LinkLauncher.openExternal(_githubUrl);
-                      if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(s.openLinkFailed)),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(s.devGithub),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(s.devName, style: Theme.of(context).textTheme.headlineSmall),
+                    const SizedBox(height: 4),
+                    Text(
+                      s.devRole,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: p.gold, fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      s.devBio,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: p.sub, fontSize: 14, height: 1.65),
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        final ok = await LinkLauncher.openExternal(_githubUrl);
+                        if (!ok && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(s.openLinkFailed)),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                      label: Text(s.devGithub),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

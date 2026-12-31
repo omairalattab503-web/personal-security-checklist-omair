@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
 import '../../core/utils/section_icons.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_markdown.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../data/models/bundle_models.dart';
@@ -20,12 +21,14 @@ class SectionDetailScreen extends StatefulWidget {
     required this.section,
     this.highlightItemId,
     required this.onInternalRoute,
+    this.onCelebrate,
   });
 
   final AppController controller;
   final SecuritySection section;
   final String? highlightItemId;
   final void Function(String route) onInternalRoute;
+  final VoidCallback? onCelebrate;
 
   @override
   State<SectionDetailScreen> createState() => _SectionDetailScreenState();
@@ -135,15 +138,12 @@ class _SectionDetailScreenState extends State<SectionDetailScreen> {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: p.tint,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: p.stroke),
-                            ),
-                            child: Icon(sectionIconData(section.icon), color: p.gold, size: 24),
+                          GradientMedallion(
+                            icon: sectionIconData(section.icon),
+                            colors: p.sectionGradient(section.slug),
+                            size: 50,
+                            iconSize: 25,
+                            radius: 15,
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -298,6 +298,7 @@ class _SectionDetailScreenState extends State<SectionDetailScreen> {
                     highlighted: item.id == widget.highlightItemId,
                     onInternalRoute: widget.onInternalRoute,
                     onExternalFailed: _notifyLinkFailed,
+                    onCelebrate: widget.onCelebrate,
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -350,6 +351,7 @@ class _ChecklistItemCard extends StatelessWidget {
     required this.highlighted,
     required this.onInternalRoute,
     required this.onExternalFailed,
+    this.onCelebrate,
   });
 
   final AppController controller;
@@ -357,6 +359,7 @@ class _ChecklistItemCard extends StatelessWidget {
   final bool highlighted;
   final void Function(String route) onInternalRoute;
   final VoidCallback onExternalFailed;
+  final VoidCallback? onCelebrate;
 
   @override
   Widget build(BuildContext context) {
@@ -368,23 +371,25 @@ class _ChecklistItemCard extends StatelessWidget {
     final bookmarked = controller.isItemBookmarked(item.id);
     final accent = priorityColor(context, item.priority);
 
-    return Card(
-      color: completed
-          ? accent.withValues(alpha: 0.08)
-          : ignored
-              ? p.track.withValues(alpha: 0.35)
-              : highlighted
-                  ? p.tint
-                  : p.panel,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: completed
+            ? accent.withValues(alpha: 0.09)
+            : ignored
+                ? p.track.withValues(alpha: 0.35)
+                : highlighted
+                    ? p.tint
+                    : p.panel,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
           color: highlighted
               ? p.gold
               : completed
-                  ? accent.withValues(alpha: 0.45)
+                  ? accent.withValues(alpha: 0.48)
                   : p.line,
-          width: highlighted ? 1.6 : 1,
+          width: highlighted ? 1.8 : 1,
         ),
       ),
       child: Padding(
@@ -402,8 +407,10 @@ class _ChecklistItemCard extends StatelessWidget {
                   onChanged: ignored
                       ? null
                       : (_) {
+                          final wasDone = completed;
                           HapticFeedback.selectionClick();
                           controller.toggleCompleted(item.id);
+                          if (!wasDone) onCelebrate?.call();
                         },
                 ),
                 Expanded(

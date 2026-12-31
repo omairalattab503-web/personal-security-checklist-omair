@@ -1,6 +1,10 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
@@ -27,6 +31,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _tabIndex = 0;
+  final _confetti = ConfettiController();
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     widget.updateController?.removeListener(_onUpdateChanged);
     WidgetsBinding.instance.removeObserver(this);
+    _confetti.dispose();
     super.dispose();
   }
 
@@ -69,19 +75,35 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  void _celebrate({bool showSnack = false}) {
+    _confetti.burst();
+    if (showSnack && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(milliseconds: 1600),
+            content: Text(widget.controller.strings.stepSecuredSnack),
+          ),
+        );
+    }
+  }
+
   void _selectTab(int index) {
     if (_tabIndex == index) return;
+    HapticFeedback.selectionClick();
     setState(() => _tabIndex = index);
   }
 
   void _openSection(SecuritySection section, {String? highlightItemId}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      FadeSlideRoute<void>(
         builder: (_) => SectionDetailScreen(
           controller: widget.controller,
           section: section,
           highlightItemId: highlightItemId,
           onInternalRoute: _handleInternalRoute,
+          onCelebrate: () => _celebrate(),
         ),
       ),
     );
@@ -89,7 +111,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   void _openArticle(GuideArticle article) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      FadeSlideRoute<void>(
         builder: (_) => ArticleDetailScreen(
           controller: widget.controller,
           article: article,
@@ -132,87 +154,173 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final p = NexaryxPalette.of(context);
     final uc = widget.updateController;
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
         final s = widget.controller.strings;
-        return Scaffold(
-          body: Column(
-            children: [
-              if (uc != null)
-                ListenableBuilder(
-                  listenable: uc,
-                  builder: (context, _) {
-                    if (!uc.showBanner) return const SizedBox.shrink();
-                    return _AutoUpdateBanner(
-                      controller: widget.controller,
-                      updateController: uc,
-                    );
-                  },
-                ),
-              Expanded(
-                child: IndexedStack(
-                  index: _tabIndex,
-                  children: [
-                    HomeScreen(
-                      controller: widget.controller,
-                      onOpenChecklistsTab: () => _selectTab(1),
-                      onOpenSection: _openSection,
-                    ),
-                    ChecklistsScreen(
-                      controller: widget.controller,
-                      onOpenSection: _openSection,
-                    ),
-                    ArticlesScreen(
-                      controller: widget.controller,
-                      onOpenArticle: _openArticle,
-                    ),
-                    SettingsScreen(
-                      controller: widget.controller,
-                      updateController: uc,
-                      onOpenSection: _openSection,
-                      onOpenArticle: _openArticle,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: p.line)),
-            ),
-            child: NavigationBar(
-              selectedIndex: _tabIndex,
-              onDestinationSelected: _selectTab,
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.dashboard_outlined),
-                  selectedIcon: const Icon(Icons.dashboard_rounded),
-                  label: s.tabHome,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.checklist_outlined),
-                  selectedIcon: const Icon(Icons.checklist_rounded),
-                  label: s.tabChecklists,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.menu_book_outlined),
-                  selectedIcon: const Icon(Icons.menu_book_rounded),
-                  label: s.tabArticles,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.tune_outlined),
-                  selectedIcon: const Icon(Icons.tune_rounded),
-                  label: s.tabSettings,
+        final dockItems = [
+          (Icons.dashboard_outlined, Icons.dashboard_rounded, s.tabHome),
+          (Icons.checklist_outlined, Icons.checklist_rounded, s.tabChecklists),
+          (Icons.menu_book_outlined, Icons.menu_book_rounded, s.tabArticles),
+          (Icons.tune_outlined, Icons.tune_rounded, s.tabSettings),
+        ];
+
+        return ConfettiBurstOverlay(
+          controller: _confetti,
+          child: Scaffold(
+            extendBody: true,
+            body: Column(
+              children: [
+                if (uc != null)
+                  ListenableBuilder(
+                    listenable: uc,
+                    builder: (context, _) {
+                      if (!uc.showBanner) return const SizedBox.shrink();
+                      return _AutoUpdateBanner(
+                        controller: widget.controller,
+                        updateController: uc,
+                      );
+                    },
+                  ),
+                Expanded(
+                  child: IndexedStack(
+                    index: _tabIndex,
+                    children: [
+                      HomeScreen(
+                        controller: widget.controller,
+                        onOpenChecklistsTab: () => _selectTab(1),
+                        onOpenSection: _openSection,
+                        onCelebrate: () => _celebrate(showSnack: true),
+                      ),
+                      ChecklistsScreen(
+                        controller: widget.controller,
+                        onOpenSection: _openSection,
+                      ),
+                      ArticlesScreen(
+                        controller: widget.controller,
+                        onOpenArticle: _openArticle,
+                      ),
+                      SettingsScreen(
+                        controller: widget.controller,
+                        updateController: uc,
+                        onOpenSection: _openSection,
+                        onOpenArticle: _openArticle,
+                      ),
+                    ],
+                  ),
                 ),
               ],
+            ),
+            bottomNavigationBar: _FloatingGlassDock(
+              selectedIndex: _tabIndex,
+              items: dockItems,
+              onSelect: _selectTab,
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _FloatingGlassDock extends StatelessWidget {
+  const _FloatingGlassDock({
+    required this.selectedIndex,
+    required this.items,
+    required this.onSelect,
+  });
+
+  final int selectedIndex;
+  final List<(IconData, IconData, String)> items;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    final isDark = p.brightness == Brightness.dark;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              height: 66,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              decoration: BoxDecoration(
+                color: p.panel.withValues(alpha: isDark ? 0.86 : 0.92),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: p.stroke.withValues(alpha: 0.75)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelect(i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            gradient: selectedIndex == i
+                                ? LinearGradient(
+                                    colors: [
+                                      p.gold.withValues(alpha: 0.24),
+                                      p.accentSecondary.withValues(alpha: 0.16),
+                                    ],
+                                  )
+                                : null,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AnimatedScale(
+                                scale: selectedIndex == i ? 1.12 : 1.0,
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutBack,
+                                child: Icon(
+                                  selectedIndex == i ? items[i].$2 : items[i].$1,
+                                  size: 21,
+                                  color: selectedIndex == i ? p.gold : p.sub,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                items[i].$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight:
+                                      selectedIndex == i ? FontWeight.w700 : FontWeight.w500,
+                                  color: selectedIndex == i ? p.gold : p.sub,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

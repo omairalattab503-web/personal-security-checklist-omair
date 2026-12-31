@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/nexaryx_theme.dart';
+import 'core/widgets/animated_ui.dart';
 import 'features/shell/app_shell.dart';
 import 'state/app_controller.dart';
 import 'state/update_controller.dart';
@@ -11,16 +12,19 @@ class NexaryxApp extends StatelessWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.animateAmbient = true,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final bool animateAmbient;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final theme = NexaryxTheme.build(controller.skin);
         return MaterialApp(
           title: 'NEXARYX',
           debugShowCheckedModeBanner: false,
@@ -31,12 +35,17 @@ class NexaryxApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          themeMode: controller.themeMode,
-          theme: NexaryxTheme.build(Brightness.light),
-          darkTheme: NexaryxTheme.build(Brightness.dark),
-          home: AppShell(
-            controller: controller,
-            updateController: updateController,
+          themeMode: controller.skin.isLight ? ThemeMode.light : ThemeMode.dark,
+          theme: theme,
+          darkTheme: theme,
+          themeAnimationDuration: const Duration(milliseconds: 380),
+          themeAnimationCurve: Curves.easeOutCubic,
+          home: AmbientMotionScope(
+            enabled: animateAmbient,
+            child: AppShell(
+              controller: controller,
+              updateController: updateController,
+            ),
           ),
         );
       },
