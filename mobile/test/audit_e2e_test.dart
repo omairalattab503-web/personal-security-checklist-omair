@@ -342,8 +342,10 @@ void main() {
         ),
       ).first;
       await tester.scrollUntilVisible(find.text('الوضع الليلي'), 280, scrollable: settingsScroll);
-      // Scroll slightly past the floating bottom dock so tap hits the skin card cleanly
-      await tester.drag(settingsScroll, const Offset(0, -180));
+      await Scrollable.ensureVisible(
+        tester.element(find.text('الوضع الليلي')),
+        alignment: 0.5,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('الوضع الليلي'));
       await tester.pumpAndSettle();
