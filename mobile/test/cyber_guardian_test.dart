@@ -272,6 +272,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final toggle = find.text('قفل CYBER GUARDIAN الحيوي');
+    await tester.scrollUntilVisible(
+      toggle,
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
     await Scrollable.ensureVisible(tester.element(toggle), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(toggle);
