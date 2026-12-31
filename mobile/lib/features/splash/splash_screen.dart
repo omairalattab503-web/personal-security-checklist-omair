@@ -8,6 +8,7 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../basirah/basirah_controller.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -20,11 +21,13 @@ class SplashScreen extends StatefulWidget {
     required this.controller,
     this.updateController,
     this.biometricGateway,
+    this.basirahController,
   });
 
   final AppController controller;
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
+  final BasirahController? basirahController;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -52,18 +55,21 @@ class _SplashScreenState extends State<SplashScreen>
       next = OnboardingScreen(
         controller: widget.controller,
         updateController: widget.updateController,
+        basirahController: widget.basirahController,
       );
     } else if (widget.controller.biometricLockEnabled) {
       next = CyberGuardianScreen(
         controller: widget.controller,
         updateController: widget.updateController,
         gateway: widget.biometricGateway,
+        basirahController: widget.basirahController,
       );
     } else {
       next = AppShell(
         controller: widget.controller,
         updateController: widget.updateController,
         biometricGateway: widget.biometricGateway,
+        basirahController: widget.basirahController,
       );
     }
     Navigator.of(context).pushReplacement(FadeSlideRoute<void>(builder: (_) => next));

@@ -7,6 +7,7 @@ import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../basirah/basirah_controller.dart';
 import '../shell/app_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -14,11 +15,13 @@ class OnboardingScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.basirahController,
     this.isReplay = false,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final BasirahController? basirahController;
   final bool isReplay;
 
   @override
@@ -61,6 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         builder: (_) => AppShell(
           controller: widget.controller,
           updateController: widget.updateController,
+          basirahController: widget.basirahController,
         ),
       ),
     );

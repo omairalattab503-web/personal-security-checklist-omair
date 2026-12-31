@@ -164,6 +164,11 @@ def write_proguard() -> pathlib.Path:
         # AndroidX BiometricPrompt for Cyber Guardian biometric unlock
         -keep class androidx.biometric.** { *; }
 
+        # flutter_secure_storage (Android Keystore / Tink)
+        -keep class com.it_nomads.fluttersecurestorage.** { *; }
+        -keep class com.google.crypto.tink.** { *; }
+        -dontwarn com.google.crypto.tink.**
+
         # Silence unused Play Core warnings
         -dontwarn com.google.android.play.core.**
         """),

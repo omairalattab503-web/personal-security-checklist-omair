@@ -427,4 +427,148 @@ class AppStrings {
         _ => t('أليكساندريا + IBM Plex', 'Alexandria + IBM Plex'),
       };
   String get fontPreviewPhrase => t('عالمك الرقمي', 'Digital safety');
+
+  // BASIRAH AI — Intelligent Cybersecurity Advisor
+  String get basirahTitle => t('بصيرة AI', 'BASIRAH AI');
+  String get basirahArabicIdentity => t('المستشار السيبراني الذكي', 'Smart Cybersecurity Advisor');
+  String get basirahTagline => t(
+        'رفيقتك الذكية لفهم العالم الرقمي وحماية نفسك.',
+        'Your smart companion to understand the digital world and stay safe.',
+      );
+  String get basirahCardSubtitle => t(
+        'مستشارك الذكي في الأمن السيبراني.',
+        'Your smart cybersecurity advisor.',
+      );
+  String get basirahSettingsTitle => t('إعدادات بصيرة AI', 'BASIRAH AI Settings');
+  String get basirahSettingsSubtitle => t(
+        'اربطي مفتاح Google Gemini API لتفعيل مستشارك السيبراني الذكي',
+        'Connect your Google Gemini API key to activate your advisor',
+      );
+  String get basirahApiKeyLabel => t('مفتاح Google Gemini API', 'Google Gemini API Key');
+  String get basirahApiKeyHint => t('أدخلي مفتاح Gemini API الخاص بكِ', 'Enter your Gemini API key');
+  String get basirahSaveKey => t('حفظ المفتاح', 'Save key');
+  String get basirahKeySavedSnack => t(
+        'تم حفظ المفتاح محلياً. اضغطي "فحص الاتصال" للتحقق وتفعيل بصيرة AI.',
+        'Key saved locally. Tap "Test connection" to verify and activate BASIRAH AI.',
+      );
+  String get basirahTestConnection => t('فحص الاتصال', 'Test connection');
+  String get basirahRemoveKey => t('حذف المفتاح', 'Remove key');
+  String get basirahRemoveKeyConfirmTitle => t('حذف مفتاح Gemini API؟', 'Remove Gemini API key?');
+  String get basirahRemoveKeyConfirmBody => t(
+        'سيُحذف المفتاح من التخزين الآمن على جهازك وسيتوقف اتصال بصيرة AI حتى إضافة مفتاح جديد.',
+        'This deletes the key from secure device storage and pauses BASIRAH AI until a new key is added.',
+      );
+  String get basirahKeyRemovedSnack => t('تم حذف مفتاح API بنجاح.', 'API key removed.');
+  String get basirahModelSelectionTitle => t('اختيار النموذج', 'Model selection');
+  String get basirahModelSelectionHint => t(
+        'اضغطي "فحص الاتصال" لاكتشاف النماذج المتاحة لحسابك تلقائياً.',
+        'Tap "Test connection" to discover available models for your key.',
+      );
+  String basirahModelsCountBadge(int count) =>
+      isAr ? '$count نموذج يدعم المحادثة' : '$count conversational models';
+  String get basirahCardToggleTitle => t(
+        'إظهار بطاقة بصيرة AI في الرئيسية',
+        'Show BASIRAH AI card on Home',
+      );
+  String get basirahCardToggleSubtitle => t(
+        'عرض بطاقة الوصول السريع للمستشار السيبراني على الشاشة الرئيسية',
+        'Display quick access card for the advisor on the home screen',
+      );
+  String get basirahStartChat => t('بدء المحادثة', 'Start conversation');
+  String get basirahOpenChat => t('فتح محادثة بصيرة AI', 'Open BASIRAH AI chat');
+  String get basirahSetupCta => t('إعداد بصيرة AI', 'Set up BASIRAH AI');
+  String get basirahSetupPromptTitle => t('فعّلي بصيرة AI أولاً', 'Activate BASIRAH AI first');
+  String get basirahSetupPromptBody => t(
+        'أضيفي مفتاح Google Gemini API وافحصي الاتصال لاكتشاف النماذج المتاحة وبدء المحادثة.',
+        'Add your Google Gemini API key and test the connection to discover available models and start chatting.',
+      );
+  String get basirahOnlineLabel => t('متصل', 'Online');
+  String get basirahNotConfiguredLabel => t('غير مفعّل', 'Not configured');
+  String get basirahModelVerifiedLabel => t('تم التحقق من النموذج بنجاح', 'Model verified');
+  String get basirahModelUnverifiedLabel => t('يحتاج فحص الاتصال', 'Verification required');
+  String get basirahSecurityTitle => t('أمان مفتاح API وخصوصيتك', 'API Key Security & Privacy');
+  String get basirahSecurityBody => t(
+        'يُحفظ مفتاحكِ محلياً داخل التخزين الآمن بالجهاز (flutter_secure_storage) ولا يُخزّن في الإعدادات العادية أو سجلات التطبيق، ويُرسل مباشرة عبر اتصال HTTPS مشفر إلى خدمة Google Gemini عند استخدام بصيرة AI.\n\nتنبيه معماري مهم: لا يمكن لأي تطبيق هاتف أن يضمن استحالة استخراج مفتاح مُخزن على طرف العميل في حال اختراق الجهاز نفسه؛ لذا يُنصح في الخدمات المركزية المستقبلية باستخدام خادم وسيط محمي (Backend Proxy) لإدارة المفاتيح والحد من إساءة الاستخدام.',
+        'Your key is stored locally using device secure storage (flutter_secure_storage) — never in regular SharedPreferences or logs — and sent directly over HTTPS to Google Gemini when using BASIRAH AI.\n\nImportant architectural note: no client-side mobile app can guarantee an API key is impossible to extract on a compromised device. For future centralized production services, use a protected backend proxy with server-side credentials and abuse controls.',
+      );
+
+  // Exact connection status messages
+  String get basirahStateIdle => t('في انتظار إدخال مفتاح API وفحص الاتصال.', 'Waiting for API key and connection test.');
+  String get basirahStateConnecting => t('جاري الاتصال...', 'Connecting...');
+  String get basirahStateVerifyingKey => t('جاري التحقق من المفتاح...', 'Verifying API key...');
+  String get basirahStateConnected => t('تم الاتصال بنجاح.', 'Connected successfully.');
+  String get basirahStateModelsDiscovered => t('تم العثور على النماذج المتاحة.', 'Available models discovered.');
+  String get basirahStateEmptyKey => t('يرجى إدخال مفتاح Gemini API أولاً.', 'Please enter your Gemini API key first.');
+  String get basirahStateInvalidKey => t('مفتاح API غير صالح.', 'Invalid API key.');
+  String get basirahStateNetworkError => t('تعذر الاتصال بالخدمة.', 'Unable to reach the service.');
+  String get basirahStateModelUnavailable => t('النموذج المحدد غير متاح.', 'The selected model is unavailable.');
+  String get basirahStateRateLimited => t(
+        'تم تجاوز حد الطلبات المؤقت. انتظري قليلاً ثم حاولي مجدداً.',
+        'Rate limit reached. Please wait a moment and try again.',
+      );
+  String get basirahStateQuotaExceeded => t(
+        'تم استنفاد حصة الاستخدام (Quota) لمفتاح API الحالي.',
+        'API quota exceeded for the current key.',
+      );
+  String get basirahStateBlockedResponse => t(
+        'لم يُرجع النموذج رداً نصياً أو تم حظر المحتوى. جربي إعادة صياغة سؤالك.',
+        'The model returned no text or the response was blocked. Try rephrasing your question.',
+      );
+
+  // Chat interface
+  String get basirahHistoryTitle => t('المحادثات السابقة', 'Conversation history');
+  String get basirahNewChat => t('محادثة جديدة', 'New conversation');
+  String get basirahClearChat => t('مسح المحادثة', 'Clear conversation');
+  String get basirahClearAllChats => t('مسح كل المحادثات', 'Clear all history');
+  String get basirahClearChatConfirm => t(
+        'هل تريدين مسح رسائل هذه المحادثة؟',
+        'Clear all messages in this conversation?',
+      );
+  String get basirahNoHistory => t('لا توجد محادثات سابقة بعد.', 'No previous conversations yet.');
+  String get basirahCopyResponse => t('نسخ الرد', 'Copy response');
+  String get basirahRegenerate => t('إعادة التوليد', 'Regenerate');
+  String get basirahRetry => t('إعادة المحاولة', 'Retry');
+  String get basirahTyping => t('بصيرة تكتب…', 'BASIRAH is typing…');
+  String get basirahInputHint => t('اسألي بصيرة عن أي موضوع في الأمن السيبراني…', 'Ask BASIRAH anything about cybersecurity…');
+  String get basirahAboutTitle => t('عن بصيرة AI', 'About BASIRAH AI');
+  String get basirahAboutBody => t(
+        'بصيرة AI هي مستشارك السيبراني الذكي للتوعية الرقمية والتعلم الدفاعي الآمن. تعتمد على نموذج Google Gemini المختار من قِبل المستخدم عبر مفتاحه الخاص، ولا تفحص جهازك أو تتصفح الروابط الخارجية مباشرة.\n\nتطوير التطبيق وميزة بصيرة AI: م. عمير العطاب — مختص الأمن السيبراني والذكاء الاصطناعي.',
+        'BASIRAH AI is your specialized cybersecurity awareness advisor for safe, defensive learning. It runs on the Google Gemini model you select with your own API key and does not scan your device or browse external links directly.\n\nApp & BASIRAH AI developed by: Omair Alattab — Cybersecurity & AI Specialist.',
+      );
+  String get basirahPromptVersionLabel => t('إصدار التعليمات النظامية', 'System prompt version');
+  String get basirahAttributionNote => t(
+        'تطوير: م. عمير العطاب — مختص الأمن السيبراني والذكاء الاصطناعي',
+        'Developed by: Omair Alattab — Cybersecurity & AI Specialist',
+      );
+  String get basirahSuggestedTitle => t('أسئلة مقترحة للبدء', 'Suggested questions');
+  String basirahPersonalizedGreeting(String displayName) {
+    final trimmed = displayName.trim();
+    if (trimmed.isEmpty) {
+      return t(
+        'أهلاً بك! كيف أقدر أساعدك اليوم في رحلتك نحو الأمان الرقمي؟',
+        'Welcome! How can I help you on your digital safety journey today?',
+      );
+    }
+    return isAr
+        ? 'أهلاً $trimmed! كيف أقدر أساعدك اليوم في رحلتك نحو الأمان الرقمي؟'
+        : 'Welcome, $trimmed! How can I help you on your digital safety journey today?';
+  }
+
+  List<String> get basirahSuggestedQuestions => isAr
+      ? const [
+          'كيف أحمي حساباتي الشخصية؟',
+          'كيف أكتشف رسائل التصيد؟',
+          'ما هي الهندسة الاجتماعية؟',
+          'كيف أحمي هاتفي من الاختراق؟',
+          'ما مخاطر التزييف العميق؟',
+          'كيف أتصرف إذا تعرض حسابي للاختراق؟',
+        ]
+      : const [
+          'How do I protect my personal accounts?',
+          'How can I spot phishing messages?',
+          'What is social engineering?',
+          'How do I protect my phone from hacking?',
+          'What are the risks of deepfakes?',
+          'What should I do if my account is hacked?',
+        ];
 }

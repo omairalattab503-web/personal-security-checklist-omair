@@ -12,6 +12,9 @@ import '../../data/models/story_models.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_settings_screen.dart';
+import '../basirah/basirah_status_helper.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'developer_screen.dart';
@@ -23,6 +26,7 @@ class SettingsScreen extends StatelessWidget {
     required this.controller,
     this.updateController,
     this.biometricGateway,
+    this.basirahController,
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
@@ -32,6 +36,7 @@ class SettingsScreen extends StatelessWidget {
   final AppController controller;
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
+  final BasirahController? basirahController;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
@@ -533,6 +538,68 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (next) => _handleBiometricToggle(context, next),
             ),
           ),
+          if (basirahController != null) ...[
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: basirahController!,
+              builder: (context, _) {
+                final bc = basirahController!;
+                final (statusText, _, statusColor) =
+                    basirahConnectionVisual(bc.connectionState, s, p);
+                return Card(
+                  child: ListTile(
+                    leading: GradientMedallion(
+                      icon: Icons.auto_awesome_rounded,
+                      colors: p.brandGradient,
+                      size: 38,
+                      iconSize: 20,
+                      radius: 12,
+                    ),
+                    title: Text(
+                      s.basirahSettingsTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                    ),
+                    subtitle: Row(
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: bc.isReady ? p.essential : statusColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            bc.isReady && bc.selectedModel != null
+                                ? '${s.basirahOnlineLabel} · ${bc.selectedModel!.displayName}'
+                                : statusText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: p.sub, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    trailing: Icon(
+                      controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                      color: p.sub,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        FadeSlideRoute<void>(
+                          builder: (_) => BasirahSettingsScreen(
+                            basirahController: bc,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ],
           const SizedBox(height: 16),
 
           // Language, Theme & Typography Studio card

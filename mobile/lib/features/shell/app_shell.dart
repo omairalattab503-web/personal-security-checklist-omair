@@ -12,6 +12,9 @@ import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
 import '../articles/articles_screen.dart';
+import '../basirah/basirah_chat_screen.dart';
+import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_settings_screen.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
 import '../checklists/checklists_screen.dart';
@@ -28,12 +31,14 @@ class AppShell extends StatefulWidget {
     required this.controller,
     this.updateController,
     this.biometricGateway,
+    this.basirahController,
     this.relockGraceDuration = const Duration(seconds: 30),
   });
 
   final AppController controller;
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
+  final BasirahController? basirahController;
   final Duration relockGraceDuration;
 
   @override
@@ -170,6 +175,26 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  void _openBasirahChat() {
+    final bc = widget.basirahController;
+    if (bc == null) return;
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahChatScreen(basirahController: bc),
+      ),
+    );
+  }
+
+  void _openBasirahSettings() {
+    final bc = widget.basirahController;
+    if (bc == null) return;
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahSettingsScreen(basirahController: bc),
+      ),
+    );
+  }
+
   void _handleInternalRoute(String rawRoute) {
     final cleaned = rawRoute.split('#').first.split('?').first.trim();
     final parts = cleaned.split('/').where((s) => s.isNotEmpty).toList();
@@ -241,6 +266,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         children: [
                           HomeScreen(
                             controller: widget.controller,
+                            basirahController: widget.basirahController,
+                            onOpenBasirahChat: _openBasirahChat,
+                            onOpenBasirahSettings: _openBasirahSettings,
                             onOpenChecklistsTab: () => _selectTab(1),
                             onOpenStoriesTab: () => _selectTab(2),
                             onOpenSection: _openSection,
@@ -267,6 +295,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             controller: widget.controller,
                             updateController: uc,
                             biometricGateway: widget.biometricGateway,
+                            basirahController: widget.basirahController,
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,

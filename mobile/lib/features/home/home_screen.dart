@@ -13,6 +13,8 @@ import '../../data/models/bundle_models.dart';
 import '../../data/models/story_models.dart';
 import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
+import '../basirah/basirah_activation_card.dart';
+import '../basirah/basirah_controller.dart';
 import '../settings/theme_studio.dart';
 import 'digital_security_pulse_card.dart';
 
@@ -20,6 +22,9 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.controller,
+    this.basirahController,
+    this.onOpenBasirahChat,
+    this.onOpenBasirahSettings,
     required this.onOpenChecklistsTab,
     this.onOpenStoriesTab,
     required this.onOpenSection,
@@ -31,6 +36,9 @@ class HomeScreen extends StatefulWidget {
   });
 
   final AppController controller;
+  final BasirahController? basirahController;
+  final VoidCallback? onOpenBasirahChat;
+  final VoidCallback? onOpenBasirahSettings;
   final VoidCallback onOpenChecklistsTab;
   final VoidCallback? onOpenStoriesTab;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
@@ -306,6 +314,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // BASIRAH AI Activation / Setup Card
+              if (widget.basirahController != null &&
+                  widget.onOpenBasirahChat != null &&
+                  widget.onOpenBasirahSettings != null) ...[
+                StaggeredEntrance(
+                  index: 2,
+                  child: BasirahActivationCard(
+                    basirahController: widget.basirahController!,
+                    onOpenChat: widget.onOpenBasirahChat!,
+                    onOpenSettings: widget.onOpenBasirahSettings!,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // Daily Cybersecurity Awareness Tip
               StaggeredEntrance(

@@ -7,6 +7,7 @@ import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
+import '../basirah/basirah_controller.dart';
 import '../shell/app_shell.dart';
 import 'animated_fingerprint_widget.dart';
 import 'auth_feedback_widgets.dart';
@@ -24,6 +25,7 @@ class CyberGuardianScreen extends StatefulWidget {
     required this.controller,
     this.updateController,
     this.gateway,
+    this.basirahController,
     this.onUnlocked,
     this.autoPrompt = true,
   });
@@ -31,6 +33,7 @@ class CyberGuardianScreen extends StatefulWidget {
   final AppController controller;
   final UpdateController? updateController;
   final BiometricGateway? gateway;
+  final BasirahController? basirahController;
   final VoidCallback? onUnlocked;
   final bool autoPrompt;
 
@@ -90,6 +93,7 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
         builder: (_) => AppShell(
           controller: widget.controller,
           updateController: widget.updateController,
+          basirahController: widget.basirahController,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/nexaryx_theme.dart';
 import 'core/widgets/animated_ui.dart';
+import 'features/basirah/basirah_controller.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
@@ -13,12 +14,14 @@ class NexaryxApp extends StatelessWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.basirahController,
     this.animateAmbient = true,
     this.skipIntro = false,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final BasirahController? basirahController;
   final bool animateAmbient;
   final bool skipIntro;
 
@@ -55,10 +58,12 @@ class NexaryxApp extends StatelessWidget {
               ? AppShell(
                   controller: controller,
                   updateController: updateController,
+                  basirahController: basirahController,
                 )
               : SplashScreen(
                   controller: controller,
                   updateController: updateController,
+                  basirahController: basirahController,
                 ),
         );
       },
