@@ -87,7 +87,7 @@ def patch_gradle() -> pathlib.Path:
 
     if kts_path.exists():
         txt = kts_path.read_text(encoding="utf-8")
-        # Add signing properties imports at top if not present
+
         if "java.util.Properties" not in txt:
             txt = (
                 "import java.io.FileInputStream\n"
@@ -95,7 +95,6 @@ def patch_gradle() -> pathlib.Path:
                 + txt
             )
 
-        # Load optional key.properties before android { block
         if "keystoreProperties" not in txt:
             loader = textwrap.dedent("""\
             val keystoreProperties = Properties()
@@ -108,11 +107,9 @@ def patch_gradle() -> pathlib.Path:
             """)
             txt = txt.replace("android {", loader + "android {", 1)
 
-        # Set minSdk = 23
         txt = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 23", txt)
 
-        # Add release signingConfig if absent
-        if 'create("release")' not in txt and "signingConfigs {" not in txt:
+        if "signingConfigs {" not in txt:
             signing_block = textwrap.dedent("""\
                 signingConfigs {
                     if (hasReleaseKeystore) {
@@ -127,23 +124,35 @@ def patch_gradle() -> pathlib.Path:
             """)
             txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", txt, count=1)
 
-        # Wire signingConfig and R8 shrinking in release buildType
+        # Wire signingConfig & R8 shrinking unambiguously in release buildType
         if "isMinifyEnabled" not in txt:
-            txt = re.sub(
+            patched_release = (
+                r'\1signingConfig = if (hasReleaseKeystore) '
+                r'signingConfigs.getByName("release") '
+                r'else signingConfigs.getByName("debug")'
+                "\n            isMinifyEnabled = true"
+                "\n            isShrinkResources = true"
+                "\n            proguardFiles("
+                '\n                getDefaultProguardFile("proguard-android-optimize.txt"),'
+                '\n                "proguard-rules.pro"'
+                "\n            )"
+            )
+            txt_new, count = re.subn(
                 r'(getByName\("release"\)\s*\{[^}]*?)signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
-                (
-                    r'\1signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") '
-                    r'else signingConfigs.getByName("debug")\n'
-                    r'            isMinifyEnabled = true\n'
-                    r'            isShrinkResources = true\n'
-                    r'            proguardFiles(\n'
-                    r'                getDefaultProguardFile("proguard-android-optimize.txt"),\n'
-                    r'                "proguard-rules.pro"\n'
-                    r'            )'
-                ),
+                patched_release,
                 txt,
                 count=1,
             )
+            if count == 0:
+                txt_new, count = re.subn(
+                    r'(getByName\("release"\)\s*\{)',
+                    r"\1\n            " + patched_release.lstrip(r"\1"),
+                    txt,
+                    count=1,
+                )
+            if count == 0:
+                raise SystemExit("Failed to patch release buildType in build.gradle.kts")
+            txt = txt_new
 
         kts_path.write_text(txt, encoding="utf-8")
         return kts_path
@@ -181,7 +190,7 @@ def patch_gradle() -> pathlib.Path:
             txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", txt, count=1)
 
         if "minifyEnabled" not in txt:
-            txt = re.sub(
+            txt_new, count = re.subn(
                 r"(release\s*\{[^}]*?)signingConfig\s+signingConfigs\.debug",
                 (
                     r"\1signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug\n"
@@ -192,6 +201,9 @@ def patch_gradle() -> pathlib.Path:
                 txt,
                 count=1,
             )
+            if count == 0:
+                raise SystemExit("Failed to patch release buildType in build.gradle")
+            txt = txt_new
 
         groovy_path.write_text(txt, encoding="utf-8")
         return groovy_path

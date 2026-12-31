@@ -37,14 +37,35 @@ concurrency:
 
 jobs:
   android:
-    name: Analyze, Test & Build Android APK/AAB
+    name: Analyze, Test & Build Signed Android APK/AAB
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build_number: ${{ steps.version.outputs.build_number }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Compute monotonic version and release tag
+        id: version
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          if [[ "${GITHUB_REF}" == refs/tags/mobile-v* ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            APP_VERSION="${GITHUB_REF_NAME#mobile-v}"
+          else
+            APP_VERSION="1.0.${GITHUB_RUN_NUMBER}"
+            RELEASE_TAG="mobile-v${APP_VERSION}"
+          fi
+          echo "version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building NEXARYX Mobile v${APP_VERSION} (build ${BUILD_NUMBER}) -> tag ${RELEASE_TAG}"
 
       - name: Setup Node.js 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -72,16 +93,18 @@ jobs:
         working-directory: mobile
         run: flutter create --platforms=android --org com.nexaryx --project-name nexaryx_security .
 
-      - name: Configure optional release keystore signing
+      - name: Configure release keystore signing
         working-directory: mobile
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REQUIRE_RELEASE_SIGNING: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/mobile-v')) }}
         run: |
+          set -euo pipefail
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/upload-keystore.jks
             cat > android/key.properties <<EOF
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyPassword=$ANDROID_KEY_PASSWORD
@@ -89,8 +112,11 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
             echo "Release signing keystore configured from GitHub Secrets."
+          elif [ "$REQUIRE_RELEASE_SIGNING" = "true" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_* secrets required for signed master/tag releases."
+            exit 1
           else
-            echo "No keystore secrets configured; using debug signing fallback."
+            echo "PR build without keystore secrets; using debug signing fallback."
           fi
 
       - name: Harden Android manifest, minSdk, R8 and signing config
@@ -115,27 +141,76 @@ jobs:
 
       - name: Build universal and arm64-v8a release APKs
         working-directory: mobile
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
+          set -euo pipefail
           mkdir -p build/symbols build/release-out
-          flutter build apk --release --obfuscate --split-debug-info=build/symbols
+          flutter build apk --release \
+            --build-name="$APP_VERSION" \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define="APP_VERSION=$APP_VERSION ($BUILD_NUMBER)" \
+            --obfuscate --split-debug-info=build/symbols
           cp build/app/outputs/flutter-apk/app-release.apk build/release-out/NEXARYX-Security-universal.apk
-          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
+          flutter build apk --release --split-per-abi \
+            --build-name="$APP_VERSION" \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define="APP_VERSION=$APP_VERSION ($BUILD_NUMBER)" \
+            --obfuscate --split-debug-info=build/symbols
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/release-out/NEXARYX-Security-arm64-v8a.apk
 
       - name: Build release App Bundle (AAB)
         working-directory: mobile
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
-          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+          set -euo pipefail
+          flutter build appbundle --release \
+            --build-name="$APP_VERSION" \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define="APP_VERSION=$APP_VERSION ($BUILD_NUMBER)" \
+            --obfuscate --split-debug-info=build/symbols
           cp build/app/outputs/bundle/release/app-release.aab build/release-out/NEXARYX-Security-release.aab
 
-      - name: Generate SHA-256 checksums and summary
+      - name: Verify release signature, generate SHA-256 checksums and summary
         working-directory: mobile
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          REQUIRE_RELEASE_SIGNING: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/mobile-v')) }}
         run: |
           set -euo pipefail
           cd build/release-out
+          CERT_INFO=$(keytool -printcert -jarfile NEXARYX-Security-arm64-v8a.apk || true)
+          if [ -z "$CERT_INFO" ]; then
+            echo "keytool -printcert failed to read APK; checking with apksigner..."
+            APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+            CERT_INFO=$("$APKSIGNER" verify --print-certs NEXARYX-Security-arm64-v8a.apk)
+          fi
+          echo "$CERT_INFO"
+          if [ "$REQUIRE_RELEASE_SIGNING" = "true" ]; then
+            if echo "$CERT_INFO" | grep -qi "Android Debug"; then
+              echo "::error::APK is signed with Android Debug key instead of release keystore!"
+              exit 1
+            fi
+            if ! echo "$CERT_INFO" | grep -qi "NEXARYX"; then
+              echo "::error::APK certificate does not belong to NEXARYX!"
+              exit 1
+            fi
+          fi
           sha256sum NEXARYX-Security-universal.apk NEXARYX-Security-arm64-v8a.apk NEXARYX-Security-release.aab > SHA256SUMS.txt
           {
-            echo "## NEXARYX Mobile Build Summary"
+            echo ""
+            echo "Signing certificate:"
+            echo "$CERT_INFO" | grep -E 'Owner:|DN:|SHA-256 digest:|SHA256:' | head -n 6 || true
+          } >> SHA256SUMS.txt
+          {
+            echo "## NEXARYX Mobile v${APP_VERSION} (Build ${BUILD_NUMBER})"
+            echo ""
+            echo "Release tag: \`${RELEASE_TAG}\`"
             echo ""
             echo "| Artifact | Size |"
             echo "| --- | ---: |"
@@ -143,7 +218,7 @@ jobs:
               echo "| \`$f\` | $(du -h "$f" | cut -f1) |"
             done
             echo ""
-            echo "### SHA-256"
+            echo "### Checksums & Signing Certificate"
             echo '```'
             cat SHA256SUMS.txt
             echo '```'
@@ -211,9 +286,9 @@ jobs:
           flutter build ios --release --no-codesign
 
   release:
-    name: Publish GitHub Release
+    name: Publish Signed GitHub Release
     needs: android
-    if: startsWith(github.ref, 'refs/tags/mobile-v')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/mobile-v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -224,15 +299,51 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Create or update GitHub Release
+      - name: Create or update latest GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.android.outputs.release_tag }}
+          APP_VERSION: ${{ needs.android.outputs.version }}
+          BUILD_NUMBER: ${{ needs.android.outputs.build_number }}
+          TARGET_COMMIT: ${{ github.sha }}
         run: |
-          gh release create "$TAG" \
-            release-assets/NEXARYX-Security-arm64-v8a.apk \
-            release-assets/NEXARYX-Security-universal.apk \
-            release-assets/NEXARYX-Security-release.aab \
-            release-assets/SHA256SUMS.txt \
-            --title "NEXARYX Mobile $TAG" \
-            --generate-notes
+          set -euo pipefail
+          NOTES=$(cat <<EOF
+          ## NEXARYX Mobile v${APP_VERSION} (Build ${BUILD_NUMBER})
+
+          <div dir="rtl">
+
+          إصدار **موقّع رسميًا** بمفتاح Release دائم من **NEXARYX** — ثبّت ملف \`NEXARYX-Security-arm64-v8a.apk\` مباشرةً فوق الإصدار السابق **وسيتم التحديث فورًا مع الاحتفاظ بكل تقدّمك ومحفوظاتك**.
+
+          - **لمعظم هواتف Android الحديثة:** \`NEXARYX-Security-arm64-v8a.apk\` (الأخف والأسرع).
+          - **نسخة شاملة لكل المعماريات:** \`NEXARYX-Security-universal.apk\`.
+          - **ملف متجر Google Play:** \`NEXARYX-Security-release.aab\`.
+          - **بصمات التحقق والشهادة:** \`SHA256SUMS.txt\`.
+
+          </div>
+
+          ---
+
+          Signed with the persistent **NEXARYX Security** release keystore (monotonic build \`${BUILD_NUMBER}\`), so installing this APK updates in place without losing local progress or bookmarks.
+          EOF
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              release-assets/NEXARYX-Security-arm64-v8a.apk \
+              release-assets/NEXARYX-Security-universal.apk \
+              release-assets/NEXARYX-Security-release.aab \
+              release-assets/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              release-assets/NEXARYX-Security-arm64-v8a.apk \
+              release-assets/NEXARYX-Security-universal.apk \
+              release-assets/NEXARYX-Security-release.aab \
+              release-assets/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET_COMMIT" \
+              --latest \
+              --title "NEXARYX Mobile v${APP_VERSION}" \
+              --notes "$NOTES"
+          fi

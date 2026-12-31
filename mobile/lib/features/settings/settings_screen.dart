@@ -22,6 +22,9 @@ class SettingsScreen extends StatelessWidget {
   final void Function(GuideArticle article) onOpenArticle;
 
   static const _repoUrl = 'https://github.com/omairalattab503-web/personal-security-checklist-omair';
+  static const _latestReleaseUrl =
+      'https://github.com/omairalattab503-web/personal-security-checklist-omair/releases/latest';
+  static const _appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
   void _showBookmarksSheet(BuildContext context) {
     final p = NexaryxPalette.of(context);
@@ -352,14 +355,47 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.aboutPlatform, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(s.aboutPlatformBody, style: TextStyle(color: p.sub, fontSize: 13.5, height: 1.55)),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.aboutPlatform, style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 6),
+                            Text(s.aboutPlatformBody, style: TextStyle(color: p.sub, fontSize: 13.5, height: 1.55)),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: Icon(Icons.system_update_rounded, color: p.gold),
+                  title: Text(s.checkUpdates, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text(s.checkUpdatesSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
+                  trailing: Icon(
+                    controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                    color: p.sub,
+                  ),
+                  onTap: () async {
+                    final ok = await LinkLauncher.openExternal(_latestReleaseUrl);
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.openLinkFailed)));
+                    }
+                  },
                 ),
                 const Divider(),
                 ListTile(
@@ -408,7 +444,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'NEXARYX · ${s.versionLabel} 1.0.0',
+              'NEXARYX · ${s.versionLabel} $_appVersion',
               style: TextStyle(color: p.sub, fontSize: 12),
             ),
           ),

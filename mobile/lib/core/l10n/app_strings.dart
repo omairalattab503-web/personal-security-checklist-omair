@@ -149,6 +149,11 @@ class AppStrings {
   String get developerSubtitle => t('م. عمير العطاب — مهندس أمن سيبراني', 'Omair Alattab — Cybersecurity Engineer');
   String get creditsLicenses => t('الحقوق والتراخيص', 'Credits & licenses');
   String get versionLabel => t('الإصدار', 'Version');
+  String get checkUpdates => t('التحقق من التحديثات', 'Check for updates');
+  String get checkUpdatesSubtitle => t(
+        'فتح أحدث إصدار موقّع على GitHub للتحديث المباشر',
+        'Open latest signed GitHub release for in-place updates',
+      );
   String get openLinkFailed => t('تعذّر فتح الرابط على هذا الجهاز.', 'Could not open link on this device.');
   String get githubRepo => t('مستودع المشروع على GitHub', 'Project repository on GitHub');
 

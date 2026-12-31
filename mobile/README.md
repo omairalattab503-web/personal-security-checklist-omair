@@ -4,13 +4,13 @@
 
 تطبيق موبايل ثنائي اللغة (العربية `RTL` والإنجليزية `LTR`) يعرض نفس محتوى منصة **NEXARYX** (**12 قسمًا · 258 توصية · 5 أدلة**) ويعمل **100% دون اتصال بالإنترنت**.
 
-## البناء السحابي عبر GitHub Actions (دون تثبيت Flutter محليًا)
+## التنزيل والتحديثات الموقّعة مباشرةً من GitHub Releases
 
-يُبنى التطبيق ويُختبر تلقائيًا على خوادم GitHub Actions في المسار [.github/workflows/mobile.yml](../.github/workflows/mobile.yml):
-
-- **تحديث تلقائي للمحتوى:** يعيد المسار توليد `assets/data/nexaryx_bundle.json` من ملفات الموقع الأصلية قبل كل بناء (`personal-security-checklist.yml` و`web/src/data/checklist.ar.json` و`web/src/data/articles.json` و`articles/`).
-- **تحميل الـ APK:** افتح تبويب **Actions** ← **NEXARYX Mobile** ← آخر تشغيل ناجح ← حمّل **NEXARYX-Security-APK** (يحتوي على `arm64-v8a` الخفيف و`universal`).
-- **إنشاء إصدار رسمي (Release):** ادفع وسمًا بصيغة `mobile-v1.0.0` وسيُنشر Release تلقائيًا مع ملفات APK وAAB.
+- **رابط أحدث إصدار موقّع دائمًا:**
+  https://github.com/omairalattab503-web/personal-security-checklist-omair/releases/latest
+- يُبنى التطبيق ويُوقّع تلقائيًا على **GitHub Actions** بمفتاح Release دائم (**4096-bit RSA**) مع زيادة تلقائية لرقم البناء (`build number`) عند كل دفع إلى `master` أو وسم `mobile-v*`.
+- ثبّت `NEXARYX-Security-arm64-v8a.apk` فوق النسخة السابقة وسيتم **التحديث مباشرةً دون فقدان تقدّمك أو محفوظاتك**.
+- يعيد مسار [.github/workflows/mobile.yml](../.github/workflows/mobile.yml) توليد `assets/data/nexaryx_bundle.json` من ملفات الموقع الأصلية قبل كل بناء، ثم يتحقّق من صحة شهادة التوقيع قبل نشر الإصدار.
 
 </div>
 
@@ -20,9 +20,9 @@
 node mobile/scripts/build_bundle.mjs
 ```
 
-## Optional Android release signing
+## Release signing secrets (configured in GitHub Settings)
 
-Add these 4 repository/environment secrets in GitHub Settings to sign builds with your own upload keystore (otherwise builds use debug signing fallback):
+Builds on `master` and `mobile-v*` tags **require** these 4 repository secrets (debug fallback is allowed only on pull requests):
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
