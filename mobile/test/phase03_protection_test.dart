@@ -105,7 +105,7 @@ void main() {
       final totalWeight = ProtectionCategoriesCatalog.all
           .fold<int>(0, (acc, c) => acc + c.defaultWeight);
       expect(totalWeight, 100);
-      expect(bundle.allItemsCount, 258);
+      expect(bundle.totalItems, 258);
     });
 
     test('Cyber SOS covers all 6 incident categories with blackmail & minor safety rules', () {
@@ -290,7 +290,7 @@ void main() {
               dialCalls++;
               return true;
             },
-            onShareSms: (_, {phone}) async {
+            onShareSms: (_, {phoneNumber}) async {
               smsCalls++;
               return true;
             },

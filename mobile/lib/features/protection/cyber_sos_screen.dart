@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import 'cyber_sos_catalog.dart';
 import 'incident_workflow_screen.dart';
@@ -26,7 +27,7 @@ class CyberSosScreen extends StatelessWidget {
 
   final ProtectionController protectionController;
   final Future<bool> Function(String phone)? onCallPhone;
-  final Future<bool> Function(String body, {String? phone})? onShareSms;
+  final Future<bool> Function(String body, {String? phoneNumber})? onShareSms;
 
   Future<void> _confirmAndCall(
     BuildContext context,
