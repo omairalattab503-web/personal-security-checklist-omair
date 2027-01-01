@@ -9,29 +9,65 @@ import '../../core/widgets/radial_progress.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
 import '../basirah/basirah_controller.dart';
+import 'cyber_sos_catalog.dart';
+import 'cyber_sos_screen.dart';
+import 'digital_safety_checklist_screen.dart';
+import 'incident_workflow_screen.dart';
+import 'protection_controller.dart';
+import 'protection_models.dart';
+import 'protection_secret_store.dart';
+import 'protection_repository.dart';
+import 'security_score_screen.dart';
 
-/// Unified **TAB 04 — الحماية (Protection Center)**.
+/// Unified **TAB 04 — الحماية (Phase 3 Protection Center)**.
 ///
-/// Organizes all real protection capabilities already implemented in the app,
-/// while marking future-phase tools honestly as `قريباً` (disabled) with zero
-/// simulated scanning or fabricated alerts.
-class ProtectionCenterScreen extends StatelessWidget {
+/// Combines:
+/// - **My Security Score** (0–100 educational self-assessment)
+/// - **Digital Safety Checklist** (32 user-confirmed actions across 6 categories)
+/// - **Cyber SOS** (6 offline-first incident response workflows)
+/// - Existing Phase 1/2 capabilities (`BASIRAH AI`, `Cyber Guardian`, 258-lesson library)
+/// - Honestly keeps **`فحص أمان الروابط`** as `قريباً` (Phase 4 boundary).
+class ProtectionCenterScreen extends StatefulWidget {
   const ProtectionCenterScreen({
     super.key,
     required this.controller,
     this.basirahController,
+    this.protectionController,
     required this.onOpenSection,
     required this.onOpenLearningSubTab,
     required this.onOpenBasirahTab,
     required this.onOpenProfileTab,
+    this.onOpenCyberSos,
+    this.onOpenSafetyChecklist,
+    this.onOpenSecurityScore,
   });
 
   final AppController controller;
   final BasirahController? basirahController;
-  final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
+  final ProtectionController? protectionController;
+  final void Function(SecuritySection section, {String? highlightItemId})
+      onOpenSection;
   final ValueChanged<int> onOpenLearningSubTab;
   final VoidCallback onOpenBasirahTab;
   final VoidCallback onOpenProfileTab;
+  final VoidCallback? onOpenCyberSos;
+  final void Function({ProtectionCategoryId? initialCategory})?
+      onOpenSafetyChecklist;
+  final VoidCallback? onOpenSecurityScore;
+
+  @override
+  State<ProtectionCenterScreen> createState() => _ProtectionCenterScreenState();
+}
+
+class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
+  ProtectionController? _ownedProtectionController;
+
+  ProtectionController get _pc => widget.protectionController ??
+      (_ownedProtectionController ??= ProtectionController(
+        appController: widget.controller,
+        repository:
+            ProtectionRepository(secretStore: InMemoryProtectionSecretStore()),
+      ));
 
   static const _quickProtectionSlugs = [
     'authentication',
@@ -41,298 +77,569 @@ class ProtectionCenterScreen extends StatelessWidget {
   ];
 
   @override
+  void dispose() {
+    _ownedProtectionController?.dispose();
+    super.dispose();
+  }
+
+  void _openSos() {
+    if (widget.onOpenCyberSos != null) {
+      widget.onOpenCyberSos!();
+      return;
+    }
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => CyberSosScreen(protectionController: _pc),
+      ),
+    );
+  }
+
+  void _openChecklist({ProtectionCategoryId? initialCategory}) {
+    if (widget.onOpenSafetyChecklist != null) {
+      widget.onOpenSafetyChecklist!(initialCategory: initialCategory);
+      return;
+    }
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => DigitalSafetyChecklistScreen(
+          protectionController: _pc,
+          initialCategory: initialCategory,
+          onOpenSection: widget.onOpenSection,
+        ),
+      ),
+    );
+  }
+
+  void _openScore() {
+    if (widget.onOpenSecurityScore != null) {
+      widget.onOpenSecurityScore!();
+      return;
+    }
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => SecurityScoreScreen(
+          protectionController: _pc,
+          onOpenChecklist: (cat) {
+            Navigator.of(context).pop();
+            _openChecklist(initialCategory: cat);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final s = controller.strings;
-    final overall = controller.overallStats;
-    final rankIndex = controller.securityRankIndex;
-    final bioOn = controller.biometricLockEnabled;
-
+    final pc = _pc;
     final quickSections = [
       for (final slug in _quickProtectionSlugs)
-        if (controller.bundle.sectionBySlug(slug) != null)
-          controller.bundle.sectionBySlug(slug)!,
+        if (widget.controller.bundle.sectionBySlug(slug) != null)
+          widget.controller.bundle.sectionBySlug(slug)!,
     ];
 
-    void showComingSoon() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(s.protectionComingSoonSnack)));
-    }
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.controller, pc]),
+      builder: (context, _) {
+        final s = widget.controller.strings;
+        final isAr = widget.controller.isAr;
+        final overallLearning = widget.controller.overallStats;
+        final rankIndex = widget.controller.securityRankIndex;
+        final bioOn = widget.controller.biometricLockEnabled;
+        final score = pc.securityScore;
+        final checklistStats = score.overallStats;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s.protectionTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
-        children: [
-          // 1. Personal Digital Awareness Indicator Hero Card (real progress only)
-          StaggeredEntrance(
-            index: 0,
-            child: NexaryxCard(
-              padding: EdgeInsets.zero,
-              borderColor: p.stroke,
-              child: AuroraBackdrop(
-                borderRadius: 22,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          RadialProgress(
-                            percent: overall.percent,
-                            size: 80,
-                            strokeWidth: 8,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.protectionIndicatorTitle,
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  s.completedOfTotal(overall.done, overall.total),
-                                  style: TextStyle(color: p.sub, fontSize: 13),
-                                ),
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: [
-                                    _StatusPill(
-                                      icon: Icons.verified_user_rounded,
-                                      label: s.securityRankLabel(rankIndex),
-                                      color: p.gold,
-                                    ),
-                                    _StatusPill(
-                                      icon: Icons.fingerprint_rounded,
-                                      label: bioOn
-                                          ? '${s.cgBadge}: ${s.protectionBiometricActive}'
-                                          : '${s.cgBadge}: ${s.protectionBiometricInactive}',
-                                      color: bioOn ? p.essential : p.sub,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        s.protectionSubtitle,
-                        style: TextStyle(color: p.sub, fontSize: 12.8, height: 1.5),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
+        void showComingSoon() {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(s.protectionComingSoonSnack)));
+        }
 
-          // 2. Active Protection Tools
-          Text(
-            s.protectionActiveToolsTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 10),
-
-          StaggeredEntrance(
-            index: 1,
-            child: _ProtectionToolTile(
-              icon: Icons.checklist_rounded,
-              gradient: p.heroGradient,
-              title: s.protectionChecklistTitle,
-              subtitle:
-                  '${s.protectionChecklistSubtitle} (${overall.done}/${overall.total})',
-              onTap: () => onOpenLearningSubTab(0),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          StaggeredEntrance(
-            index: 2,
-            child: _ProtectionToolTile(
-              icon: Icons.mark_email_read_outlined,
-              gradient: [p.goldDeep, p.gold],
-              title: s.protectionMsgAnalysisTitle,
-              subtitle: s.protectionMsgAnalysisSubtitle,
-              trailingBadge: basirahController?.isReady == true
-                  ? s.basirahOnlineLabel
-                  : s.basirahNotConfiguredLabel,
-              badgeColor: basirahController?.isReady == true ? p.essential : p.sub,
-              onTap: onOpenBasirahTab,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          StaggeredEntrance(
-            index: 3,
-            child: _ProtectionToolTile(
-              icon: Icons.menu_book_rounded,
-              gradient: [p.info, p.goldDeep],
-              title: s.protectionGuidanceTitle,
-              subtitle:
-                  '${s.protectionGuidanceSubtitle} (${controller.bundle.articles.length} · ${controller.stories.length})',
-              onTap: () => onOpenLearningSubTab(3),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          StaggeredEntrance(
-            index: 4,
-            child: _ProtectionToolTile(
-              icon: Icons.fingerprint_rounded,
-              gradient: p.brandGradient,
-              title: s.cgSettingsTitle,
-              subtitle: s.cgSettingsSubtitle,
-              trailingBadge: bioOn
-                  ? s.protectionBiometricActive
-                  : s.protectionBiometricInactive,
-              badgeColor: bioOn ? p.essential : p.sub,
-              onTap: onOpenProfileTab,
-            ),
-          ),
-
-          // 3. Smartphone & Account Protection Shortcuts (real sections)
-          if (quickSections.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            Text(
-              s.protectionDeviceAccountsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              s.protectionDeviceAccountsSubtitle,
-              style: TextStyle(color: p.sub, fontSize: 12.5),
-            ),
-            const SizedBox(height: 10),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
-                final cols = constraints.maxWidth >= 720 ? 4 : 2;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: quickSections.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    mainAxisExtent: (132 * ts).roundToDouble(),
-                  ),
-                  itemBuilder: (context, idx) {
-                    final sec = quickSections[idx];
-                    final st = controller.sectionStats(sec);
-                    final grad = p.sectionGradient(sec.slug);
-                    return ScaleTap(
-                      onTap: () => onOpenSection(sec),
-                      child: NexaryxCard(
-                        padding: const EdgeInsets.all(12),
+        return Scaffold(
+          appBar: AppBar(title: Text(s.protectionTitle)),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
+            children: [
+              // 1. Hero Indicator Card (My Security Score + Learning Awareness)
+              StaggeredEntrance(
+                index: 0,
+                child: ScaleTap(
+                  onTap: _openScore,
+                  child: NexaryxCard(
+                    padding: EdgeInsets.zero,
+                    borderColor: p.stroke,
+                    child: AuroraBackdrop(
+                      borderRadius: 22,
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                GradientMedallion(
-                                  icon: sectionIconData(sec.icon),
-                                  colors: grad,
-                                  size: 36,
-                                  iconSize: 18,
-                                  radius: 11,
+                                RadialProgress(
+                                  percent: score.overall,
+                                  size: 82,
+                                  strokeWidth: 8,
                                 ),
-                                Text(
-                                  '${st.percent}%',
-                                  style: TextStyle(
-                                    color: grad.first,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        s.protectionIndicatorTitle,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${s.p3ScoreTitle}: ${score.overall}/100',
+                                        style: TextStyle(
+                                          color: p.gold,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        s.completedOfTotal(
+                                          overallLearning.done,
+                                          overallLearning.total,
+                                        ),
+                                        style: TextStyle(
+                                          color: p.sub,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const Spacer(),
-                            Text(
-                              sec.copy(controller.isAr).title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontSize: 13.2,
-                                    height: 1.25,
-                                  ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                _StatusPill(
+                                  icon: Icons.verified_user_rounded,
+                                  label: s.securityRankLabel(rankIndex),
+                                  color: p.gold,
+                                ),
+                                _StatusPill(
+                                  icon: Icons.fingerprint_rounded,
+                                  label: bioOn
+                                      ? '${s.cgBadge}: ${s.protectionBiometricActive}'
+                                      : '${s.cgBadge}: ${s.protectionBiometricInactive}',
+                                  color: bioOn ? p.essential : p.sub,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(999),
-                              child: LinearProgressIndicator(
-                                value: st.total == 0 ? 0 : st.done / st.total,
-                                color: grad.first,
-                                backgroundColor: p.track,
-                                minHeight: 4.5,
+                            const SizedBox(height: 10),
+                            Text(
+                              s.p3ScoreSubtitle,
+                              style: TextStyle(
+                                color: p.sub,
+                                fontSize: 12.2,
+                                height: 1.45,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ],
-
-          // 4. Future-Phase Scheduled Modules (strictly disabled / coming-soon)
-          const SizedBox(height: 22),
-          Text(
-            s.protectionComingSoonTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 10),
-          _ComingSoonTile(
-            icon: Icons.emergency_outlined,
-            title: s.protectionSosTitle,
-            subtitle: s.protectionSosSubtitle,
-            badge: s.protectionComingSoonBadge,
-            onTap: showComingSoon,
-          ),
-          const SizedBox(height: 10),
-          _ComingSoonTile(
-            icon: Icons.link_rounded,
-            title: s.protectionLinkCheckTitle,
-            subtitle: s.protectionLinkCheckSubtitle,
-            badge: s.protectionComingSoonBadge,
-            onTap: showComingSoon,
-          ),
-
-          // 5. Honest Transparency Note
-          const SizedBox(height: 18),
-          NexaryxCard(
-            gradient: LinearGradient(colors: p.softGradient),
-            borderColor: p.stroke,
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.shield_outlined, color: p.gold, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    s.protectionHonestyNote,
-                    style: TextStyle(color: p.sub, fontSize: 12.2, height: 1.55),
+                    ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+
+              // 2. Primary Phase 3 Actions: Cyber SOS + Digital Safety Checklist
+              StaggeredEntrance(
+                index: 1,
+                child: _ProtectionToolTile(
+                  icon: Icons.emergency_outlined,
+                  gradient: [p.advanced, p.goldDeep],
+                  title: s.protectionSosTitle,
+                  subtitle: s.p3SosSubtitle,
+                  trailingBadge: s.p3SosOfflineBadge,
+                  badgeColor: p.essential,
+                  onTap: _openSos,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              StaggeredEntrance(
+                index: 2,
+                child: _ProtectionToolTile(
+                  icon: Icons.checklist_rounded,
+                  gradient: p.heroGradient,
+                  title: s.p3ChecklistTitle,
+                  subtitle:
+                      '${s.p3StatusCompleted}: ${checklistStats.completed} · ${s.p3StatusAttention}: ${checklistStats.needsAttention} · ${s.p3StatusUnassessed}: ${checklistStats.unassessed}',
+                  trailingBadge: '${checklistStats.completionPercent}%',
+                  badgeColor: p.gold,
+                  onTap: () => _openChecklist(),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              StaggeredEntrance(
+                index: 2,
+                child: _ProtectionToolTile(
+                  icon: Icons.insights_rounded,
+                  gradient: [p.info, p.goldDeep],
+                  title: s.p3ScoreTitle,
+                  subtitle: s.p3ScoreEncouragement(score.overall),
+                  trailingBadge: '${score.overall}/100',
+                  badgeColor: p.info,
+                  onTap: _openScore,
+                ),
+              ),
+
+              // 3. Six Protection Categories Grid with honest status
+              const SizedBox(height: 22),
+              Text(
+                s.p3CategoriesTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              for (final b in score.categories)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ScaleTap(
+                    onTap: () => _openChecklist(initialCategory: b.category.id),
+                    child: NexaryxCard(
+                      padding: const EdgeInsets.all(13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(b.category.icon, color: p.gold, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  b.category.title(isAr),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              _StatusPill(
+                                icon: b.stats.assessed == 0
+                                    ? Icons.help_outline_rounded
+                                    : b.isStrong
+                                        ? Icons.check_circle_outline_rounded
+                                        : Icons.error_outline_rounded,
+                                label: b.stats.assessed == 0
+                                    ? s.p3StatusUnassessed
+                                    : b.isStrong
+                                        ? s.p3StatusCompleted
+                                        : s.p3StatusAttention,
+                                color: b.stats.assessed == 0
+                                    ? p.sub
+                                    : b.isStrong
+                                        ? p.essential
+                                        : p.optional,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            b.category.description(isAr),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: p.sub,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: b.score / 100.0,
+                              minHeight: 5,
+                              color: b.isStrong ? p.essential : p.gold,
+                              backgroundColor: p.track,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+              // 4. Top Recommended Security Actions
+              if (score.recommendations.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  s.p3RecommendedTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                for (final rec in score.recommendations.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () =>
+                          _openChecklist(initialCategory: rec.category.id),
+                      child: NexaryxCard(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Icon(Icons.tips_and_updates_outlined,
+                                color: p.gold, size: 20),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    rec.item.title(isAr),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    rec.category.title(isAr),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: p.sub, fontSize: 11.2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              s.p3EstimatedGain(rec.estimatedScoreGain),
+                              style: TextStyle(
+                                color: p.essential,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
-            ),
+
+              // 5. Incident Response Guides Quick Row
+              const SizedBox(height: 16),
+              Text(
+                s.p3IncidentGuidesTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final cat in CyberSosCatalog.all)
+                    ActionChip(
+                      avatar: Icon(cat.icon, size: 16, color: p.gold),
+                      label: Text(cat.title(isAr)),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          FadeSlideRoute<void>(
+                            builder: (_) => IncidentWorkflowScreen(
+                              category: cat,
+                              protectionController: pc,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+
+              // 6. Existing Active Protection & Learning Tools
+              const SizedBox(height: 22),
+              Text(
+                s.protectionActiveToolsTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 10),
+              _ProtectionToolTile(
+                icon: Icons.mark_email_read_outlined,
+                gradient: [p.goldDeep, p.gold],
+                title: s.protectionMsgAnalysisTitle,
+                subtitle: s.protectionMsgAnalysisSubtitle,
+                trailingBadge: widget.basirahController?.isReady == true
+                    ? s.basirahOnlineLabel
+                    : s.basirahNotConfiguredLabel,
+                badgeColor:
+                    widget.basirahController?.isReady == true ? p.essential : p.sub,
+                onTap: widget.onOpenBasirahTab,
+              ),
+              const SizedBox(height: 10),
+              _ProtectionToolTile(
+                icon: Icons.menu_book_rounded,
+                gradient: [p.info, p.goldDeep],
+                title: s.protectionGuidanceTitle,
+                subtitle:
+                    '${s.protectionGuidanceSubtitle} (${widget.controller.bundle.articles.length} · ${widget.controller.stories.length})',
+                onTap: () => widget.onOpenLearningSubTab(3),
+              ),
+              const SizedBox(height: 10),
+              _ProtectionToolTile(
+                icon: Icons.fingerprint_rounded,
+                gradient: p.brandGradient,
+                title: s.cgSettingsTitle,
+                subtitle: s.cgSettingsSubtitle,
+                trailingBadge: bioOn
+                    ? s.protectionBiometricActive
+                    : s.protectionBiometricInactive,
+                badgeColor: bioOn ? p.essential : p.sub,
+                onTap: widget.onOpenProfileTab,
+              ),
+
+              // 7. Quick Library Shortcuts
+              if (quickSections.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                Text(
+                  s.protectionDeviceAccountsTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  s.protectionDeviceAccountsSubtitle,
+                  style: TextStyle(color: p.sub, fontSize: 12.5),
+                ),
+                const SizedBox(height: 10),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final ts = MediaQuery.textScalerOf(context)
+                        .scale(1.0)
+                        .clamp(1.0, 1.5);
+                    final cols = constraints.maxWidth >= 720 ? 4 : 2;
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: quickSections.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: cols,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        mainAxisExtent: (132 * ts).roundToDouble(),
+                      ),
+                      itemBuilder: (context, idx) {
+                        final sec = quickSections[idx];
+                        final st = widget.controller.sectionStats(sec);
+                        final grad = p.sectionGradient(sec.slug);
+                        return ScaleTap(
+                          onTap: () => widget.onOpenSection(sec),
+                          child: NexaryxCard(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    GradientMedallion(
+                                      icon: sectionIconData(sec.icon),
+                                      colors: grad,
+                                      size: 36,
+                                      iconSize: 18,
+                                      radius: 11,
+                                    ),
+                                    Text(
+                                      '${st.percent}%',
+                                      style: TextStyle(
+                                        color: grad.first,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+                                Text(
+                                  sec.copy(isAr).title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontSize: 13.2, height: 1.25),
+                                ),
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: st.total == 0 ? 0 : st.done / st.total,
+                                    color: grad.first,
+                                    backgroundColor: p.track,
+                                    minHeight: 4.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
+
+              // 8. Future Phase 4 Module (honestly disabled — NOT started)
+              const SizedBox(height: 22),
+              Text(
+                s.protectionComingSoonTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              _ComingSoonTile(
+                icon: Icons.link_rounded,
+                title: s.protectionLinkCheckTitle,
+                subtitle: s.protectionLinkCheckSubtitle,
+                badge: s.protectionComingSoonBadge,
+                onTap: showComingSoon,
+              ),
+
+              // 9. Honest Transparency Note
+              const SizedBox(height: 18),
+              NexaryxCard(
+                gradient: LinearGradient(colors: p.softGradient),
+                borderColor: p.stroke,
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.shield_outlined, color: p.gold, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        s.protectionHonestyNote,
+                        style: TextStyle(
+                          color: p.sub,
+                          fontSize: 12.2,
+                          height: 1.55,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -370,7 +677,7 @@ class _StatusPill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
-                fontSize: 11,
+                fontSize: 10.8,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -433,7 +740,10 @@ class _ProtectionToolTile extends StatelessWidget {
                       ),
                       if (trailingBadge != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: (badgeColor ?? p.sub).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
@@ -499,12 +809,14 @@ class _ComingSoonTile extends StatelessWidget {
           borderColor: p.line,
           child: Row(
             children: [
-              GradientMedallion(
-                icon: icon,
-                colors: [p.track, p.track],
-                size: 42,
-                iconSize: 20,
-                radius: 13,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: p.track,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: p.sub, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -518,22 +830,22 @@ class _ComingSoonTile extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                color: p.text,
-                              ),
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: p.tint,
+                            color: p.track,
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: p.stroke),
                           ),
                           child: Text(
                             badge,
                             style: TextStyle(
                               fontFamily: NexaryxTheme.labelFontOf(context),
-                              color: p.gold,
+                              color: p.sub,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -551,7 +863,6 @@ class _ComingSoonTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.lock_clock_outlined, color: p.sub, size: 18),
             ],
           ),
         ),

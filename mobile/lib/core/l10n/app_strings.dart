@@ -716,4 +716,189 @@ class AppStrings {
   String get celebrationLevelUpTitle => t('ترقية مستوى!', 'Level Up!');
   String get celebrationBadgeTitle => t('شارة إنجاز جديدة!', 'New Badge Unlocked!');
   String get celebrationContinue => t('متابعة التعلّم', 'Keep learning');
+
+  // Phase 3 — Protection Center, Digital Safety Checklist, Security Score & Cyber SOS
+  String get p3ScoreTitle => t('درجة أماني الرقمي', 'My Security Score');
+  String get p3ScoreSubtitle => t(
+        'تقييم ذاتي تعليمي لممارساتكِ اليومية — وليس فحصاً فنياً للجهاز.',
+        'Educational self-assessment of daily habits — not a technical device scan.',
+      );
+  String get p3ScoreDisclaimer => t(
+        'ملاحظة مهمة: هذه الدرجة تمثل تقييماً ذاتياً تعليمياً مبنياً على إجاباتكِ في قائمة السلامة الرقمية، ولا تُعد تدقيقاً أمنياً مهنياً أو ضماناً مطلقاً للحماية.',
+        'Important: This score is an educational self-assessment based on your checklist responses. It is not a professional security audit or a guarantee of protection.',
+      );
+  String get p3ScoreFormulaTitle => t('كيف تُحسب الدرجة؟', 'How is this score calculated?');
+  String get p3ScoreFormulaBody => t(
+        'تُوزّع الدرجة (0–100) بأوزان واضحة: أمان الحسابات 25%، حماية الجهاز 20%، حماية الخصوصية 20%، سلامة التواصل الاجتماعي 15%، النسخ الاحتياطي والاسترداد 10%، وسلامة التواصل 10%. يحصل البند "مكتمل" على 100%، و"يحتاج مراجعة" على 40%، و"غير مكتمل" أو "لم يُقيَّم" على 0%. البنود "غير المنطبقة" لا تدخل في الحساب.',
+        'Your 0–100 score uses transparent weights: Account Security 25%, Device Protection 20%, Privacy Protection 20%, Social Media Safety 15%, Backup & Recovery 10%, and Safe Communication 10%. Completed counts 100%, Needs review 40%, Not completed/Unassessed 0%. Not applicable items are excluded.',
+      );
+  String p3ScoreEncouragement(int score) {
+    if (score >= 80) {
+      return t(
+        'ممارساتكِ الرقمية قوية وواعية! حافظي على المراجعة الدورية.',
+        'Strong, mindful digital habits! Keep up periodic reviews.',
+      );
+    }
+    if (score >= 50) {
+      return t(
+        'تقدّم رائع! خطوات بسيطة إضافية سترفع أمانكِ بشكل ملموس.',
+        'Great progress! A few focused steps will meaningfully raise your safety.',
+      );
+    }
+    if (score > 0) {
+      return t(
+        'بداية ممتازة — كل خطوة تطبّقينها اليوم تمنحكِ حماية وثقة أكبر.',
+        'Good start — every habit you apply today builds stronger protection.',
+      );
+    }
+    return t(
+      'ابدئي بتقييم البنود بصدق لتحصلي على خطة تحسين واضحة تناسبكِ.',
+      'Start assessing items honestly to unlock your personalized improvement plan.',
+    );
+  }
+  String get p3ScorePreviousLabel => t('الدرجة السابقة', 'Previous score');
+  String get p3ScoreStrengthsTitle => t('نقاط القوة', 'Strengths');
+  String get p3ScoreWeaknessesTitle => t('مجالات تستحق الأولوية', 'Areas to strengthen');
+  String get p3ScoreRecommendationsTitle => t('تحسينات مقترحة', 'Recommended improvements');
+  String get p3ScoreHistoryTitle => t('تطوّر الدرجة بمرور الوقت', 'Progress over time');
+  String get p3ScoreHistoryEmpty => t(
+        'سيظهر سجل تطوّر الدرجة تلقائياً عند تحديث إجابات قائمة السلامة.',
+        'Score history appears automatically as you update your checklist.',
+      );
+  String get p3ScoreNoStrengths => t(
+        'أكملي 75% أو أكثر في أي فئة لتظهر هنا كنقطة قوة.',
+        'Reach 75% or more in any category to highlight it as a strength.',
+      );
+  String get p3ScoreNoWeaknesses => t(
+        'لا توجد فئات منخفضة حالياً — عمل رائع!',
+        'No low-scoring categories right now — well done!',
+      );
+  String p3EstimatedGain(int gain) => isAr ? '+$gain نقطة تقريباً' : '+$gain pts est.';
+  String p3WeightBadge(int weight) => isAr ? 'الوزن $weight%' : '$weight% weight';
+
+  // Digital Safety Checklist
+  String get p3ChecklistTitle => t('قائمة السلامة الرقمية', 'Digital Safety Checklist');
+  String get p3ChecklistSubtitle => t(
+        '32 إجراءً عملياً لتأمين حساباتكِ وأجهزتكِ وخصوصيتكِ خطوة بخطوة.',
+        '32 practical steps to harden your accounts, device, and privacy.',
+      );
+  String get p3ChecklistCompletedLabel => t('مكتمل', 'Completed');
+  String get p3ChecklistNotCompletedLabel => t('غير مكتمل', 'Not completed');
+  String get p3ChecklistNeedsReviewLabel => t('يحتاج مراجعة', 'Needs review');
+  String get p3ChecklistUnassessedLabel => t('لم يُقيَّم', 'Not assessed');
+  String get p3ChecklistNotApplicableLabel => t('غير منطبق', 'Not applicable');
+  String get p3ChecklistNeedsAttentionLabel => t('يحتاج اهتماماً', 'Needs attention');
+  String get p3ChecklistAllFilter => t('الكل', 'All');
+  String get p3ChecklistWhyImportant => t('لماذا هذا مهم؟', 'Why it matters');
+  String get p3ChecklistHowTo => t('خطوات عملية', 'Practical steps');
+  String get p3ChecklistOpenLesson => t('اقرئي الدرس المرتبط', 'Open related lesson');
+  String get p3ChecklistReassessBtn => t('إعادة التقييم', 'Reassess');
+  String get p3ChecklistReassessTitle => t('إعادة تقييم القائمة؟', 'Reassess checklist?');
+  String get p3ChecklistReassessBody => t(
+        'سيُعاد تعيين حالات البنود إلى "لم يُقيَّم" لمراجعتها من جديد، مع الاحتفاظ بسجل درجاتك السابقة.',
+        'This resets checklist statuses to "Not assessed" so you can review fresh while keeping past score history.',
+      );
+  String get p3ChecklistSelfReportNote => t(
+        'التطبيق لا يفحص إعدادات هاتفكِ تقنياً؛ اختاري الحالة يدوياً بعد تنفيذ الخطوة بنفسكِ.',
+        'The app does not technically scan your device settings; update each status manually after checking.',
+      );
+  String get p3ChecklistEmptyFilter => t(
+        'لا توجد بنود مطابقة للتصفية الحالية.',
+        'No items match the current filter.',
+      );
+
+  // Protection Center dashboard headings
+  String get p3CategoriesTitle => t('فئات الحماية الشخصية', 'Protection categories');
+  String get p3RecommendedTitle => t('إجراءات أمنية موصى بها', 'Recommended security actions');
+  String get p3IncidentGuidesTitle => t('أدلة الاستجابة للحوادث (Cyber SOS)', 'Incident response guides');
+  String get p3StatusCompleted => t('محقّق ذاتياً', 'Self-verified');
+  String get p3StatusAttention => t('يتطلب اهتماماً', 'Needs attention');
+  String get p3StatusUnassessed => t('غير مقيّم بعد', 'Not yet assessed');
+  String get p3OpenSosBtn => t('فتح الطوارئ (SOS)', 'Open SOS');
+  String get p3OpenCenterBtn => t('مركز الحماية', 'Protection Center');
+  String get p3OpenChecklistBtn => t('فتح القائمة', 'Open checklist');
+  String get p3HomeProtectionTitle => t('درجة الأمان والطوارئ الرقمية', 'Security Score & Cyber SOS');
+
+  // Cyber SOS
+  String get p3SosTitle => t('الطوارئ السيبرانية (Cyber SOS)', 'Cyber SOS');
+  String get p3SosSubtitle => t(
+        'إرشادات هادئة وفورية للتعامل مع الحوادث الرقمية وحماية نفسكِ بأمان وخصوصية.',
+        'Calm, immediate guidance for responding to digital incidents safely and privately.',
+      );
+  String get p3SosNotEmergencyNotice => t(
+        'تنبيه مهم: Cyber SOS أداة إرشاد للسلامة الرقمية وليست خدمة طوارئ رسمية. إذا كنتِ في خطر جسدي مباشر، تواصلي فوراً مع خدمات الطوارئ المحلية في بلدكِ وشخص بالغ موثوق.',
+        'Important: Cyber SOS is a digital safety guidance tool, not an official emergency dispatch service. If you are in immediate physical danger, contact local emergency services and a trusted person.',
+      );
+  String get p3SosOfflineBadge => t('متاح دون إنترنت', 'Works offline');
+  String get p3SosRequiresInternetBadge => t('يتطلب إنترنت', 'Requires internet');
+  String get p3SosContactCardTitle => t('جهة الاتصال الموثوقة والطوارئ المحلية', 'Trusted Contact & Local Emergency');
+  String get p3SosContactNotSet => t(
+        'لم يتم إعداد جهة اتصال موثوقة أو رقم طوارئ بعد. لا يضع التطبيق أي رقم افتراضي من نفسه.',
+        'No trusted contact or emergency number is configured yet. The app never invents default numbers.',
+      );
+  String get p3SosConfigureContact => t('إعداد جهة الاتصال', 'Configure contact');
+  String get p3SosEditContact => t('تعديل البيانات', 'Edit details');
+  String get p3SosDeleteContact => t('حذف جهة الاتصال', 'Remove contact');
+  String get p3SosCountryLabel => t('الدولة / المنطقة', 'Country / Region');
+  String get p3SosLocalEmergencyLabel => t('رقم الطوارئ المحلي (تحققي منه)', 'Local emergency number (verify locally)');
+  String get p3SosTrustedNameLabel => t('اسم الشخص الموثوق', 'Trusted contact name');
+  String get p3SosTrustedPhoneLabel => t('رقم الشخص الموثوق', 'Trusted contact phone');
+  String get p3SosCustomMessageLabel => t('رسالة SOS مخصصة (اختياري)', 'Custom SOS message (optional)');
+  String get p3SosSaveContactBtn => t('حفظ بشكل مشفّر محلياً', 'Save encrypted locally');
+  String get p3SosCallEmergencyBtn => t('اتصال بالطوارئ المحلية', 'Call local emergency');
+  String get p3SosCallTrustedBtn => t('اتصال بالشخص الموثوق', 'Call trusted contact');
+  String get p3SosPreviewShareBtn => t('معاينة ومشاركة رسالة SOS', 'Preview & share SOS message');
+  String get p3SosConfirmCallTitle => t('تأكيد فتح الاتصال', 'Confirm placing a call');
+  String p3SosConfirmCallBody(String target) => isAr
+      ? 'سيتم فتح تطبيق الهاتف على جهازكِ للاتصال بـ ($target). لا يُجري التطبيق أي اتصال تلقائي.'
+      : 'This opens your device dialer for ($target). The app never places calls automatically.';
+  String get p3SosPreviewTitle => t('معاينة رسالة SOS قبل المشاركة', 'Preview SOS message before sharing');
+  String get p3SosPreviewNote => t(
+        'لن تُرسل أي رسالة تلقائياً. راجعي النص أولاً ثم اختاري فتح تطبيق الرسائل أو النسخ.',
+        'No message is sent automatically. Review the text below, then choose to open SMS or copy.',
+      );
+  String get p3SosOpenSmsBtn => t('فتح تطبيق الرسائل', 'Open SMS app');
+  String get p3SosCopyBtn => t('نسخ الرسالة', 'Copy message');
+  String get p3SosCopiedSnack => t('تم نسخ رسالة SOS.', 'SOS message copied.');
+  String get p3SosWorkflowsTitle => t('ماذا يحدث الآن؟ اختاري نوع الحادث', 'What is happening? Choose incident type');
+  String get p3SosActiveSessionBadge => t('جلسة محفوظة', 'Saved progress');
+  String get p3SosImmediateSafetyTitle => t('1. تقييم السلامة الفورية', '1. Assess immediate safety');
+  String get p3SosImmediateSafetyConfirm => t('أؤكد أنني في مكان آمن الآن أو أتواصل مع شخص موثوق', 'I am safe right now or reaching out to someone I trust');
+  String get p3SosDoFirstTitle => t('2. ما يجب فعله أولاً', '2. What to do first');
+  String get p3SosAvoidTitle => t('3. ما يجب تجنّبه تماماً', '3. What to avoid');
+  String get p3SosEvidenceTitle => t('4. حفظ الأدلة بأمان', '4. Preserve evidence safely');
+  String get p3SosRecoveryTitle => t('5. إرشادات الاسترداد', '5. Recovery guidance');
+  String get p3SosReportingTitle => t('6. خيارات الإبلاغ', '6. Reporting options');
+  String get p3SosPreventionTitle => t('7. قائمة التعافي والوقاية', '7. Recovery & prevention checklist');
+  String get p3SosOfficialLinksTitle => t('روابط رسمية مساعدة', 'Official recovery links');
+  String get p3SosBlackmailBannerTitle => t('قواعد سلامة حاسمة — لستِ المذنبة', 'Critical safety rules — this is not your fault');
+  String get p3SosBlackmailBannerBody => t(
+        '• لا تدفعي للمبتز أبداً.\n• لا ترسلي أي صور أو مواد خاصة إضافية.\n• لا تواجهي المبتز أو تجادليه.\n• احفظي معلومات الحساب والرسائل النصية بأمان وتواصلي مع شخص موثوق أو الجهة الرسمية.',
+        '• Never pay the blackmailer.\n• Never send additional private material.\n• Do not confront or argue with the offender.\n• Preserve account details/text messages safely and reach out to someone you trust or official authorities.',
+      );
+  String get p3SosMinorBannerTitle => t('تنبيه حماية القاصرين', 'Child & minor safety notice');
+  String get p3SosMinorBannerBody => t(
+        'إذا كانت الحادثة تتعلق بصور أو مقاطع جنسية لقاصرين: يُمنع تماماً تنزيلها أو إعادة توجيهها أو رفعها أو مشاركتها بأي شكل. تواصلي فوراً مع شخص بالغ موثوق وجهات حماية الطفل الرسمية.',
+        'If sexual imagery of minors is involved: NEVER download, forward, upload, or redistribute the imagery in any way. Contact a trusted adult and official child-protection authorities immediately.',
+      );
+  String get p3SosNoteTitle => t('ملاحظات خاصة مشفرة (اختياري)', 'Encrypted private note (optional)');
+  String get p3SosNoteWarning => t(
+        'لا تكتبي هنا كلمات مرور أو رموز تحقق أو روابط صور خاصة. تُحفظ هذه الملاحظة مشفّرة على جهازكِ فقط ولا تُرسل إلى بصيرة AI أو أي خادم.',
+        'Do NOT enter passwords, OTP codes, or private image links here. Stored encrypted locally only — never sent to BASIRAH AI or any server.',
+      );
+  String get p3SosSaveNoteBtn => t('حفظ الملاحظة', 'Save note');
+  String get p3SosNoteSavedSnack => t('تم حفظ الملاحظة مشفّرة محلياً.', 'Note saved encrypted locally.');
+  String get p3SosDeleteSessionBtn => t('حذف هذه الجلسة', 'Delete this session');
+  String get p3SosPrivacyTitle => t('الخصوصية وحذف البيانات المحلية', 'Privacy & Local Data Control');
+  String get p3SosPrivacyBody => t(
+        'تُحفظ جهة الاتصال وملاحظات الحوادث وتقدّم الجلسات مشفّرة محلياً عبر التخزين الآمن بالجهاز ولا تُرسل إلى Gemini أو أي جهة خارجية. تنبيه: حذف البيانات هنا يمسح بيانات CYBERELLE فقط ولا يمسح سجل المكالمات أو التطبيقات الأخرى على الهاتف.',
+        'Trusted contacts, notes, and session progress are encrypted locally on-device and never sent to Gemini or third parties. Note: deleting data here removes CYBERELLE records only — it does not erase device call history or external apps.',
+      );
+  String get p3SosDeleteAllBtn => t('حذف جميع بيانات الطوارئ المحلية', 'Delete all local SOS data');
+  String get p3SosDeleteAllConfirmTitle => t('حذف جميع بيانات الطوارئ؟', 'Delete all local SOS data?');
+  String get p3SosDeleteAllConfirmBody => t(
+        'سيتم مسح جميع جلسات الحوادث والملاحظات المحفوظة محلياً داخل التطبيق نهائياً. لن تتأثر دروسكِ أو نقاط XP.',
+        'This permanently deletes all saved incident sessions and notes inside the app. Your lessons and XP are unaffected.',
+      );
+  String get p3SosDeletedAllSnack => t('تم حذف جميع بيانات الطوارئ المحلية.', 'All local SOS data deleted.');
 }

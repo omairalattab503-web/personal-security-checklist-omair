@@ -16,6 +16,8 @@ import '../../state/app_controller.dart';
 import '../basirah/basirah_activation_card.dart';
 import '../basirah/basirah_controller.dart';
 import '../gamification/gamification_controller.dart';
+import '../protection/protection_controller.dart';
+import '../protection/protection_models.dart';
 import '../settings/theme_studio.dart';
 import 'digital_security_pulse_card.dart';
 
@@ -25,10 +27,14 @@ class HomeScreen extends StatefulWidget {
     required this.controller,
     this.basirahController,
     this.gamificationController,
+    this.protectionController,
     this.onOpenBasirahChat,
     this.onOpenBasirahSettings,
     this.onOpenBasirahTab,
     this.onOpenProtectionTab,
+    this.onOpenCyberSos,
+    this.onOpenSecurityScore,
+    this.onOpenSafetyChecklist,
     this.onOpenDailyChallenge,
     this.onOpenAchievementsXp,
     this.onOpenLearningJourney,
@@ -45,10 +51,15 @@ class HomeScreen extends StatefulWidget {
   final AppController controller;
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
+  final ProtectionController? protectionController;
   final VoidCallback? onOpenBasirahChat;
   final VoidCallback? onOpenBasirahSettings;
   final VoidCallback? onOpenBasirahTab;
   final VoidCallback? onOpenProtectionTab;
+  final VoidCallback? onOpenCyberSos;
+  final VoidCallback? onOpenSecurityScore;
+  final void Function({ProtectionCategoryId? initialCategory})?
+      onOpenSafetyChecklist;
   final VoidCallback? onOpenDailyChallenge;
   final VoidCallback? onOpenAchievementsXp;
   final VoidCallback? onOpenLearningJourney;
@@ -470,52 +481,185 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 16),
               ],
 
-              // Protection Center Shortcut Card (TAB 04)
+              // Phase 3 Protection Score, Checklist & Cyber SOS Compact Card
               if (widget.onOpenProtectionTab != null) ...[
                 StaggeredEntrance(
                   index: 3,
-                  child: ScaleTap(
-                    onTap: widget.onOpenProtectionTab,
-                    child: NexaryxCard(
-                      padding: const EdgeInsets.all(14),
-                      borderColor: p.stroke,
-                      child: Row(
-                        children: [
-                          GradientMedallion(
-                            icon: Icons.verified_user_rounded,
-                            colors: p.heroGradient,
-                            size: 44,
-                            iconSize: 21,
-                            radius: 14,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  child: widget.protectionController != null
+                      ? ListenableBuilder(
+                          listenable: widget.protectionController!,
+                          builder: (context, _) {
+                            final pc = widget.protectionController!;
+                            final score = pc.securityScore;
+                            final stats = score.overallStats;
+                            final topRec = score.recommendations.isEmpty
+                                ? null
+                                : score.recommendations.first;
+                            return NexaryxCard(
+                              padding: const EdgeInsets.all(15),
+                              borderColor: p.stroke,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: widget.onOpenSecurityScore ??
+                                        widget.onOpenProtectionTab,
+                                    child: Row(
+                                      children: [
+                                        RadialProgress(
+                                          percent: score.overall,
+                                          size: 56,
+                                          strokeWidth: 6,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                s.p3HomeProtectionTitle,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleSmall,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${s.p3ScoreTitle}: ${score.overall}/100 · ${stats.completed}/${stats.applicable}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: p.gold,
+                                                  fontSize: 11.8,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                              if (topRec != null) ...[
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  topRec.item.title(c.isAr),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: p.sub,
+                                                    fontSize: 11.3,
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      if (widget.onOpenCyberSos != null)
+                                        FilledButton.icon(
+                                          style: FilledButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 11,
+                                              vertical: 7,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          onPressed: widget.onOpenCyberSos,
+                                          icon: const Icon(
+                                            Icons.emergency_outlined,
+                                            size: 16,
+                                          ),
+                                          label: Text(
+                                            s.p3OpenSosBtn,
+                                            style: const TextStyle(fontSize: 11.8),
+                                          ),
+                                        ),
+                                      OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 11,
+                                            vertical: 7,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        onPressed: widget.onOpenProtectionTab,
+                                        icon: const Icon(
+                                          Icons.verified_user_outlined,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          s.p3OpenCenterBtn,
+                                          style: const TextStyle(fontSize: 11.8),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        )
+                      : ScaleTap(
+                          onTap: widget.onOpenProtectionTab,
+                          child: NexaryxCard(
+                            padding: const EdgeInsets.all(14),
+                            borderColor: p.stroke,
+                            child: Row(
                               children: [
-                                Text(
-                                  s.protectionTitle,
-                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 15),
+                                GradientMedallion(
+                                  icon: Icons.verified_user_rounded,
+                                  colors: p.heroGradient,
+                                  size: 44,
+                                  iconSize: 21,
+                                  radius: 14,
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  s.protectionHomeShortcutSubtitle,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: p.sub, fontSize: 12, height: 1.4),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        s.protectionTitle,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(fontSize: 15),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        s.protectionHomeShortcutSubtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: p.sub,
+                                          fontSize: 12,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  c.isAr
+                                      ? Icons.chevron_left_rounded
+                                      : Icons.chevron_right_rounded,
+                                  color: p.gold,
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                            color: p.gold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                        ),
                 ),
                 const SizedBox(height: 16),
               ],

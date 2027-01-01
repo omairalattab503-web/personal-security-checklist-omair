@@ -9,6 +9,7 @@ import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../basirah/basirah_controller.dart';
 import '../gamification/gamification_controller.dart';
+import '../protection/protection_controller.dart';
 import '../shell/app_shell.dart';
 import 'animated_fingerprint_widget.dart';
 import 'auth_feedback_widgets.dart';
@@ -28,6 +29,7 @@ class CyberGuardianScreen extends StatefulWidget {
     this.gateway,
     this.basirahController,
     this.gamificationController,
+    this.protectionController,
     this.onUnlocked,
     this.autoPrompt = true,
   });
@@ -37,6 +39,7 @@ class CyberGuardianScreen extends StatefulWidget {
   final BiometricGateway? gateway;
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
+  final ProtectionController? protectionController;
   final VoidCallback? onUnlocked;
   final bool autoPrompt;
 
@@ -98,6 +101,7 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
           updateController: widget.updateController,
           basirahController: widget.basirahController,
           gamificationController: widget.gamificationController,
+          protectionController: widget.protectionController,
         ),
       ),
     );

@@ -6,6 +6,7 @@ import 'data/repositories/content_repository.dart';
 import 'data/repositories/progress_repository.dart';
 import 'features/basirah/basirah_controller.dart';
 import 'features/gamification/gamification_controller.dart';
+import 'features/protection/protection_controller.dart';
 import 'state/app_controller.dart';
 import 'state/update_controller.dart';
 
@@ -32,6 +33,9 @@ Future<void> main() async {
   final gamificationController = GamificationController(appController: controller);
   await gamificationController.init();
 
+  final protectionController = ProtectionController(appController: controller);
+  await protectionController.init();
+
   final updateController = UpdateController(
     appController: controller,
     contentRepository: contentRepo,
@@ -42,6 +46,7 @@ Future<void> main() async {
     updateController: updateController,
     basirahController: basirahController,
     gamificationController: gamificationController,
+    protectionController: protectionController,
   ));
 
   // Automatically checks for content & signed APK updates immediately on launch

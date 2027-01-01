@@ -25,7 +25,14 @@ import '../gamification/gamification_celebration_dialog.dart';
 import '../gamification/gamification_controller.dart';
 import '../home/home_screen.dart';
 import '../learning/learning_hub_screen.dart';
+import '../protection/cyber_sos_screen.dart';
+import '../protection/digital_safety_checklist_screen.dart';
 import '../protection/protection_center_screen.dart';
+import '../protection/protection_controller.dart';
+import '../protection/protection_models.dart';
+import '../protection/protection_repository.dart';
+import '../protection/protection_secret_store.dart';
+import '../protection/security_score_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/story_detail_screen.dart';
 
@@ -37,6 +44,7 @@ class AppShell extends StatefulWidget {
     this.biometricGateway,
     this.basirahController,
     this.gamificationController,
+    this.protectionController,
     this.relockGraceDuration = const Duration(seconds: 30),
   });
 
@@ -45,6 +53,7 @@ class AppShell extends StatefulWidget {
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
+  final ProtectionController? protectionController;
   final Duration relockGraceDuration;
 
   @override
@@ -59,6 +68,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   bool _locked = false;
   BasirahController? _ownedBasirahController;
   GamificationController? _ownedGamificationController;
+  ProtectionController? _ownedProtectionController;
 
   BasirahController get _effectiveBasirahController {
     if (widget.basirahController != null) return widget.basirahController!;
@@ -72,6 +82,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (widget.gamificationController != null) return widget.gamificationController!;
     return _ownedGamificationController ??= GamificationController(
       appController: widget.controller,
+    );
+  }
+
+  ProtectionController get _effectiveProtectionController {
+    if (widget.protectionController != null) return widget.protectionController!;
+    return _ownedProtectionController ??= ProtectionController(
+      appController: widget.controller,
+      repository: ProtectionRepository(secretStore: InMemoryProtectionSecretStore()),
     );
   }
 
@@ -104,6 +122,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _ownedBasirahController?.dispose();
     _ownedGamificationController?.dispose();
+    _ownedProtectionController?.dispose();
     _learningSubTab.dispose();
     _confetti.dispose();
     super.dispose();
@@ -193,6 +212,42 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         builder: (_) => AchievementsXpScreen(
           appController: widget.controller,
           gamificationController: _effectiveGamificationController,
+        ),
+      ),
+    );
+  }
+
+  void _openCyberSos() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => CyberSosScreen(
+          protectionController: _effectiveProtectionController,
+        ),
+      ),
+    );
+  }
+
+  void _openSafetyChecklist({ProtectionCategoryId? initialCategory}) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => DigitalSafetyChecklistScreen(
+          protectionController: _effectiveProtectionController,
+          initialCategory: initialCategory,
+          onOpenSection: _openSection,
+        ),
+      ),
+    );
+  }
+
+  void _openSecurityScore() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => SecurityScoreScreen(
+          protectionController: _effectiveProtectionController,
+          onOpenChecklist: (cat) {
+            Navigator.of(context).pop();
+            _openSafetyChecklist(initialCategory: cat);
+          },
         ),
       ),
     );
@@ -341,10 +396,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             controller: widget.controller,
                             basirahController: bc,
                             gamificationController: _effectiveGamificationController,
+                            protectionController: _effectiveProtectionController,
                             onOpenBasirahChat: _openBasirahChat,
                             onOpenBasirahSettings: _openBasirahSettings,
                             onOpenBasirahTab: () => _selectTab(2),
                             onOpenProtectionTab: () => _selectTab(3),
+                            onOpenCyberSos: _openCyberSos,
+                            onOpenSecurityScore: _openSecurityScore,
+                            onOpenSafetyChecklist: _openSafetyChecklist,
                             onOpenDailyChallenge: _openDailyChallenge,
                             onOpenAchievementsXp: _openAchievementsXp,
                             onOpenLearningJourney: () => _openLearningSubTab(1),
@@ -374,10 +433,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                           ProtectionCenterScreen(
                             controller: widget.controller,
                             basirahController: bc,
+                            protectionController: _effectiveProtectionController,
                             onOpenSection: _openSection,
                             onOpenLearningSubTab: _openLearningSubTab,
                             onOpenBasirahTab: () => _selectTab(2),
                             onOpenProfileTab: () => _selectTab(4),
+                            onOpenCyberSos: _openCyberSos,
+                            onOpenSafetyChecklist: _openSafetyChecklist,
+                            onOpenSecurityScore: _openSecurityScore,
                           ),
                           SettingsScreen(
                             controller: widget.controller,
@@ -411,6 +474,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   updateController: uc,
                   basirahController: bc,
                   gamificationController: _effectiveGamificationController,
+                  protectionController: _effectiveProtectionController,
                   gateway: widget.biometricGateway,
                   onUnlocked: () {
                     if (mounted) setState(() => _locked = false);

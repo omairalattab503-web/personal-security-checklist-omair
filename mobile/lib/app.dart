@@ -5,6 +5,7 @@ import 'core/theme/nexaryx_theme.dart';
 import 'core/widgets/animated_ui.dart';
 import 'features/basirah/basirah_controller.dart';
 import 'features/gamification/gamification_controller.dart';
+import 'features/protection/protection_controller.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
 import 'state/app_controller.dart';
@@ -17,6 +18,7 @@ class NexaryxApp extends StatelessWidget {
     this.updateController,
     this.basirahController,
     this.gamificationController,
+    this.protectionController,
     this.animateAmbient = true,
     this.skipIntro = false,
   });
@@ -25,6 +27,7 @@ class NexaryxApp extends StatelessWidget {
   final UpdateController? updateController;
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
+  final ProtectionController? protectionController;
   final bool animateAmbient;
   final bool skipIntro;
 
@@ -63,12 +66,14 @@ class NexaryxApp extends StatelessWidget {
                   updateController: updateController,
                   basirahController: basirahController,
                   gamificationController: gamificationController,
+                  protectionController: protectionController,
                 )
               : SplashScreen(
                   controller: controller,
                   updateController: updateController,
                   basirahController: basirahController,
                   gamificationController: gamificationController,
+                  protectionController: protectionController,
                 ),
         );
       },
