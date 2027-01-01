@@ -298,6 +298,8 @@ class _ThreatRadarScreenState extends State<ThreatRadarScreen> {
                           selectedCategory: rc.categoryFilter,
                           onSelectCategory: rc.setCategoryFilter,
                           caption: s.p5RadarDisclaimer,
+                          labelForCategory: (c) => s.p5CategoryLabel(c.id),
+                          labelForSeverity: (sev) => s.p5SeverityLabel(sev.id),
                         ),
                       ],
                     ),

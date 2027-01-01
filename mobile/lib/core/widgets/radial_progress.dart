@@ -22,40 +22,46 @@ class RadialProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
     final clamped = percent.clamp(0, 100);
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: clamped / 100.0),
-      duration: const Duration(milliseconds: 620),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, _) {
-        return SizedBox(
-          width: size,
-          height: size,
-          child: CustomPaint(
-            painter: _RadialPainter(
-              progress: value,
-              trackColor: p.track,
-              gradientColors: p.brandGradient,
-              progressHighlight: p.gold,
-              strokeWidth: strokeWidth,
-            ),
-            child: Center(
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  '${(value * 100).round()}%',
-                  style: TextStyle(
-                    fontFamily: NexaryxTheme.displayFontOf(context),
-                    fontSize: size * 0.22,
-                    fontWeight: FontWeight.w800,
-                    color: p.gold,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+    return Semantics(
+      label: '$clamped%',
+      value: '$clamped%',
+      child: ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: clamped / 100.0),
+          duration: const Duration(milliseconds: 620),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) {
+            return SizedBox(
+              width: size,
+              height: size,
+              child: CustomPaint(
+                painter: _RadialPainter(
+                  progress: value,
+                  trackColor: p.track,
+                  gradientColors: p.brandGradient,
+                  progressHighlight: p.gold,
+                  strokeWidth: strokeWidth,
+                ),
+                child: Center(
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      '${(value * 100).round()}%',
+                      style: TextStyle(
+                        fontFamily: NexaryxTheme.displayFontOf(context),
+                        fontSize: size * 0.22,
+                        fontWeight: FontWeight.w800,
+                        color: p.gold,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

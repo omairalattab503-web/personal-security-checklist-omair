@@ -1,5 +1,6 @@
 """Patch generated Flutter Android project files with NEXARYX settings, hardening, and auto-updater bridge."""
 
+import os
 import pathlib
 import re
 import textwrap
@@ -11,14 +12,23 @@ def patch_manifest() -> pathlib.Path:
         raise SystemExit(f"Missing {manifest_path}")
 
     manifest = manifest_path.read_text(encoding="utf-8")
+    is_play_build = os.environ.get("CYBERELLE_PLAY_BUILD", "false").lower() == "true"
 
-    # Permissions needed for online auto-update, reconnect detection, APK install prompt, and biometrics
+    # Permissions needed for online auto-update, reconnect detection, APK install prompt, and biometrics.
+    # For Google Play builds (`CYBERELLE_PLAY_BUILD=true`), omit REQUEST_INSTALL_PACKAGES.
     permissions = [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.REQUEST_INSTALL_PACKAGES",
         "android.permission.USE_BIOMETRIC",
     ]
+    if not is_play_build:
+        permissions.append("android.permission.REQUEST_INSTALL_PACKAGES")
+    else:
+        manifest = re.sub(
+            r'\s*<uses-permission\s+android:name="android\.permission\.REQUEST_INSTALL_PACKAGES"\s*/>',
+            "",
+            manifest,
+        )
     missing_perms = [
         f'    <uses-permission android:name="{perm}"/>'
         for perm in permissions
@@ -77,6 +87,18 @@ def patch_manifest() -> pathlib.Path:
             <intent>
                 <action android:name="android.intent.action.SENDTO" />
                 <data android:scheme="mailto" />
+            </intent>
+            <intent>
+                <action android:name="android.intent.action.DIAL" />
+                <data android:scheme="tel" />
+            </intent>
+            <intent>
+                <action android:name="android.intent.action.SENDTO" />
+                <data android:scheme="sms" />
+            </intent>
+            <intent>
+                <action android:name="android.intent.action.SENDTO" />
+                <data android:scheme="smsto" />
             </intent>""")
         if "<queries>" in manifest:
             manifest = manifest.replace("<queries>", "<queries>\n" + queries_intents, 1)
@@ -334,6 +356,8 @@ def patch_main_activity() -> pathlib.Path:
 
         import android.content.Context
         import android.content.Intent
+        import android.content.pm.PackageInfo
+        import android.content.pm.PackageManager
         import android.net.ConnectivityManager
         import android.net.Network
         import android.net.NetworkCapabilities
@@ -348,6 +372,7 @@ def patch_main_activity() -> pathlib.Path:
         import io.flutter.plugin.common.EventChannel
         import io.flutter.plugin.common.MethodChannel
         import java.io.File
+        import java.security.MessageDigest
 
         class MainActivity : FlutterFragmentActivity() {{
             private val updaterChannel = "com.nexaryx.security/updater"
@@ -402,6 +427,11 @@ def patch_main_activity() -> pathlib.Path:
                                     !apkFile.path.startsWith(updatesRoot.path + File.separator)
                                 ) {{
                                     result.error("INVALID_FILE", "APK file is invalid or outside cache", null)
+                                    return@setMethodCallHandler
+                                }}
+                                if (!verifyDownloadedApkIdentity(apkFile.absolutePath)) {{
+                                    apkFile.delete()
+                                    result.error("APK_VERIFICATION_FAILED", "APK package, version, or signing certificate mismatch", null)
                                     return@setMethodCallHandler
                                 }}
                                 val uri = FileProvider.getUriForFile(
@@ -465,6 +495,64 @@ def patch_main_activity() -> pathlib.Path:
                         }}
                     }}
                 )
+            }}
+
+            private fun getSigningSha256Set(info: PackageInfo): Set<String> {{
+                val digests = mutableSetOf<String>()
+                val md = MessageDigest.getInstance("SHA-256")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {{
+                    val signingInfo = info.signingInfo ?: return emptySet()
+                    val sigs = if (signingInfo.hasMultipleSigners()) {{
+                        signingInfo.apkContentsSigners
+                    }} else {{
+                        signingInfo.signingCertificateHistory
+                    }}
+                    if (sigs != null) {{
+                        for (sig in sigs) {{
+                            digests.add(md.digest(sig.toByteArray()).joinToString("") {{ "%02x".format(it) }})
+                        }}
+                    }}
+                }} else {{
+                    @Suppress("DEPRECATION")
+                    val sigs = info.signatures
+                    if (sigs != null) {{
+                        for (sig in sigs) {{
+                            digests.add(md.digest(sig.toByteArray()).joinToString("") {{ "%02x".format(it) }})
+                        }}
+                    }}
+                }}
+                return digests
+            }}
+
+            private fun verifyDownloadedApkIdentity(apkPath: String): Boolean {{
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {{
+                    PackageManager.GET_SIGNING_CERTIFICATES
+                }} else {{
+                    @Suppress("DEPRECATION")
+                    PackageManager.GET_SIGNATURES
+                }}
+                val installed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {{
+                    packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags.toLong()))
+                }} else {{
+                    @Suppress("DEPRECATION")
+                    packageManager.getPackageInfo(packageName, flags)
+                }}
+                val archive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {{
+                    packageManager.getPackageArchiveInfo(apkPath, PackageManager.PackageInfoFlags.of(flags.toLong()))
+                }} else {{
+                    @Suppress("DEPRECATION")
+                    packageManager.getPackageArchiveInfo(apkPath, flags)
+                }} ?: return false
+
+                if (archive.packageName != packageName) return false
+
+                val installedVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) installed.longVersionCode else @Suppress("DEPRECATION") installed.versionCode.toLong()
+                val archiveVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archive.longVersionCode else @Suppress("DEPRECATION") archive.versionCode.toLong()
+                if (archiveVersion <= installedVersion) return false
+
+                val installedSigners = getSigningSha256Set(installed)
+                val archiveSigners = getSigningSha256Set(archive)
+                return installedSigners.isNotEmpty() && archiveSigners.isNotEmpty() && installedSigners.intersect(archiveSigners).isNotEmpty()
             }}
 
             private fun unregisterNetworkCallback() {{

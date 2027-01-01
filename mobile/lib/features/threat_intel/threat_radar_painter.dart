@@ -16,6 +16,8 @@ class ThreatRadarVisualization extends StatefulWidget {
     required this.selectedCategory,
     required this.onSelectCategory,
     required this.caption,
+    this.labelForCategory,
+    this.labelForSeverity,
   });
 
   final Map<ThreatCategory, int> categoryCounts;
@@ -23,6 +25,8 @@ class ThreatRadarVisualization extends StatefulWidget {
   final ThreatCategory? selectedCategory;
   final ValueChanged<ThreatCategory> onSelectCategory;
   final String caption;
+  final String Function(ThreatCategory)? labelForCategory;
+  final String Function(ThreatSeverity)? labelForSeverity;
 
   @override
   State<ThreatRadarVisualization> createState() =>
@@ -77,36 +81,40 @@ class _ThreatRadarVisualizationState extends State<ThreatRadarVisualization>
                   return Stack(
                     alignment: Alignment.center,
                     children: [
-                      AnimatedBuilder(
-                        animation: _pulse,
-                        builder: (_, __) => CustomPaint(
-                          size: const Size(204, 204),
-                          painter: _RadarRingsPainter(
-                            progress: _pulse.value,
-                            primary: p.gold,
-                            secondary: p.deepPurple,
-                            stroke: p.stroke,
+                      ExcludeSemantics(
+                        child: AnimatedBuilder(
+                          animation: _pulse,
+                          builder: (_, __) => CustomPaint(
+                            size: const Size(204, 204),
+                            painter: _RadarRingsPainter(
+                              progress: _pulse.value,
+                              primary: p.gold,
+                              secondary: p.deepPurple,
+                              stroke: p.stroke,
+                            ),
                           ),
                         ),
                       ),
                       // Center shield emblem
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: p.heroGradient),
-                          boxShadow: [
-                            BoxShadow(
-                              color: p.gold.withValues(alpha: 0.25),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.radar_rounded,
-                          color: Colors.white,
-                          size: 22,
+                      ExcludeSemantics(
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: p.heroGradient),
+                            boxShadow: [
+                              BoxShadow(
+                                color: p.gold.withValues(alpha: 0.25),
+                                blurRadius: 12,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.radar_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                         ),
                       ),
                       // Real category markers mapped by actual severity ring
@@ -160,36 +168,45 @@ class _ThreatRadarVisualizationState extends State<ThreatRadarVisualization>
       _ => p.info,
     };
 
+    final catLabel = widget.labelForCategory?.call(category) ?? category.id;
+    final sevLabel = widget.labelForSeverity?.call(sev) ?? sev.id;
+    final semanticLabel = '$catLabel · $sevLabel ($count)';
+
     return Positioned(
       left: dx - 17,
       top: dy - 17,
-      child: Tooltip(
-        message: '${category.id} ($count)',
-        child: GestureDetector(
-          onTap: () => widget.onSelectCategory(category),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? color : p.panel,
-              border: Border.all(
-                color: color,
-                width: selected ? 2.4 : 1.6,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: selected ? 0.35 : 0.16),
-                  blurRadius: selected ? 10 : 5,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: semanticLabel,
+        child: Tooltip(
+          message: semanticLabel,
+          child: GestureDetector(
+            onTap: () => widget.onSelectCategory(category),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? color : p.panel,
+                border: Border.all(
+                  color: color,
+                  width: selected ? 2.4 : 1.6,
                 ),
-              ],
-            ),
-            child: Center(
-              child: Icon(
-                category.icon,
-                size: 16,
-                color: selected ? Colors.white : color,
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: selected ? 0.35 : 0.16),
+                    blurRadius: selected ? 10 : 5,
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Icon(
+                  category.icon,
+                  size: 16,
+                  color: selected ? Colors.white : color,
+                ),
               ),
             ),
           ),

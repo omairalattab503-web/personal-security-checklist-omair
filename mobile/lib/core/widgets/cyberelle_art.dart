@@ -47,31 +47,33 @@ class CyberelleArtBadge extends StatelessWidget {
       ),
     );
 
-    return Container(
-      width: size,
-      height: size,
-      padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: isDark
-            ? p.lavender.withValues(alpha: 0.42)
-            : p.lavender.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: p.stroke.withValues(alpha: isDark ? 0.6 : 0.9),
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(padding),
+        decoration: BoxDecoration(
+          color: isDark
+              ? p.lavender.withValues(alpha: 0.42)
+              : p.lavender.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: p.stroke.withValues(alpha: isDark ? 0.6 : 0.9),
+          ),
         ),
-      ),
-      child: dimmed
-          ? Opacity(
-              opacity: 0.38,
-              child: ColorFiltered(
-                colorFilter: const ColorFilter.mode(
-                  Colors.grey,
-                  BlendMode.saturation,
+        child: dimmed
+            ? Opacity(
+                opacity: 0.38,
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    Colors.grey,
+                    BlendMode.saturation,
+                  ),
+                  child: image,
                 ),
-                child: image,
-              ),
-            )
-          : image,
+              )
+            : image,
+      ),
     );
   }
 }
@@ -95,20 +97,22 @@ class CyberelleEmptyArt extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 4.0);
     final cachePx = (size * dpr).round().clamp(64, 320);
 
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Image.asset(
-        assetPath,
-        fit: BoxFit.contain,
-        cacheWidth: cachePx,
-        errorBuilder: (_, __, ___) => Center(
-          child: GradientMedallion(
-            icon: fallbackIcon,
-            colors: [p.gold, p.accentSecondary],
-            size: 62,
-            iconSize: 30,
-            radius: 20,
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Image.asset(
+          assetPath,
+          fit: BoxFit.contain,
+          cacheWidth: cachePx,
+          errorBuilder: (_, __, ___) => Center(
+            child: GradientMedallion(
+              icon: fallbackIcon,
+              colors: [p.gold, p.accentSecondary],
+              size: 62,
+              iconSize: 30,
+              radius: 20,
+            ),
           ),
         ),
       ),

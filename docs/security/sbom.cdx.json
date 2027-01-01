@@ -1,0 +1,133 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2027-01-01T13:58:56Z",
+    "component": {
+      "type": "application",
+      "name": "CYBERELLE",
+      "version": "1.0.46",
+      "description": "Direct dependencies extracted from mobile/pubspec.yaml (transitive pubspec.lock resolution occurs inside CI)"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "shared_preferences",
+      "version": "2.3.2",
+      "purl": "pkg:pub/shared_preferences@2.3.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "url_launcher",
+      "version": "6.3.1",
+      "purl": "pkg:pub/url_launcher@6.3.1",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "http",
+      "version": "1.2.2",
+      "purl": "pkg:pub/http@1.2.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "crypto",
+      "version": "3.0.6",
+      "purl": "pkg:pub/crypto@3.0.6",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "local_auth",
+      "version": "2.3.0",
+      "purl": "pkg:pub/local_auth@2.3.0",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "flutter_secure_storage",
+      "version": "9.2.4",
+      "purl": "pkg:pub/flutter_secure_storage@9.2.4",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "image_picker",
+      "version": "1.1.2",
+      "purl": "pkg:pub/image_picker@1.1.2",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "flutter_lints",
+      "version": "5.0.0",
+      "purl": "pkg:pub/flutter_lints@5.0.0",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "dev"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "flutter_launcher_icons",
+      "version": "0.14.3",
+      "purl": "pkg:pub/flutter_launcher_icons@0.14.3",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "dev"
+        }
+      ]
+    }
+  ]
+}

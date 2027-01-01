@@ -1,4 +1,4 @@
-/// Strongly typed models for Phase 4 — BASIRAH AI Intelligence & Analysis.
+// Strongly typed models for Phase 4 — BASIRAH AI Intelligence & Analysis.
 
 enum AnalysisType {
   message,

@@ -33,3 +33,17 @@ Builds on `master` and `mobile-v*` tags **require** these 4 repository secrets (
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
+
+## Phase 6 Documentation Index
+
+- Baseline & Screen Audit: `../docs/PHASE_6_BASELINE.md`
+- Architecture & Release Guide: `../docs/ARCHITECTURE.md`
+- Security Threat Model: `../docs/security/THREAT_MODEL.md`
+- OWASP MASVS v2 Assessment: `../docs/security/MASVS_ASSESSMENT.md`
+- Dependency Audit & SBOM: `../docs/security/DEPENDENCY_AUDIT.md`, `../docs/security/sbom.cdx.json`
+- Content Quality Report: `../docs/CONTENT_QUALITY_REPORT.md`
+- Privacy Policy Drafts & Data Inventory: `../docs/privacy/`
+- Store Listing Drafts & Readiness: `../docs/store/`
+- Third-Party Notices: `../docs/licenses/THIRD_PARTY_NOTICES.md`
+- Final Manual Acceptance Checklist: `../docs/FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`
+- Changelog: `../CHANGELOG.md`
