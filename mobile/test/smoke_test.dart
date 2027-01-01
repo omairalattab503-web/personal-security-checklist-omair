@@ -82,7 +82,7 @@ void main() {
     await tester.tap(find.text('تجوّل'));
     await tester.pumpAndSettle();
     expect(controller.fontStyle, NexaryxFontStyle.tajawal);
-    Navigator.of(tester.element(find.text('الوضع الليلي'))).pop();
+    Navigator.of(tester.element(find.byKey(const ValueKey('sheet-theme-apply-btn')))).pop();
     await tester.pumpAndSettle();
 
     // Open unified Learning tab (TAB 02) and search

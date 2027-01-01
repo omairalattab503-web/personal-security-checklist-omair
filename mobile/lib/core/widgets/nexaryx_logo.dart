@@ -94,14 +94,18 @@ class NexaryxLogo extends StatelessWidget {
         children: [
           mark,
           const SizedBox(width: 9),
-          Text(
-            'CYBERELLE',
-            style: TextStyle(
-              fontFamily: NexaryxTheme.englishFont,
-              fontSize: size * 0.54,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.9,
-              color: wordmarkColor,
+          Flexible(
+            child: Text(
+              'CYBERELLE',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: NexaryxTheme.englishFont,
+                fontSize: size * 0.54,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.9,
+                color: wordmarkColor,
+              ),
             ),
           ),
         ],

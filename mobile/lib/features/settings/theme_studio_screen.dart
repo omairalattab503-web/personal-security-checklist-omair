@@ -376,31 +376,37 @@ class ThemePreviewStage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header: Fixed official CYBERELLE logo + preview/active badge
-          Row(
-            children: [
-              const Flexible(child: NexaryxLogo(size: 20)),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: p.gold,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  isActive
-                      ? strings.themePreviewActiveBadge as String
-                      : strings.themePreviewBadge as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NexaryxTheme.labelFontOf(context),
-                    color: t.onPrimary,
-                    fontSize: 10.2,
-                    fontWeight: FontWeight.w800,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const NexaryxLogo(size: 20),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: p.gold,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isActive
+                        ? strings.themePreviewActiveBadge as String
+                        : strings.themePreviewBadge as String,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: NexaryxTheme.labelFontOf(context),
+                      color: t.onPrimary,
+                      fontSize: 10.2,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 

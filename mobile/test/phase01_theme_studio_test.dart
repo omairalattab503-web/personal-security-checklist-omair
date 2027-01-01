@@ -355,7 +355,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // Filter by Cultural collection & preview Ramadan Serenity
-      await tester.tap(find.text('الثقافة والمناسبات (4)'));
+      final culturalPill = find.text('الثقافة والمناسبات (4)');
+      await tester.ensureVisible(culturalPill);
+      await tester.pumpAndSettle();
+      await tester.tap(culturalPill);
+      await tester.pumpAndSettle();
+
+      final listScroll = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ).first;
+      await tester.scrollUntilVisible(
+        find.text('سكينة رمضان'),
+        220,
+        scrollable: listScroll,
+      );
+      await tester.ensureVisible(find.text('سكينة رمضان'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('سكينة رمضان'));
       await tester.pumpAndSettle();
@@ -375,6 +389,13 @@ void main() {
       expect(tcNotifications, 0);
 
       // Preview Yemeni Heritage & tap Apply -> commits and persists!
+      await tester.scrollUntilVisible(
+        find.text('التراث اليمني'),
+        220,
+        scrollable: listScroll,
+      );
+      await tester.ensureVisible(find.text('التراث اليمني'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('التراث اليمني'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('theme-studio-apply-btn')));

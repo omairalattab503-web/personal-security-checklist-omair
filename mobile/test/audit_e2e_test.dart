@@ -343,16 +343,41 @@ void main() {
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         ),
       ).first;
-      await tester.scrollUntilVisible(find.text('الوضع الليلي'), 280, scrollable: settingsScroll);
+      await tester.scrollUntilVisible(
+        find.text('استكشفي جميع الطوابع (20)'),
+        280,
+        scrollable: settingsScroll,
+      );
       await Scrollable.ensureVisible(
-        tester.element(find.text('الوضع الليلي')),
+        tester.element(find.text('استكشفي جميع الطوابع (20)')),
         alignment: 0.5,
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('استكشفي جميع الطوابع (20)'));
+      await tester.pumpAndSettle();
+      final studioScroll = find.descendant(
+        of: find.byType(Scaffold).last,
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      ).first;
+      await tester.scrollUntilVisible(
+        find.text('الوضع الليلي'),
+        220,
+        scrollable: studioScroll,
+      );
+      await tester.ensureVisible(find.text('الوضع الليلي'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('الوضع الليلي'));
+      await tester.pumpAndSettle();
+      // Preview stays isolated until Apply is tapped
+      expect(controller.skin, NexaryxSkin.instaLight);
+      await tester.tap(find.byKey(const ValueKey('theme-studio-apply-btn')));
       await tester.pumpAndSettle();
       expect(controller.skin, NexaryxSkin.instaDark);
       expect(controller.themeMode, ThemeMode.dark);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('1 عنصر محفوظ'), 280, scrollable: settingsScroll);
       expect(find.text('1 عنصر محفوظ'), findsOneWidget);

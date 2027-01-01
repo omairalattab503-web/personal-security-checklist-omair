@@ -842,22 +842,27 @@ class SettingsScreen extends StatelessWidget {
                                   const SizedBox(width: 5),
                                 ],
                                 const Spacer(),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: p.panel,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(color: p.line),
-                                  ),
-                                  child: Text(
-                                    '${activeDef.isLight ? s.themeFilterLight : s.themeFilterDark} · ${s.themeCollectionName(activeDef.collection)}',
-                                    style: TextStyle(
-                                      color: p.gold,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.panel,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(color: p.line),
+                                    ),
+                                    child: Text(
+                                      '${activeDef.isLight ? s.themeFilterLight : s.themeFilterDark} · ${s.themeCollectionName(activeDef.collection)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: p.gold,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ),
