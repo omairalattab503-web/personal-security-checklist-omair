@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/nexaryx_colors.dart';
-import '../../core/widgets/design_system.dart';
+import '../../core/widgets/animated_ui.dart';
 import 'gamification_models.dart';
 
 /// Displays a concise, theme-aware celebration dialog on level-up or badge unlock.
