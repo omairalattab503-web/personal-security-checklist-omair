@@ -366,7 +366,8 @@ void main() {
       // Step 5: Completion -> Launch
       expect(find.text('أنت الآن جاهز لرحلتك الرقمية'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('ob-launch-btn')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(c.onboardingCompleted, isTrue);
       expect(c.themeId, CyberelleThemeId.quantumBlue);
       expect(c.avatarPresetId, 'cyber_orbit');
