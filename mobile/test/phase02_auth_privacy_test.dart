@@ -432,6 +432,8 @@ void main() {
       expect(cloudDeletedCount, 1);
       expect(ac.isSignedIn, isTrue); // Never falsely claims deleted!
       expect(find.byKey(const ValueKey('account-status-banner')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       sc.dispose();
       ac.dispose();
     });
@@ -492,6 +494,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'MigrationPreview overflow in ${id.name}');
 
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
         sc.dispose();
         ac.dispose();
       }

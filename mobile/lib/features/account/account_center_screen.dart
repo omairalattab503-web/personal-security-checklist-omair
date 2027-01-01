@@ -59,51 +59,23 @@ class _AccountCenterScreenState extends State<AccountCenterScreen> {
   }
 
   Future<void> _changePasswordDialog() async {
-    final curCtrl = TextEditingController();
-    final newCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
+    final res = await showDialog<(String, String)>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(s.accountChangePasswordTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: curCtrl,
-              obscureText: true,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(labelText: s.accountCurrentPasswordLabel),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: newCtrl,
-              obscureText: true,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(labelText: s.accountNewPasswordLabel),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-        ],
-      ),
+      builder: (_) => _ChangePasswordDialog(strings: s),
     );
-    if (ok == true) {
-      final reauth = await widget.authController.reauthenticateWithPassword(curCtrl.text);
-      if (!reauth.ok) {
-        _showStatus(s.authErrorMessage(reauth.errorCode.name), isError: true);
+    if (res == null) return;
+    final (currentPassword, newPassword) = res;
+    final reauth = await widget.authController.reauthenticateWithPassword(currentPassword);
+    if (!reauth.ok) {
+      _showStatus(s.authErrorMessage(reauth.errorCode.name), isError: true);
+    } else {
+      final changed = await widget.authController.changePassword(newPassword);
+      if (changed.ok) {
+        _showStatus(s.accountPasswordChangedSnack);
       } else {
-        final changed = await widget.authController.changePassword(newCtrl.text);
-        if (changed.ok) {
-          _showStatus(s.accountPasswordChangedSnack);
-        } else {
-          _showStatus(s.authErrorMessage(changed.errorCode.name), isError: true);
-        }
+        _showStatus(s.authErrorMessage(changed.errorCode.name), isError: true);
       }
     }
-    curCtrl.dispose();
-    newCtrl.dispose();
   }
 
   Future<void> _exportBackup() async {
@@ -185,62 +157,16 @@ class _AccountCenterScreenState extends State<AccountCenterScreen> {
   }
 
   Future<void> _confirmDeleteAccount(AuthUser user) async {
-    var wipeTier1 = false;
-    final passCtrl = TextEditingController();
     final isGoogle = user.provider == AuthProviderKind.google;
-
-    final confirmed = await showDialog<bool>(
+    final res = await showDialog<(String, bool)>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: Text(s.accountDeleteTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.accountDeleteSubtitle),
-                if (!isGoogle) ...[
-                  const SizedBox(height: 12),
-                  Text(s.accountDeleteReauthHint, style: const TextStyle(fontSize: 12)),
-                  const SizedBox(height: 6),
-                  TextField(
-                    key: const ValueKey('delete-reauth-password-field'),
-                    controller: passCtrl,
-                    obscureText: true,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(labelText: s.authPasswordLabel),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: wipeTier1,
-                  onChanged: (v) => setModalState(() => wipeTier1 = v ?? false),
-                  title: Text(s.accountAlsoClearTier1Label, style: const TextStyle(fontSize: 12.2)),
-                  controlAffinity: ListTileControlAffinity.leading,
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(
-              key: const ValueKey('confirm-delete-account-btn'),
-              style: FilledButton.styleFrom(
-                backgroundColor: NexaryxPalette.of(context).advanced,
-              ),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(s.accountDeleteConfirmBtn),
-            ),
-          ],
-        ),
+      builder: (_) => _DeleteAccountDialog(
+        strings: s,
+        isGoogle: isGoogle,
       ),
     );
-
-    final password = passCtrl.text;
-    passCtrl.dispose();
-    if (confirmed != true) return;
+    if (res == null) return;
+    final (password, wipeTier1) = res;
 
     // Step 1: Mandatory recent re-authentication.
     final reauth = isGoogle
@@ -567,6 +493,131 @@ class _AccountCenterScreenState extends State<AccountCenterScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog({required this.strings});
+  final AppStrings strings;
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _curCtrl = TextEditingController();
+  final _newCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _curCtrl.dispose();
+    _newCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    return AlertDialog(
+      title: Text(s.accountChangePasswordTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _curCtrl,
+            obscureText: true,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: s.accountCurrentPasswordLabel),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _newCtrl,
+            obscureText: true,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: s.accountNewPasswordLabel),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (_curCtrl.text, _newCtrl.text)),
+          child: Text(s.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({
+    required this.strings,
+    required this.isGoogle,
+  });
+
+  final AppStrings strings;
+  final bool isGoogle;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passCtrl = TextEditingController();
+  bool _wipeTier1 = false;
+
+  @override
+  void dispose() {
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    return AlertDialog(
+      title: Text(s.accountDeleteTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.accountDeleteSubtitle),
+            if (!widget.isGoogle) ...[
+              const SizedBox(height: 12),
+              Text(s.accountDeleteReauthHint, style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 6),
+              TextField(
+                key: const ValueKey('delete-reauth-password-field'),
+                controller: _passCtrl,
+                obscureText: true,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(labelText: s.authPasswordLabel),
+              ),
+            ],
+            const SizedBox(height: 10),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _wipeTier1,
+              onChanged: (v) => setState(() => _wipeTier1 = v ?? false),
+              title: Text(s.accountAlsoClearTier1Label, style: const TextStyle(fontSize: 12.2)),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
+        FilledButton(
+          key: const ValueKey('confirm-delete-account-btn'),
+          style: FilledButton.styleFrom(
+            backgroundColor: NexaryxPalette.of(context).advanced,
+          ),
+          onPressed: () => Navigator.pop(context, (_passCtrl.text, _wipeTier1)),
+          child: Text(s.accountDeleteConfirmBtn),
+        ),
+      ],
     );
   }
 }
