@@ -320,16 +320,19 @@ class _IncidentWorkflowScreenState extends State<IncidentWorkflowScreen> {
                         child: NexaryxCard(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
-                          child: SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: liveSession.immediateSafetyConfirmed,
-                            onChanged: (v) => pc.setImmediateSafetyConfirmed(
-                                liveSession.id, v),
-                            title: Text(
-                              s.p3SosImmediateSafetyConfirm,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              value: liveSession.immediateSafetyConfirmed,
+                              onChanged: (v) => pc.setImmediateSafetyConfirmed(
+                                  liveSession.id, v),
+                              title: Text(
+                                s.p3SosImmediateSafetyConfirm,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),

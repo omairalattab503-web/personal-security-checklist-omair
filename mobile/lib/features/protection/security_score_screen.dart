@@ -387,19 +387,22 @@ class SecurityScoreScreen extends StatelessWidget {
               // Transparent formula explanation
               NexaryxCard(
                 padding: EdgeInsets.zero,
-                child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                  title: Text(
-                    s.p3ScoreFormulaTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  children: [
-                    Text(
-                      s.p3ScoreFormulaBody,
-                      style: TextStyle(color: p.sub, fontSize: 12.2, height: 1.55),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+                    childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    title: Text(
+                      s.p3ScoreFormulaTitle,
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                  ],
+                    children: [
+                      Text(
+                        s.p3ScoreFormulaBody,
+                        style: TextStyle(color: p.sub, fontSize: 12.2, height: 1.55),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
