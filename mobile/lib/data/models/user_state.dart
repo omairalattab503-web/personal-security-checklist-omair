@@ -47,6 +47,7 @@ class BackupPayload {
     this.themeId,
     this.fontStyle,
     this.displayName,
+    this.avatarPresetId,
     this.readStories = const {},
     this.viewedItems = const {},
     this.threatBookmarks = const {},
@@ -67,6 +68,7 @@ class BackupPayload {
   final String? fontStyle;
   /// Optional v2 Tier 2 fields (excluded: all Tier 1 sensitive data!).
   final String? displayName;
+  final String? avatarPresetId;
   final Set<String> readStories;
   final Set<String> viewedItems;
   final Set<String> threatBookmarks;
@@ -118,6 +120,10 @@ class BackupCodec {
       if (payload.fontStyle != null) 'fontStyle': payload.fontStyle,
       if (version >= 2 && payload.displayName != null)
         'displayName': payload.displayName,
+      if (version >= 2 &&
+          payload.avatarPresetId != null &&
+          payload.avatarPresetId!.isNotEmpty)
+        'avatarPresetId': payload.avatarPresetId,
       'completed': payload.completed.entries
           .where((e) => e.value)
           .map((e) => e.key)
@@ -222,6 +228,16 @@ class BackupCodec {
         gamification = Map<String, dynamic>.from(decoded['gamification'] as Map);
       }
 
+      String? safeAvatarPresetId;
+      if (decoded['avatarPresetId'] is String) {
+        final rawAvatar = (decoded['avatarPresetId'] as String).trim();
+        if (rawAvatar.isNotEmpty &&
+            rawAvatar.length <= 40 &&
+            !_controlChars.hasMatch(rawAvatar)) {
+          safeAvatarPresetId = rawAvatar;
+        }
+      }
+
       return BackupPayload(
         completed: completed,
         ignored: ignored,
@@ -234,6 +250,7 @@ class BackupCodec {
         fontStyle:
             decoded['fontStyle'] is String ? decoded['fontStyle'] as String : null,
         displayName: safeDisplayName,
+        avatarPresetId: safeAvatarPresetId,
         readStories: readStories,
         viewedItems: viewedItems,
         threatBookmarks: threatBookmarks,

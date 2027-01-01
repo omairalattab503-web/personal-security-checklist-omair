@@ -49,6 +49,7 @@ class AccountCoordinator {
       readProfile: (uid, syncEnabled) async => UserProfileDoc(
         uid: uid,
         displayName: appController.displayName,
+        avatarPresetId: appController.avatarPresetId,
         syncEnabled: syncEnabled,
         updatedAt: DateTime.now().toUtc(),
       ),
@@ -158,6 +159,7 @@ class AccountCoordinator {
         displayName: bundle.profile?.displayName.isNotEmpty == true
             ? bundle.profile!.displayName
             : null,
+        avatarPresetId: bundle.profile?.avatarPresetId,
         scopePrefix: prefix,
       );
       if (threatRadarController != null) {

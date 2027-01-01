@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/presentation/avatar_catalog.dart';
+import '../../core/presentation/visual_presentation_models.dart';
+import '../../core/presentation/visual_presentation_resolver.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
+import '../../core/widgets/adaptive_artwork_card.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
@@ -180,20 +184,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 12),
                     ScaleTap(
                       onTap: widget.onOpenProfileTab,
-                      child: Container(
-                        padding: const EdgeInsets.all(2.5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(colors: p.brandGradient),
-                        ),
-                        child: CircleAvatar(
-                          radius: 22,
-                          backgroundColor: p.panel,
-                          child: const NexaryxLogo(
-                            size: 26,
-                            variant: NexaryxLogoVariant.standalone,
-                          ),
-                        ),
+                      child: CyberelleAvatarBadge(
+                        avatarPresetId: c.avatarPresetId,
+                        radius: 22,
                       ),
                     ),
                   ],
@@ -201,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Learning Progress Hero Card
+              // Learning Progress Hero Card (enhanced with theme-adaptive artwork cap — no duplicate banner)
               StaggeredEntrance(
                 index: 1,
                 child: NexaryxCard(
@@ -209,6 +202,64 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderColor: p.stroke,
                   child: Column(
                     children: [
+                      Builder(
+                        builder: (context) {
+                          final homeArt = VisualPresentationResolver.resolve(
+                            themeId: c.themeId,
+                            placement: ArtworkPlacement.homeBanner,
+                          );
+                          if (homeArt.family == ArtworkFamily.youth) {
+                            return YouthWideHeroBanner(
+                              artwork: homeArt,
+                              eyebrow: s.adaptiveHomeEyebrow,
+                              title: s.adaptiveHomeYouthTitle,
+                              subtitle: s.adaptiveHomeYouthSubtitle,
+                              height: 126,
+                              borderRadius: 21,
+                              compactBottomCorners: true,
+                            );
+                          }
+                          if (homeArt.family == ArtworkFamily.feminine) {
+                            return ExcludeSemantics(
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(21),
+                                ),
+                                child: SizedBox(
+                                  height: 92,
+                                  width: double.infinity,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.asset(
+                                        homeArt.assetPath,
+                                        fit: BoxFit.cover,
+                                        alignment: homeArt.alignment,
+                                        cacheWidth: homeArt.cacheWidth,
+                                        errorBuilder: (_, __, ___) =>
+                                            const SizedBox.shrink(),
+                                      ),
+                                      const DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Colors.transparent,
+                                              Color(0x5507070D),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
                       AuroraBackdrop(
                         borderRadius: 22,
                         child: Padding(

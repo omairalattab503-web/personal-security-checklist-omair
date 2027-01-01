@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/presentation/visual_presentation_models.dart';
+import '../../core/presentation/visual_presentation_resolver.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
+import '../../core/widgets/adaptive_artwork_card.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
@@ -51,79 +54,124 @@ class LearningJourneyView extends StatelessWidget {
               child: NexaryxCard(
                 padding: EdgeInsets.zero,
                 borderColor: p.stroke,
-                child: AuroraBackdrop(
-                  borderRadius: 22,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (progress.completedLessons == 0)
-                              const CyberelleArtBadge(
-                                assetPath: CyberelleAssets.emptyNoLearningProgress,
-                                size: 68,
-                                radius: 18,
-                                fallbackIcon: Icons.auto_stories_rounded,
-                              )
-                            else
-                              RadialProgress(
-                                percent: progress.overallPercent,
-                                size: 74,
-                                strokeWidth: 7.5,
+                child: Column(
+                  children: [
+                    Builder(
+                      builder: (context) {
+                        final coverArt = VisualPresentationResolver.resolve(
+                          themeId: appController.themeId,
+                          placement: ArtworkPlacement.learningCover,
+                        );
+                        if (coverArt.family == ArtworkFamily.youth) {
+                          return YouthWideHeroBanner(
+                            artwork: coverArt,
+                            eyebrow: s.adaptiveLearningCoverEyebrow,
+                            title: s.adaptiveLearningCoverTitle,
+                            subtitle: s.adaptiveLearningCoverSubtitle,
+                            height: 116,
+                            borderRadius: 21,
+                            compactBottomCorners: true,
+                          );
+                        }
+                        if (coverArt.family == ArtworkFamily.feminine) {
+                          return ExcludeSemantics(
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(21),
                               ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    s.journeyTitle,
-                                    style: Theme.of(context).textTheme.titleMedium,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    s.completedOfTotal(
-                                      progress.completedLessons,
-                                      progress.totalLessons,
-                                    ),
-                                    style: TextStyle(color: p.sub, fontSize: 12.5),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    s.journeyPathwaysCompleted(
-                                      progress.completedPathways,
-                                      progress.pathways.length,
-                                    ),
-                                    style: TextStyle(
-                                      color: p.gold,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
+                              child: SizedBox(
+                                height: 86,
+                                width: double.infinity,
+                                child: Image.asset(
+                                  coverArt.assetPath,
+                                  fit: BoxFit.cover,
+                                  alignment: coverArt.alignment,
+                                  cacheWidth: coverArt.cacheWidth,
+                                  errorBuilder: (_, __, ___) =>
+                                      const SizedBox.shrink(),
+                                ),
                               ),
                             ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
+                    AuroraBackdrop(
+                      borderRadius: 22,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                if (progress.completedLessons == 0)
+                                  const CyberelleArtBadge(
+                                    assetPath: CyberelleAssets.emptyNoLearningProgress,
+                                    size: 68,
+                                    radius: 18,
+                                    fallbackIcon: Icons.auto_stories_rounded,
+                                  )
+                                else
+                                  RadialProgress(
+                                    percent: progress.overallPercent,
+                                    size: 74,
+                                    strokeWidth: 7.5,
+                                  ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        s.journeyTitle,
+                                        style: Theme.of(context).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        s.completedOfTotal(
+                                          progress.completedLessons,
+                                          progress.totalLessons,
+                                        ),
+                                        style: TextStyle(color: p.sub, fontSize: 12.5),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        s.journeyPathwaysCompleted(
+                                          progress.completedPathways,
+                                          progress.pathways.length,
+                                        ),
+                                        style: TextStyle(
+                                          color: p.gold,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (resume != null) ...[
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: NexaryxGradientButton(
+                                  label: s.continueFromLastLesson,
+                                  icon: Icons.play_arrow_rounded,
+                                  onPressed: () {
+                                    gamificationController.setLastLesson(resume.item.id);
+                                    onOpenLesson(resume.section, resume.item);
+                                  },
+                                ),
+                              ),
+                            ],
                           ],
                         ),
-                        if (resume != null) ...[
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: NexaryxGradientButton(
-                              label: s.continueFromLastLesson,
-                              icon: Icons.play_arrow_rounded,
-                              onPressed: () {
-                                gamificationController.setLastLesson(resume.item.id);
-                                onOpenLesson(resume.section, resume.item);
-                              },
-                            ),
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),

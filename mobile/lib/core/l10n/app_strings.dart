@@ -1503,4 +1503,177 @@ class AppStrings {
         'تم حذف الحساب وبياناته السحابية بنجاح.',
         'Account and cloud data deleted.',
       );
+
+  // ==================== Phase 03: Personalized Onboarding & Adaptive Visuals ====================
+  String get obWelcomeTitle => t(
+        'مرحباً بك في CYBERELLE',
+        'Welcome to CYBERELLE',
+      );
+  String get obWelcomeBody => t(
+        'عالمك الرقمي أكثر أماناً، ووعيك هو قوتك.\nابدأ رحلتك في عالم الأمن السيبراني، وتعلّم كيف تحمي نفسك وخصوصيتك الرقمية.',
+        'Your digital safety starts with awareness.\nLearn, recognize digital threats, and protect your privacy with confidence.',
+      );
+  String get obGetStarted => t('ابدأ رحلتك', 'Get Started');
+  String get obLanguageLabel => t('اللغة', 'Language');
+  String get obBack => t('رجوع', 'Back');
+  String obStepOf(int current, int total) => t(
+        'الخطوة $current من $total',
+        'Step $current of $total',
+      );
+
+  // Personalization step (RAM-only temporary cue)
+  String get obPersonalizeTitle => t('اختر تجربتك الخاصة', 'Make CYBERELLE yours');
+  String get obPersonalizeSubtitle => t(
+        'خصص مظهر التطبيق بما يناسب ذوقك. يمكنك تغييره في أي وقت.',
+        'Choose a visual experience that suits your style. You can change it anytime.',
+      );
+  String get obPersonalizePrivacyNote => t(
+        'اختيار مؤقت داخل الذاكرة فقط لاقتراح الثيمات والرسوم — لا يُحفظ كبيانات هوية أو جنس، ولا يُرسل لأي خادم.',
+        'Temporary in-memory cue for visual recommendations only — never saved as gender or sent to any server.',
+      );
+  String get obChoiceYouthTitle => t('شاب', 'Youth');
+  String get obChoiceYouthSubtitle => t(
+        'طابع بصري تقني داكن مع صور توعوية حديثة',
+        'Modern dark-tech visual style & editorial artwork',
+      );
+  String get obChoiceFeminineTitle => t('شابة', 'Feminine');
+  String get obChoiceFeminineSubtitle => t(
+        'هوية CYBERELLE الأصلية بألوان متدرجة أنيقة',
+        'Classic CYBERELLE artwork & luminous gradients',
+      );
+  String get obChoiceManualTitle => t('أختار بنفسي', 'Choose Manually');
+  String get obChoiceManualSubtitle => t(
+        'تخصيص محايد ووصول فوري إلى جميع الثيمات الـ 20',
+        'Neutral start with direct access to all 20 themes',
+      );
+  String get obSameFeaturesNote => t(
+        'نفس المحتوى التعليمي وأدوات الحماية للجميع دون أي قيود.',
+        'Identical learning content and protection tools for everyone.',
+      );
+
+  // Intro & Theme recommendations step
+  String get obIntroYouthTitle => t(
+        'أمانك الرقمي يبدأ من وعيك',
+        'Your digital safety starts with awareness',
+      );
+  String get obIntroYouthBody => t(
+        'تعلّم كيف تكتشف الاحتيال، وتحمي حساباتك، وتتصفح بثقة.',
+        'Learn how to spot scams, secure your accounts, and browse with confidence.',
+      );
+  String get obIntroFeminineTitle => t('وعيك هو قوتك', 'Awareness is your power');
+  String get obIntroFeminineBody => t(
+        'احمي خصوصيتك، واكتشفي المخاطر الرقمية، وابدئي رحلتك بثقة.',
+        'Protect your privacy, spot digital risks, and start your journey with confidence.',
+      );
+  String get obIntroManualTitle => t(
+        'صمّم مساحة الحماية الخاصة بك',
+        'Design your own protection space',
+      );
+  String get obIntroManualBody => t(
+        'اختر الثيم المفضل لديك من بين 20 ثيماً احترافياً — يمكنك التبديل في أي وقت.',
+        'Pick your favorite look from 20 crafted themes — switch anytime.',
+      );
+  String get obRecommendedThemesTitle => t(
+        'ثيمات مقترحة لك',
+        'Recommended for you',
+      );
+  String get obViewAllThemes => t('عرض جميع الثيمات (20)', 'View All Themes (20)');
+  String get obShowRecommended => t(
+        'عرض المقترحة فقط',
+        'Show Recommended Only',
+      );
+
+  // Avatar step
+  String get obAvatarTitle => t('اختر رمزك الاختياري', 'Choose an optional avatar');
+  String get obAvatarSubtitle => t(
+        'رموز توضيحية محايدة للأمن السيبراني — لا نطلب صورك الشخصية ولا إذن الكاميرا.',
+        'Illustrated cybersecurity badges — no personal photos or camera permission needed.',
+      );
+  String get obAvatarSkip => t('استخدام الشعار الافتراضي', 'Use default logo');
+  String get obAvatarSelectedLabel => t('مختار', 'Selected');
+
+  // Account & Privacy step
+  String get obAccountTitle => t('احفظ تقدمك أو تابع كضيف', 'Save progress or stay guest');
+  String get obAccountSubtitle => t(
+        'يمكنك استخدام كامل المحتوى المحلي دون حساب، أو تسجيل الدخول لمزامنة التقدم التعليمي اختيارياً.',
+        'Use every local feature without an account, or sign in to optionally sync learning progress.',
+      );
+  String get obCreateAccountBtn => t('إنشاء حساب', 'Create Account');
+  String get obSignInBtn => t('تسجيل الدخول', 'Sign In');
+  String get obContinueGuestBtn => t('المتابعة كضيف', 'Continue as Guest');
+  String get obSignedInReady => t('أنت مسجّل الدخول الآن', 'You are signed in');
+  String get obPrivacyCardTitle => t('الخصوصية أولاً دائماً', 'Privacy First, Always');
+  String get obPrivacyPointLocal => t(
+        'تبقى محادثات بصيرة AI ومفاتيح API وحوادث Cyber SOS على جهازك فقط.',
+        'BASIRAH AI chats, API keys, and Cyber SOS incidents stay device-only.',
+      );
+  String get obPrivacyPointNoGender => t(
+        'لا نحفظ بيانات الجنس ولا نجمع صوراً شخصية أو صلاحيات غير لازمة.',
+        'No gender stored, no personal photos collected, and zero unnecessary permissions.',
+      );
+  String get obPrivacyPointOptionalSync => t(
+        'المزامنة السحابية اختيارية بالكامل للتقدم التعليمي والإعدادات غير الحساسة فقط.',
+        'Cloud sync is strictly opt-in for non-sensitive learning progress and themes.',
+      );
+  String get obAuthCancelledNote => t(
+        'تم إلغاء تسجيل الدخول — يمكنك المتابعة كضيف أو المحاولة لاحقاً.',
+        'Sign-in cancelled — you can continue as a guest or try again later.',
+      );
+
+  // Completion step
+  String get obCompletionTitle => t(
+        'أنت الآن جاهز لرحلتك الرقمية',
+        'Your digital safety journey begins now',
+      );
+  String get obCompletionBody => t(
+        'تعلّم، اكتشف المخاطر، واجعل وعيك خط دفاعك الأول.',
+        'Learn, spot threats, and make awareness your first line of defense.',
+      );
+  String get obLaunchNow => t('انطلق الآن', 'Launch Now');
+  String get obSummaryLanguage => t('اللغة', 'Language');
+  String get obSummaryTheme => t('الثيم', 'Theme');
+  String get obSummaryAvatar => t('الرمز', 'Avatar');
+  String get obSummaryMode => t('الوضع', 'Mode');
+  String get obSummaryGuest => t('ضيف محلي', 'Local Guest');
+  String get obSummaryAccount => t('حساب مسجّل', 'Signed In');
+  String get obSummaryDefaultLogo => t('شعار CYBERELLE', 'CYBERELLE Logo');
+
+  // Adaptive in-app headers
+  String get adaptiveHomeEyebrow => t('الوعي خط الدفاع الأول', 'Awareness First');
+  String get adaptiveHomeYouthTitle => t(
+        'احمِ عالمك الرقمي بثقة',
+        'Protect Your Digital World',
+      );
+  String get adaptiveHomeYouthSubtitle => t(
+        'خطوات عملية لاكتشاف الاحتيال وحماية حساباتك اليوم.',
+        'Practical steps to spot scams and harden your accounts today.',
+      );
+  String get adaptiveProtectionIntroTitle => t(
+        'مدخل توعوي لحماية هاتفك وحساباتك',
+        'Educational Guide to Device & Account Safety',
+      );
+  String get adaptiveProtectionIntroSubtitle => t(
+        'رسوم توضيحية للتوعية فقط — لا تفحص حالة أمان جهازك تلقائياً.',
+        'Awareness artwork only — does not automatically scan your device.',
+      );
+  String get adaptiveLearningCoverEyebrow => t('مسار التعلّم الذكي', 'Guided Learning');
+  String get adaptiveLearningCoverTitle => t(
+        'طوّر مهاراتك في الأمن السيبراني',
+        'Build Real Cybersecurity Skills',
+      );
+  String get adaptiveLearningCoverSubtitle => t(
+        'مسارات تفاعلية متدرجة من الأساسيات حتى الحماية المتقدمة.',
+        'Step-by-step pathways from fundamentals to advanced safety.',
+      );
+
+  // Settings personalization entry
+  String get settingsPersonalizeTitle => t(
+        'تخصيص التجربة والمظهر',
+        'Personalize Experience',
+      );
+  String get settingsPersonalizeSubtitle => t(
+        'أعد اختيار الأسلوب البصري والرمز الاختياري دون مسح تقدمك.',
+        'Revisit visual recommendations and optional avatar without resetting progress.',
+      );
+  String get settingsAvatarPickerTitle => t('الرمز الشخصي الاختياري', 'Optional Avatar Badge');
 }

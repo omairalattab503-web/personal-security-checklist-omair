@@ -282,16 +282,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1250));
       await tester.pumpAndSettle();
 
-      // Step 1: Complete 4-slide onboarding
+      // Step 1: Complete 6-step personalized onboarding
       expect(controller.onboardingCompleted, isFalse);
-      expect(find.text('احمي هويتك الرقمية'), findsOneWidget);
-      await tester.tap(find.text('التالي'));
+      expect(find.text('مرحباً بك في CYBERELLE'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('التالي'));
+      await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('التالي'));
+      await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ابدئي رحلتك الآن'));
+      await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('ob-continue-guest-btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('ob-launch-btn')));
       await tester.pumpAndSettle();
       expect(controller.onboardingCompleted, isTrue);
 

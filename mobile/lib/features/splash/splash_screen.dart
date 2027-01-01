@@ -61,6 +61,14 @@ class _SplashScreenState extends State<SplashScreen>
     _navTimer = Timer(const Duration(milliseconds: 1150), _navigateNext);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context) && !_anim.isCompleted) {
+      _anim.value = 1.0;
+    }
+  }
+
   void _navigateNext() {
     if (!mounted) return;
     final Widget next;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/presentation/avatar_catalog.dart';
 import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/cyberelle_theme_registry.dart';
 import '../../core/theme/nexaryx_colors.dart';
@@ -355,6 +356,88 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     ).whenComplete(textController.dispose);
+  }
+
+  void _showAvatarPickerSheet(BuildContext context) {
+    final s = controller.strings;
+    final p = NexaryxPalette.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: p.panel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => ListenableBuilder(
+        listenable: controller,
+        builder: (ctx, _) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.settingsAvatarPickerTitle,
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final preset in AvatarCatalog.presets)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          controller.setAvatarPresetId(preset.id);
+                          Navigator.pop(ctx);
+                        },
+                        child: Container(
+                          width: 72,
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: controller.avatarPresetId == preset.id
+                                  ? preset.gradient.first
+                                  : p.line,
+                              width: controller.avatarPresetId == preset.id ? 2 : 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CyberelleAvatarBadge(avatarPresetId: preset.id, radius: 18),
+                              const SizedBox(height: 4),
+                              Text(
+                                preset.label(controller.isAr),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 10, color: p.text),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: () {
+                    controller.setAvatarPresetId(null);
+                    Navigator.pop(ctx);
+                  },
+                  child: Text(s.obAvatarSkip),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _confirmReset(BuildContext context) {
@@ -1063,8 +1146,29 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(),
                 ListTile(
+                  leading: CyberelleAvatarBadge(
+                    avatarPresetId: controller.avatarPresetId,
+                    radius: 16,
+                    showBrandRing: false,
+                  ),
+                  title: Text(
+                    s.settingsAvatarPickerTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _showAvatarPickerSheet(context),
+                ),
+                const Divider(),
+                ListTile(
                   leading: Icon(Icons.auto_awesome_outlined, color: p.gold),
-                  title: Text(s.replayOnboarding, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(
+                    s.settingsPersonalizeTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    s.settingsPersonalizeSubtitle,
+                    style: TextStyle(fontSize: 12, color: p.sub),
+                  ),
                   onTap: () {
                     Navigator.of(context).push(
                       FadeSlideRoute<void>(

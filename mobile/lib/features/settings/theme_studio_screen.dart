@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/presentation/visual_presentation_models.dart';
+import '../../core/presentation/visual_presentation_resolver.dart';
 import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/cyberelle_theme_registry.dart';
 import '../../core/theme/nexaryx_colors.dart';
@@ -409,6 +411,38 @@ class ThemePreviewStage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+
+          // Adaptive artwork strip matching the previewed theme's presentation family
+          Builder(
+            builder: (context) {
+              final previewArt = VisualPresentationResolver.resolve(
+                themeId: definition.id,
+                placement: ArtworkPlacement.themeStudioPreview,
+              );
+              if (previewArt.family == ArtworkFamily.neutral) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      height: 68,
+                      width: double.infinity,
+                      child: Image.asset(
+                        previewArt.assetPath,
+                        fit: BoxFit.cover,
+                        alignment: previewArt.alignment,
+                        cacheWidth: previewArt.cacheWidth,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
 
           // Mini inner pulse card with progress ring, name, toggle
           Container(

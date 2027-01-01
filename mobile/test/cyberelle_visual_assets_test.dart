@@ -189,7 +189,8 @@ void main() {
           );
         }
 
-        // Verify all 4 onboarding slides preserve 3:4 portrait ratio with zero overflow.
+        // Verify all 6 personalized onboarding steps render cleanly at 1.4× with zero overflow
+        // and preserve 3:4 portrait aspect ratio on the personalization step.
         await tester.pumpWidget(
           wrapScreen(
             appCtrl: appCtrl,
@@ -198,12 +199,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        for (var slide = 0; slide < 4; slide++) {
-          final arWidget = tester.widget<AspectRatio>(find.byType(AspectRatio).first);
-          expect(arWidget.aspectRatio, closeTo(3 / 4, 0.001));
-          expect(tester.takeException(), isNull, reason: 'Overflow on onboarding slide $slide (${skin.name})');
-          if (slide < 3) {
-            await tester.tap(find.text(appCtrl.strings.next));
+        for (var step = 0; step < 6; step++) {
+          if (step == 1) {
+            final arWidgets = tester.widgetList<AspectRatio>(find.byType(AspectRatio));
+            expect(arWidgets.any((a) => (a.aspectRatio - 3 / 4).abs() < 0.001), isTrue);
+          }
+          expect(tester.takeException(), isNull, reason: 'Overflow on onboarding step $step (${skin.name})');
+          if (step == 4) {
+            await tester.tap(find.byKey(const ValueKey('ob-continue-guest-btn')));
+            await tester.pumpAndSettle();
+          } else if (step < 5) {
+            await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
             await tester.pumpAndSettle();
           }
         }

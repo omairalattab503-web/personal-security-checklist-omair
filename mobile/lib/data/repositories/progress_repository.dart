@@ -17,7 +17,10 @@ class ProgressSnapshot {
     this.lastDarkSkin,
     this.fontStyle,
     this.displayName = '',
+    this.avatarPresetId,
     this.onboardingCompleted = false,
+    this.onboardingVersion = 0,
+    this.onboardingResumeStep = 0,
     this.autoUpdateEnabled = true,
     this.biometricLockEnabled = false,
   });
@@ -35,7 +38,11 @@ class ProgressSnapshot {
   final String? lastDarkSkin;
   final String? fontStyle;
   final String displayName;
+  /// Optional bundled non-portrait avatar preset ID (`<= 40` chars).
+  final String? avatarPresetId;
   final bool onboardingCompleted;
+  final int onboardingVersion;
+  final int onboardingResumeStep;
   final bool autoUpdateEnabled;
   final bool biometricLockEnabled;
 }
@@ -67,21 +74,44 @@ class ProgressRepository {
   static const _kLastDarkSkin = 'nx_last_dark_skin_v1';
   static const _kFont = 'nx_font_v2';
   static const _kDisplayName = 'nx_display_name_v1';
-  // Device-scoped flags (never account-prefixed, never uploaded):
+  static const _kAvatarPreset = 'nx_avatar_preset_v1';
+  // Device-scoped flags (never account-prefixed, never uploaded, ZERO gender keys):
   static const _kOnboarding = 'nx_onboarding_done_v1';
+  static const _kOnboardingVersion = 'nx_onboarding_version_v2';
+  static const _kOnboardingStep = 'nx_onboarding_step_v2';
   static const _kAutoUpdate = 'nx_auto_update_v1';
   static const _kBiometricLock = 'nx_biometric_lock_v1';
+
+  static const int currentOnboardingVersion = 2;
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
     final themeMode = prefs.getString(_k(_kTheme)) ?? 'light';
+    final completed = _readBoolMap(prefs.getString(_k(_kCompleted)));
+    final bookmarks = (prefs.getStringList(_k(_kBookmarks)) ?? const []).toSet();
+    final viewedItems = (prefs.getStringList(_k(_kViewed)) ?? const []).toSet();
+    final readStories = (prefs.getStringList(_k(_kReadStories)) ?? const []).toSet();
+    final rawDone = prefs.getBool(_kOnboarding) ?? false;
+    final rawVersion = prefs.getInt(_kOnboardingVersion);
+    final hasLegacyProgress = completed.isNotEmpty ||
+        bookmarks.isNotEmpty ||
+        viewedItems.isNotEmpty ||
+        readStories.isNotEmpty;
+    // Upgrade protection: existing users from v1.0.53/Phase 01/02 are NEVER
+    // forced through the new onboarding experience.
+    final effectiveDone = rawDone || (rawVersion == null && hasLegacyProgress);
+    final resumeStep = effectiveDone ? 0 : (prefs.getInt(_kOnboardingStep) ?? 0).clamp(0, 5);
+    final rawAvatar = prefs.getString(_k(_kAvatarPreset));
+    final safeAvatar = (rawAvatar != null && rawAvatar.isNotEmpty && rawAvatar.length <= 40)
+        ? rawAvatar
+        : null;
     return ProgressSnapshot(
-      completed: _readBoolMap(prefs.getString(_k(_kCompleted))),
+      completed: completed,
       ignored: _readBoolMap(prefs.getString(_k(_kIgnored))),
-      bookmarks: (prefs.getStringList(_k(_kBookmarks)) ?? const []).toSet(),
-      viewedItems: (prefs.getStringList(_k(_kViewed)) ?? const []).toSet(),
+      bookmarks: bookmarks,
+      viewedItems: viewedItems,
       recentItemIds: prefs.getStringList(_k(_kRecent)) ?? const [],
-      readStories: (prefs.getStringList(_k(_kReadStories)) ?? const []).toSet(),
+      readStories: readStories,
       language: prefs.getString(_k(_kLanguage)) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
       skin: prefs.getString(_k(_kSkin)) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
@@ -89,7 +119,10 @@ class ProgressRepository {
       lastDarkSkin: prefs.getString(_k(_kLastDarkSkin)),
       fontStyle: prefs.getString(_k(_kFont)) ?? 'editorial',
       displayName: prefs.getString(_k(_kDisplayName)) ?? '',
-      onboardingCompleted: prefs.getBool(_kOnboarding) ?? false,
+      avatarPresetId: safeAvatar,
+      onboardingCompleted: effectiveDone,
+      onboardingVersion: rawVersion ?? (effectiveDone ? 1 : 0),
+      onboardingResumeStep: resumeStep,
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
       biometricLockEnabled: prefs.getBool(_kBiometricLock) ?? false,
     );
@@ -166,9 +199,29 @@ class ProgressRepository {
     await prefs.setString(_k(_kDisplayName), name.trim());
   }
 
-  Future<void> saveOnboardingCompleted(bool done) async {
+  Future<void> saveAvatarPresetId(String? id) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (id == null || id.isEmpty || id.length > 40) {
+      await prefs.remove(_k(_kAvatarPreset));
+    } else {
+      await prefs.setString(_k(_kAvatarPreset), id);
+    }
+  }
+
+  Future<void> saveOnboardingCompleted(bool done, {int version = currentOnboardingVersion}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kOnboarding, done);
+    if (done) {
+      await prefs.setInt(_kOnboardingVersion, version);
+      await prefs.remove(_kOnboardingStep);
+    } else {
+      await prefs.remove(_kOnboardingStep);
+    }
+  }
+
+  Future<void> saveOnboardingStep(int step) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kOnboardingStep, step.clamp(0, 5));
   }
 
   Future<void> saveAutoUpdateEnabled(bool enabled) async {

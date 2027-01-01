@@ -55,7 +55,10 @@ class AppController extends ChangeNotifier {
             ),
         _ownsThemeController = themeController == null,
         _displayName = initialState.displayName,
+        _avatarPresetId = initialState.avatarPresetId,
         _onboardingCompleted = initialState.onboardingCompleted,
+        _onboardingVersion = initialState.onboardingVersion,
+        _onboardingResumeStep = initialState.onboardingResumeStep,
         _autoUpdateEnabled = initialState.autoUpdateEnabled,
         _biometricLockEnabled = initialState.biometricLockEnabled {
     _themeController.addListener(_onThemeChanged);
@@ -128,7 +131,10 @@ class AppController extends ChangeNotifier {
   final Set<String> _readStories;
   final List<String> _recentItemIds;
   String _displayName;
+  String? _avatarPresetId;
   bool _onboardingCompleted;
+  int _onboardingVersion;
+  int _onboardingResumeStep;
   bool _autoUpdateEnabled;
   bool _biometricLockEnabled;
 
@@ -161,6 +167,7 @@ class AppController extends ChangeNotifier {
       ..clear()
       ..addAll(snap.recentItemIds);
     _displayName = snap.displayName;
+    _avatarPresetId = snap.avatarPresetId;
     await _themeController.reloadFromScope(scopePrefix);
     notifyListeners();
   }
@@ -172,6 +179,7 @@ class AppController extends ChangeNotifier {
     required Iterable<String> bookmarkedIds,
     required Iterable<String> readStoryIds,
     String? displayName,
+    String? avatarPresetId,
     String? scopePrefix,
   }) async {
     if (scopePrefix != null) _repository.setScopePrefix(scopePrefix);
@@ -195,6 +203,7 @@ class AppController extends ChangeNotifier {
       ..clear()
       ..addAll(readStoryIds);
     if (displayName != null) _displayName = displayName;
+    if (avatarPresetId != null) _avatarPresetId = avatarPresetId;
     notifyListeners();
     await Future.wait([
       _repository.saveCompleted(_completed),
@@ -203,6 +212,7 @@ class AppController extends ChangeNotifier {
       _repository.saveBookmarks(_bookmarks),
       _repository.saveReadStories(_readStories),
       if (displayName != null) _repository.saveDisplayName(displayName),
+      if (avatarPresetId != null) _repository.saveAvatarPresetId(avatarPresetId),
     ]);
   }
 
@@ -216,7 +226,10 @@ class AppController extends ChangeNotifier {
   NexaryxSkin get skin => _themeController.skin;
   NexaryxFontStyle get fontStyle => _themeController.fontStyle;
   String get displayName => _displayName;
+  String? get avatarPresetId => _avatarPresetId;
   bool get onboardingCompleted => _onboardingCompleted;
+  int get onboardingVersion => _onboardingVersion;
+  int get onboardingResumeStep => _onboardingResumeStep;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
   bool get biometricLockEnabled => _biometricLockEnabled;
   AppStrings get strings => AppStrings(_themeController.isAr);
@@ -395,15 +408,36 @@ class AppController extends ChangeNotifier {
     await _repository.saveDisplayName(_displayName);
   }
 
+  Future<void> setAvatarPresetId(String? presetId) async {
+    final normalized = (presetId == null || presetId.trim().isEmpty)
+        ? null
+        : presetId.trim();
+    if (normalized != null && normalized.length > 40) return;
+    _avatarPresetId = normalized;
+    notifyListeners();
+    await _repository.saveAvatarPresetId(normalized);
+    onLearningChanged?.call();
+  }
+
+  Future<void> saveOnboardingStep(int step) async {
+    _onboardingResumeStep = step.clamp(0, 5);
+    await _repository.saveOnboardingStep(_onboardingResumeStep);
+  }
+
   Future<void> completeOnboarding() async {
-    if (_onboardingCompleted) return;
+    if (_onboardingCompleted && _onboardingVersion >= ProgressRepository.currentOnboardingVersion) {
+      return;
+    }
     _onboardingCompleted = true;
+    _onboardingVersion = ProgressRepository.currentOnboardingVersion;
+    _onboardingResumeStep = 0;
     notifyListeners();
     await _repository.saveOnboardingCompleted(true);
   }
 
   Future<void> replayOnboarding() async {
     _onboardingCompleted = false;
+    _onboardingResumeStep = 0;
     notifyListeners();
     await _repository.saveOnboardingCompleted(false);
   }
@@ -597,6 +631,7 @@ class AppController extends ChangeNotifier {
         themeId: themeId.name,
         fontStyle: fontStyle.name,
         displayName: _displayName.isNotEmpty ? _displayName : null,
+        avatarPresetId: _avatarPresetId,
         readStories: _readStories,
         viewedItems: _viewedItems,
         threatBookmarks: threatBookmarks ?? const {},
@@ -627,6 +662,9 @@ class AppController extends ChangeNotifier {
     if (payload.displayName != null && payload.displayName!.isNotEmpty) {
       _displayName = payload.displayName!;
     }
+    if (payload.avatarPresetId != null && payload.avatarPresetId!.isNotEmpty) {
+      _avatarPresetId = payload.avatarPresetId;
+    }
 
     final resolvedTheme = CyberelleThemeRegistry.tryParseId(payload.themeId) ??
         CyberelleThemeRegistry.tryParseId(payload.skin) ??
@@ -646,6 +684,8 @@ class AppController extends ChangeNotifier {
       if (payload.viewedItems.isNotEmpty) _repository.saveViewed(_viewedItems),
       if (payload.displayName != null && payload.displayName!.isNotEmpty)
         _repository.saveDisplayName(_displayName),
+      if (payload.avatarPresetId != null && payload.avatarPresetId!.isNotEmpty)
+        _repository.saveAvatarPresetId(_avatarPresetId),
       _themeController.applyImportedAppearance(
         isAr: payload.language != 'en',
         themeId: resolvedTheme,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/presentation/visual_presentation_models.dart';
+import '../../core/presentation/visual_presentation_resolver.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
+import '../../core/widgets/adaptive_artwork_card.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
@@ -264,6 +267,67 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // 1b. Adaptive Educational Visual Intro (awareness artwork only — never claims live device safety)
+              Builder(
+                builder: (context) {
+                  final protArt = VisualPresentationResolver.resolve(
+                    themeId: widget.controller.themeId,
+                    placement: ArtworkPlacement.protectionIntro,
+                  );
+                  return NexaryxCard(
+                    padding: const EdgeInsets.all(12),
+                    borderColor: p.line,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 68,
+                          child: PortraitFocalFrame(
+                            artwork: protArt,
+                            borderRadius: 14,
+                            padding: protArt.family == ArtworkFamily.neutral
+                                ? const EdgeInsets.all(8)
+                                : EdgeInsets.zero,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.adaptiveProtectionIntroTitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: NexaryxTheme.displayFontOf(context),
+                                  fontSize: 13.6,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.text,
+                                  height: 1.3,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                s.adaptiveProtectionIntroSubtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: NexaryxTheme.bodyFontOf(context),
+                                  fontSize: 11.4,
+                                  color: p.sub,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
 
               // 2. Primary Phase 3 Actions: Cyber SOS + Digital Safety Checklist
               StaggeredEntrance(

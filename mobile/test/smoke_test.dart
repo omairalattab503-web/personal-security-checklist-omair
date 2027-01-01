@@ -40,7 +40,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('احمي هويتك الرقمية'), findsOneWidget);
+    expect(find.text('مرحباً بك في CYBERELLE'), findsOneWidget);
     await tester.tap(find.text('تخطي'));
     await tester.pumpAndSettle();
 
