@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexaryx_security/app.dart';
 import 'package:nexaryx_security/core/theme/nexaryx_colors.dart';
@@ -16,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   testWidgets('Onboarding displays 4 slides and navigates into Home Dashboard', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     final raw = File('assets/data/nexaryx_bundle.json').readAsStringSync();
     final bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     final repo = ProgressRepository();
@@ -48,6 +50,7 @@ void main() {
 
   testWidgets('Dashboard, Theme Studio, Library, Lesson Details, and Guides work cleanly', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     final raw = File('assets/data/nexaryx_bundle.json').readAsStringSync();
     final bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     final repo = ProgressRepository();

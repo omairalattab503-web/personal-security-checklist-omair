@@ -7,7 +7,7 @@
     "component": {
       "type": "application",
       "name": "CYBERELLE",
-      "version": "1.0.46",
+      "version": "1.0.53",
       "description": "Direct dependencies extracted from mobile/pubspec.yaml (transitive pubspec.lock resolution occurs inside CI)"
     }
   },
@@ -56,6 +56,19 @@
       "name": "crypto",
       "version": "3.0.6",
       "purl": "pkg:pub/crypto@3.0.6",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "cyberelle:dependencyGroup",
+          "value": "runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "2.7.0",
+      "purl": "pkg:pub/cryptography@2.7.0",
       "scope": "required",
       "properties": [
         {
