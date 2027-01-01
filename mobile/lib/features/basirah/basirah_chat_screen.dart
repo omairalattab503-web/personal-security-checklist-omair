@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
@@ -538,8 +539,8 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                           Container(
                             width: 6.5,
                             height: 6.5,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF34D399),
+                            decoration: BoxDecoration(
+                              color: p.essential,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -977,7 +978,7 @@ class _MessageBubble extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: p.brandGradient,
+                  colors: [p.gold, p.goldDeep],
                 ),
                 borderRadius: const BorderRadiusDirectional.only(
                   topStart: Radius.circular(18),
@@ -991,8 +992,8 @@ class _MessageBubble extends StatelessWidget {
                 children: [
                   Text(
                     message.text,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: CyberelleSurfaceTokens.of(context).onPrimary,
                       fontSize: 14.2,
                       height: 1.5,
                     ),
@@ -1001,7 +1002,7 @@ class _MessageBubble extends StatelessWidget {
                   Text(
                     timestamp,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: CyberelleSurfaceTokens.of(context).onPrimary.withValues(alpha: 0.78),
                       fontSize: 10,
                     ),
                   ),

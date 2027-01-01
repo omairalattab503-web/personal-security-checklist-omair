@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/nexaryx_logo.dart';
@@ -75,6 +76,7 @@ class _CyberShieldWidgetState extends State<CyberShieldWidget>
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final isDark = p.brightness == Brightness.dark;
     final isSuccess = widget.state == BiometricAuthState.success;
     final isError = widget.state == BiometricAuthState.failed ||
@@ -83,10 +85,10 @@ class _CyberShieldWidgetState extends State<CyberShieldWidget>
     final isScanning = widget.state == BiometricAuthState.scanning;
 
     final ringColors = isSuccess
-        ? [p.essential, const Color(0xFF34D399), const Color(0xFF6EE7B7)]
+        ? [p.essential, Color.lerp(p.essential, Colors.white, 0.25) ?? p.essential, Color.lerp(p.essential, Colors.white, 0.45) ?? p.essential]
         : isError
-            ? [p.advanced, const Color(0xFFFB7185), p.optional]
-            : p.brandGradient;
+            ? [p.advanced, Color.lerp(p.advanced, Colors.white, 0.2) ?? p.advanced, p.optional]
+            : t.shieldOuterGradient;
 
     final glowColor = isSuccess
         ? p.essential
@@ -151,9 +153,7 @@ class _CyberShieldWidgetState extends State<CyberShieldWidget>
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: isDark
-                        ? [const Color(0xFF281641), const Color(0xFF170B2A)]
-                        : [Colors.white, const Color(0xFFF6EEFF)],
+                    colors: [t.shieldMedallionStart, t.shieldMedallionEnd],
                   ),
                   border: Border.all(
                     color: glowColor.withValues(alpha: isSuccess ? 0.72 : 0.35),

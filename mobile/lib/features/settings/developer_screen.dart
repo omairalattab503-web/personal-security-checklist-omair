@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
@@ -421,6 +422,7 @@ class _ServiceCategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final isDark = p.brightness == Brightness.dark;
     final isPrimary = category.isPrimary;
     final accent = category.gradientColors.first;
@@ -436,15 +438,7 @@ class _ServiceCategoryCard extends StatelessWidget {
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: isDark
-                    ? [
-                        p.panel,
-                        const Color(0xFF28133D),
-                      ]
-                    : [
-                        p.panel,
-                        const Color(0xFFFFF1F8),
-                      ],
+                colors: [t.cardAccentEnd, t.cardAccentStart],
               )
             : null,
         color: isPrimary ? null : p.panel,
@@ -803,7 +797,7 @@ class _ContactSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final isDark = p.brightness == Brightness.dark;
+    final t = CyberelleSurfaceTokens.of(context);
 
     final channels = [
       _ContactChannel(
@@ -849,9 +843,7 @@ class _ContactSectionCard extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: isDark
-            ? [const Color(0xFF211235), p.panel]
-            : [const Color(0xFFFFF4FA), p.panel],
+        colors: [t.cardAccentStart, t.cardAccentEnd],
       ),
       borderColor: p.stroke,
       child: Column(

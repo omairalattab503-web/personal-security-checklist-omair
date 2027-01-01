@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -31,22 +32,25 @@ class BasirahActivationCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final p = NexaryxPalette.of(context);
+        final t = CyberelleSurfaceTokens.of(context);
         final s = basirahController.appController.strings;
         final isReady = basirahController.isReady;
         final model = basirahController.selectedModel;
 
         if (isReady && model != null) {
+          final heroColors = [p.goldDeep, p.gold, p.goldBright];
+          final onHero = ThemeContrast.bestOnColor(p.gold);
+          final onHeroChipBg = ThemeContrast.relativeLuminance(onHero) > 0.5
+              ? Colors.black.withValues(alpha: 0.24)
+              : Colors.white.withValues(alpha: 0.45);
+          final onHeroBorder = onHero.withValues(alpha: 0.30);
           return ScaleTap(
             onTap: onOpenChat,
             child: NexaryxCard(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  p.goldDeep,
-                  p.gold,
-                  p.goldBright,
-                ],
+                colors: heroColors,
               ),
               borderColor: Colors.transparent,
               padding: const EdgeInsets.all(18),
@@ -60,15 +64,13 @@ class BasirahActivationCard extends StatelessWidget {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
+                          color: onHero.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.35),
-                          ),
+                          border: Border.all(color: onHeroBorder),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.auto_awesome_rounded,
-                          color: Colors.white,
+                          color: onHero,
                           size: 25,
                         ),
                       ),
@@ -86,7 +88,7 @@ class BasirahActivationCard extends StatelessWidget {
                                   s.basirahTitle,
                                   style: TextStyle(
                                     fontFamily: NexaryxTheme.displayFontOf(context),
-                                    color: Colors.white,
+                                    color: onHero,
                                     fontWeight: FontWeight.w800,
                                     fontSize: 18,
                                   ),
@@ -97,7 +99,7 @@ class BasirahActivationCard extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.24),
+                                    color: onHeroChipBg,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Row(
@@ -106,16 +108,16 @@ class BasirahActivationCard extends StatelessWidget {
                                       Container(
                                         width: 7,
                                         height: 7,
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF34D399),
+                                        decoration: BoxDecoration(
+                                          color: p.essential,
                                           shape: BoxShape.circle,
                                         ),
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
                                         s.basirahOnlineLabel,
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: onHero,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -129,7 +131,7 @@ class BasirahActivationCard extends StatelessWidget {
                             Text(
                               s.basirahCardSubtitle,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.92),
+                                color: onHero.withValues(alpha: 0.92),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -143,7 +145,7 @@ class BasirahActivationCard extends StatelessWidget {
                   Text(
                     s.basirahTagline,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: onHero.withValues(alpha: 0.9),
                       fontSize: 12.5,
                       height: 1.5,
                     ),
@@ -158,19 +160,17 @@ class BasirahActivationCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
+                          color: onHero.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.28),
-                          ),
+                          border: Border.all(color: onHeroBorder),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.memory_rounded,
                               size: 13.5,
-                              color: Colors.white,
+                              color: onHero,
                             ),
                             const SizedBox(width: 5),
                             ConstrainedBox(
@@ -179,8 +179,8 @@ class BasirahActivationCard extends StatelessWidget {
                                 model.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: onHero,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -191,8 +191,8 @@ class BasirahActivationCard extends StatelessWidget {
                       ),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: p.goldDeep,
+                          backgroundColor: p.panel,
+                          foregroundColor: p.gold,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
@@ -220,7 +220,7 @@ class BasirahActivationCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: p.softGradient,
+              colors: [t.cardAccentStart, t.cardAccentEnd],
             ),
             borderColor: p.stroke,
             padding: const EdgeInsets.all(16),

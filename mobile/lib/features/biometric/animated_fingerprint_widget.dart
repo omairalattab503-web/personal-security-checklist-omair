@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import 'biometric_auth_controller.dart';
@@ -65,7 +66,7 @@ class _AnimatedFingerprintWidgetState extends State<AnimatedFingerprintWidget>
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final isDark = p.brightness == Brightness.dark;
+    final t = CyberelleSurfaceTokens.of(context);
     final scanning = widget.state == BiometricAuthState.scanning;
     final failed = widget.state == BiometricAuthState.failed;
     final iconData = widget.kind == BiometricKind.face
@@ -74,7 +75,7 @@ class _AnimatedFingerprintWidgetState extends State<AnimatedFingerprintWidget>
 
     final borderColors = failed
         ? [p.advanced, p.optional]
-        : p.brandGradient;
+        : t.shieldOuterGradient;
 
     return Semantics(
       button: true,
@@ -116,7 +117,7 @@ class _AnimatedFingerprintWidgetState extends State<AnimatedFingerprintWidget>
             ),
             child: ClipOval(
               child: Container(
-                color: isDark ? const Color(0xFF1F1033) : Colors.white,
+                color: p.panel,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -137,7 +138,7 @@ class _AnimatedFingerprintWidgetState extends State<AnimatedFingerprintWidget>
                               height: 3,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
-                                gradient: LinearGradient(colors: p.brandGradient),
+                                gradient: LinearGradient(colors: t.shieldOuterGradient),
                                 boxShadow: [
                                   BoxShadow(
                                     color: p.gold.withValues(alpha: 0.7),

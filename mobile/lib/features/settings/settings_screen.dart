@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/theme/cyberelle_theme_models.dart';
+import '../../core/theme/cyberelle_theme_registry.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
@@ -22,6 +24,7 @@ import '../gamification/gamification_models.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'developer_screen.dart';
 import 'theme_studio.dart';
+import 'theme_studio_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -799,7 +802,102 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ThemeSkinGrid(controller: controller),
+                  Builder(
+                    builder: (context) {
+                      final activeDef =
+                          CyberelleThemeRegistry.byId(controller.themeId);
+                      final activeTokens = CyberelleSurfaceTokens.of(context);
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              activeTokens.screenBackdropStart,
+                              activeTokens.screenBackdropEnd,
+                            ],
+                          ),
+                          border: Border.all(color: p.stroke),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                for (final sw in activeDef.previewSwatches) ...[
+                                  Container(
+                                    width: 16,
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      color: sw,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: p.panel,
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                ],
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: p.panel,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: p.line),
+                                  ),
+                                  child: Text(
+                                    '${activeDef.isLight ? s.themeFilterLight : s.themeFilterDark} · ${s.themeCollectionName(activeDef.collection)}',
+                                    style: TextStyle(
+                                      color: p.gold,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              activeDef.name(controller.isAr),
+                              style: TextStyle(
+                                fontFamily: NexaryxTheme.displayFontOf(context),
+                                color: p.text,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              activeDef.tagline(controller.isAr),
+                              style: TextStyle(color: p.sub, fontSize: 12),
+                            ),
+                            const SizedBox(height: 12),
+                            NexaryxGradientButton(
+                              label: s.themeStudioExploreCta,
+                              icon: Icons.palette_rounded,
+                              expanded: true,
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  FadeSlideRoute<void>(
+                                    builder: (_) => ThemeStudioScreen(
+                                      controller: controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 20),
                   Row(
                     children: [
@@ -824,6 +922,13 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   FontStyleGrid(controller: controller),
+                  if (!controller.isAr) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      s.fontEnglishPairingNote,
+                      style: TextStyle(color: p.sub, fontSize: 11.5, height: 1.4),
+                    ),
+                  ],
                 ],
               ),
             ),

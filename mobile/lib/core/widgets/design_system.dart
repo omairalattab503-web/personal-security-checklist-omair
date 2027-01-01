@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/cyberelle_theme_models.dart';
 import '../theme/nexaryx_colors.dart';
 import '../theme/nexaryx_theme.dart';
 import 'animated_ui.dart';
@@ -29,12 +30,18 @@ class NexaryxGradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final disabled = onPressed == null || loading;
     final colors = success
-        ? [p.essential, const Color(0xFF34D399)]
+        ? [p.essential, p.essential]
         : disabled
             ? [p.track, p.track]
             : [p.goldBright, p.gold, p.goldDeep];
+    final fg = success
+        ? t.onSuccess
+        : disabled
+            ? p.sub
+            : ThemeContrast.bestOnColor(p.gold, light: Colors.white, dark: t.onPrimary);
 
     final content = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -62,20 +69,20 @@ class NexaryxGradientButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (loading) ...[
-            const SizedBox(
+            SizedBox(
               width: 17,
               height: 17,
               child: CircularProgressIndicator(
                 strokeWidth: 2.2,
-                color: Colors.white,
+                color: fg,
               ),
             ),
             const SizedBox(width: 8),
           ] else if (success) ...[
-            const Icon(Icons.check_rounded, size: 19, color: Colors.white),
+            Icon(Icons.check_rounded, size: 19, color: fg),
             const SizedBox(width: 7),
           ] else if (icon != null) ...[
-            Icon(icon, size: 18, color: disabled ? p.sub : Colors.white),
+            Icon(icon, size: 18, color: fg),
             const SizedBox(width: 7),
           ],
           Flexible(
@@ -85,7 +92,7 @@ class NexaryxGradientButton extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: NexaryxTheme.labelFontOf(context),
-                color: disabled ? p.sub : Colors.white,
+                color: fg,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),

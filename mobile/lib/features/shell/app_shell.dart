@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -707,10 +708,12 @@ class _FloatingGlassDock extends StatelessWidget {
   }
 
   Widget _buildItem(BuildContext context, NexaryxPalette p, int i) {
+    final t = CyberelleSurfaceTokens.of(context);
     final selected = selectedIndex == i;
     final isCenter = centerEmphasisIndex == i;
 
     if (isCenter) {
+      final centerFg = selected ? t.dockActiveForeground : p.gold;
       return AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
@@ -731,7 +734,7 @@ class _FloatingGlassDock extends StatelessWidget {
               child: Icon(
                 selected ? items[i].$2 : items[i].$1,
                 size: 22,
-                color: selected ? Colors.white : p.gold,
+                color: centerFg,
               ),
             ),
             const SizedBox(height: 1),
@@ -745,7 +748,7 @@ class _FloatingGlassDock extends StatelessWidget {
                   fontFamily: NexaryxTheme.labelFontOf(context),
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
-                  color: selected ? Colors.white : p.gold,
+                  color: centerFg,
                   height: 1.15,
                 ),
               ),

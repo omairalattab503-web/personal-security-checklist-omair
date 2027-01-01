@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/cyberelle_theme_models.dart';
 import '../theme/nexaryx_colors.dart';
 
 /// Reusable pill-shaped animated toggle switch matching the NEXARYX
@@ -28,12 +29,6 @@ class CustomToggleSwitch extends StatefulWidget {
 }
 
 class _CustomToggleSwitchState extends State<CustomToggleSwitch> {
-  static const _activeGradient = [
-    Color(0xFFD62976),
-    Color(0xFF962FBF),
-    Color(0xFF4F5BD5),
-  ];
-
   bool _pressed = false;
 
   bool get _enabled => widget.onChanged != null;
@@ -54,14 +49,15 @@ class _CustomToggleSwitchState extends State<CustomToggleSwitch> {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final isDark = p.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final animDuration = reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
     final pressDuration = reducedMotion ? Duration.zero : const Duration(milliseconds: 120);
 
     final thumbSize = (widget.height - 6).clamp(12.0, widget.height);
-    final offTrack = isDark ? const Color(0xFF2E2244) : const Color(0xFFE7DDF5);
-    final offBorder = isDark ? const Color(0xFF4B376B) : const Color(0xFFD4C5EC);
+    final offTrack = t.toggleOffTrack;
+    final offBorder = t.toggleOffBorder;
 
     final pill = AnimatedScale(
       scale: _pressed ? 0.92 : 1.0,
@@ -76,10 +72,10 @@ class _CustomToggleSwitchState extends State<CustomToggleSwitch> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(widget.height / 2),
           gradient: widget.value
-              ? const LinearGradient(
+              ? LinearGradient(
                   begin: Alignment.bottomLeft,
                   end: Alignment.topRight,
-                  colors: _activeGradient,
+                  colors: t.toggleActiveGradient,
                 )
               : null,
           color: widget.value ? null : offTrack,
@@ -90,7 +86,7 @@ class _CustomToggleSwitchState extends State<CustomToggleSwitch> {
           boxShadow: widget.value && _enabled
               ? [
                   BoxShadow(
-                    color: const Color(0xFFD62976).withValues(alpha: isDark ? 0.38 : 0.28),
+                    color: t.toggleGlow.withValues(alpha: isDark ? 0.38 : 0.28),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),

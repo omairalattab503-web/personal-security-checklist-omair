@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -133,6 +134,7 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final isDark = p.brightness == Brightness.dark;
     final s = widget.controller.strings;
 
@@ -148,9 +150,7 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [const Color(0xFF120822), const Color(0xFF201038)]
-                    : [const Color(0xFFFFF9FC), const Color(0xFFF3E8FF)],
+                colors: [t.screenBackdropStart, t.screenBackdropEnd],
               ),
             ),
             child: SafeArea(

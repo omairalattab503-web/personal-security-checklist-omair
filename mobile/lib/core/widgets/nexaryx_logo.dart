@@ -253,9 +253,16 @@ class _ShieldFingerprintPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ShieldFingerprintPainter oldDelegate) {
-    return oldDelegate.monochrome != monochrome ||
+    if (oldDelegate.monochrome != monochrome ||
         oldDelegate.monochromeColor != monochromeColor ||
         oldDelegate.isDarkSurface != isDarkSurface ||
-        oldDelegate.isSplash != isSplash;
+        oldDelegate.isSplash != isSplash ||
+        oldDelegate.gradientColors.length != gradientColors.length) {
+      return true;
+    }
+    for (var i = 0; i < gradientColors.length; i++) {
+      if (oldDelegate.gradientColors[i] != gradientColors[i]) return true;
+    }
+    return false;
   }
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/cyberelle_theme_models.dart';
 import '../theme/nexaryx_colors.dart';
 import '../theme/nexaryx_theme.dart';
 
@@ -21,6 +22,7 @@ class RadialProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final clamped = percent.clamp(0, 100);
     return Semantics(
       label: '$clamped%',
@@ -38,7 +40,7 @@ class RadialProgress extends StatelessWidget {
                 painter: _RadialPainter(
                   progress: value,
                   trackColor: p.track,
-                  gradientColors: p.brandGradient,
+                  gradientColors: t.shieldOuterGradient,
                   progressHighlight: p.gold,
                   strokeWidth: strokeWidth,
                 ),
@@ -144,8 +146,15 @@ class _RadialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RadialPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
+    if (oldDelegate.progress != progress ||
         oldDelegate.trackColor != trackColor ||
-        oldDelegate.progressHighlight != progressHighlight;
+        oldDelegate.progressHighlight != progressHighlight ||
+        oldDelegate.gradientColors.length != gradientColors.length) {
+      return true;
+    }
+    for (var i = 0; i < gradientColors.length; i++) {
+      if (oldDelegate.gradientColors[i] != gradientColors[i]) return true;
+    }
+    return false;
   }
 }

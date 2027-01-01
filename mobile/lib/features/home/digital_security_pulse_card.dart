@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -24,6 +25,7 @@ class DigitalSecurityPulseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final t = CyberelleSurfaceTokens.of(context);
     final s = controller.strings;
     final stats = controller.overallStats;
     final nextStep = controller.nextRecommendedStep;
@@ -41,9 +43,7 @@ class DigitalSecurityPulseCard extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: p.brightness == Brightness.dark
-            ? [const Color(0xFF211235), p.panel]
-            : [const Color(0xFFFFF5FA), p.panel],
+        colors: [t.cardAccentStart, t.cardAccentEnd],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +53,7 @@ class DigitalSecurityPulseCard extends StatelessWidget {
             children: [
               GradientMedallion(
                 icon: Icons.monitor_heart_rounded,
-                colors: p.brandGradient,
+                colors: t.shieldOuterGradient,
                 size: 40,
                 iconSize: 20,
                 radius: 12,

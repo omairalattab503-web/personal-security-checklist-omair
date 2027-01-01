@@ -1,95 +1,232 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/cyberelle_theme_models.dart';
+import '../../core/theme/cyberelle_theme_registry.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../state/app_controller.dart';
+import 'theme_studio_screen.dart';
 
-/// Shows the sleek Theme & Typography Studio bottom sheet from anywhere.
+/// Shows the sleek Theme & Typography Studio quick bottom sheet from anywhere.
+///
+/// Enforces **strict preview isolation**: tapping a theme card previews it
+/// locally inside the modal; nothing is committed or persisted until the user
+/// explicitly taps **Apply Theme**. Tapping **Revert** or dismissing the sheet
+/// leaves the active theme untouched.
 Future<void> showThemeStudioSheet(BuildContext context, AppController controller) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (ctx) {
-      return ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final s = controller.strings;
-          final p = NexaryxPalette.of(context);
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      GradientMedallion(
-                        icon: Icons.palette_rounded,
-                        colors: [p.gold, p.accentSecondary],
-                        size: 40,
-                        iconSize: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(s.themeStudioTitle, style: Theme.of(context).textTheme.titleLarge),
-                            Text(s.themeStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  ThemeSkinGrid(controller: controller),
-                  const SizedBox(height: 22),
-                  Row(
-                    children: [
-                      GradientMedallion(
-                        icon: Icons.text_fields_rounded,
-                        colors: [p.accentSecondary, p.info],
-                        size: 36,
-                        iconSize: 19,
-                        radius: 11,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(s.fontStudioTitle, style: Theme.of(context).textTheme.titleMedium),
-                            Text(s.fontStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  FontStyleGrid(controller: controller),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    },
+    builder: (ctx) => _ThemeStudioSheetBody(controller: controller),
   );
 }
 
-/// Interactive 2x2 visual grid displaying all 4 designer skins with live previews.
+class _ThemeStudioSheetBody extends StatefulWidget {
+  const _ThemeStudioSheetBody({required this.controller});
+  final AppController controller;
+
+  @override
+  State<_ThemeStudioSheetBody> createState() => _ThemeStudioSheetBodyState();
+}
+
+class _ThemeStudioSheetBodyState extends State<_ThemeStudioSheetBody> {
+  late CyberelleThemeId _previewThemeId;
+
+  @override
+  void initState() {
+    super.initState();
+    _previewThemeId = widget.controller.themeController.themeId;
+  }
+
+  bool get _hasPendingChange =>
+      _previewThemeId != widget.controller.themeController.themeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final tc = widget.controller.themeController;
+    return ListenableBuilder(
+      listenable: tc,
+      builder: (context, _) {
+        final s = widget.controller.strings;
+        final p = NexaryxPalette.of(context);
+        final previewDef = CyberelleThemeRegistry.byId(_previewThemeId);
+        final previewData = tc.themeDataFor(_previewThemeId);
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    GradientMedallion(
+                      icon: Icons.palette_rounded,
+                      colors: [p.gold, p.accentSecondary],
+                      size: 40,
+                      iconSize: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.themeStudioTitle, style: Theme.of(context).textTheme.titleLarge),
+                          Text(s.themeStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                // Isolated live preview stage inside the quick sheet
+                Theme(
+                  data: previewData,
+                  child: ThemePreviewStage(
+                    definition: previewDef,
+                    isActive: !_hasPendingChange,
+                    isAr: tc.isAr,
+                    strings: s,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // 4 CYBERELLE Originals quick grid (isolated preview selection)
+                ThemeSkinGrid(
+                  controller: widget.controller,
+                  previewThemeId: _previewThemeId,
+                  onSelectPreview: (id) => setState(() => _previewThemeId = id),
+                ),
+                const SizedBox(height: 12),
+
+                // Explicit Apply & Revert row
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const ValueKey('sheet-theme-revert-btn'),
+                        onPressed: _hasPendingChange
+                            ? () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _previewThemeId = tc.themeId);
+                              }
+                            : null,
+                        child: Text(
+                          s.themeRevertBtn,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton.icon(
+                        key: const ValueKey('sheet-theme-apply-btn'),
+                        onPressed: _hasPendingChange
+                            ? () async {
+                                HapticFeedback.mediumImpact();
+                                await tc.setThemeId(_previewThemeId);
+                              }
+                            : null,
+                        icon: const Icon(Icons.check_rounded, size: 17),
+                        label: Text(
+                          _hasPendingChange
+                              ? s.themeApplyBtn
+                              : s.themePreviewActiveBadge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+
+                // Launch full 20-theme studio
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      final nav = Navigator.of(context);
+                      nav.pop();
+                      nav.push(
+                        FadeSlideRoute<void>(
+                          builder: (_) => ThemeStudioScreen(
+                            controller: widget.controller,
+                            initialPreviewThemeId: _previewThemeId,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.grid_view_rounded, size: 18),
+                    label: Text(
+                      s.themeStudioExploreCta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Row(
+                  children: [
+                    GradientMedallion(
+                      icon: Icons.text_fields_rounded,
+                      colors: [p.accentSecondary, p.info],
+                      size: 36,
+                      iconSize: 19,
+                      radius: 11,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.fontStudioTitle, style: Theme.of(context).textTheme.titleMedium),
+                          Text(s.fontStudioSubtitle, style: TextStyle(color: p.sub, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FontStyleGrid(controller: widget.controller),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Interactive 2x2 visual grid displaying the 4 preserved CYBERELLE Originals.
+///
+/// When [onSelectPreview] is supplied, tapping selects strictly in local
+/// preview mode without mutating persisted state.
 class ThemeSkinGrid extends StatelessWidget {
-  const ThemeSkinGrid({super.key, required this.controller});
+  const ThemeSkinGrid({
+    super.key,
+    required this.controller,
+    this.previewThemeId,
+    this.onSelectPreview,
+  });
 
   final AppController controller;
+  final CyberelleThemeId? previewThemeId;
+  final ValueChanged<CyberelleThemeId>? onSelectPreview;
 
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
     final ts = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
+    final activeId = controller.themeController.themeId;
+    final selectedId = previewThemeId ?? activeId;
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -102,14 +239,20 @@ class ThemeSkinGrid extends StatelessWidget {
       ),
       itemBuilder: (_, index) {
         final skin = NexaryxSkin.values[index];
+        final id = CyberelleThemeRegistry.fromSkin(skin);
         return _SkinCard(
           skin: skin,
           name: s.skinName(skin.name),
           tagline: s.skinTagline(skin.name),
-          selected: controller.skin == skin,
+          selected: selectedId == id,
+          isActive: activeId == id,
           onTap: () {
             HapticFeedback.selectionClick();
-            controller.setSkin(skin);
+            if (onSelectPreview != null) {
+              onSelectPreview!(id);
+            } else {
+              controller.setSkin(skin);
+            }
           },
         );
       },
@@ -257,6 +400,7 @@ class _SkinCard extends StatelessWidget {
     required this.name,
     required this.tagline,
     required this.selected,
+    required this.isActive,
     required this.onTap,
   });
 
@@ -264,6 +408,7 @@ class _SkinCard extends StatelessWidget {
   final String name;
   final String tagline;
   final bool selected;
+  final bool isActive;
   final VoidCallback onTap;
 
   @override
@@ -308,11 +453,8 @@ class _SkinCard extends StatelessWidget {
                 const SizedBox(width: 5),
                 _Dot(preview.glowB),
                 const Spacer(),
-                AnimatedScale(
-                  scale: selected ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutBack,
-                  child: Container(
+                if (isActive)
+                  Container(
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
@@ -320,8 +462,9 @@ class _SkinCard extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.check_rounded, size: 14, color: preview.onGold),
-                  ),
-                ),
+                  )
+                else if (selected)
+                  Icon(Icons.visibility_rounded, size: 18, color: preview.gold),
               ],
             ),
             const Spacer(),
