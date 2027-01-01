@@ -268,67 +268,6 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 1b. Adaptive Educational Visual Intro (awareness artwork only — never claims live device safety)
-              Builder(
-                builder: (context) {
-                  final protArt = VisualPresentationResolver.resolve(
-                    themeId: widget.controller.themeId,
-                    placement: ArtworkPlacement.protectionIntro,
-                  );
-                  return NexaryxCard(
-                    padding: const EdgeInsets.all(12),
-                    borderColor: p.line,
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 68,
-                          child: PortraitFocalFrame(
-                            artwork: protArt,
-                            borderRadius: 14,
-                            padding: protArt.family == ArtworkFamily.neutral
-                                ? const EdgeInsets.all(8)
-                                : EdgeInsets.zero,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.adaptiveProtectionIntroTitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: NexaryxTheme.displayFontOf(context),
-                                  fontSize: 13.6,
-                                  fontWeight: FontWeight.w800,
-                                  color: p.text,
-                                  height: 1.3,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                s.adaptiveProtectionIntroSubtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: NexaryxTheme.bodyFontOf(context),
-                                  fontSize: 11.4,
-                                  color: p.sub,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 14),
-
               // 2. Primary Phase 3 Actions: Cyber SOS + Digital Safety Checklist
               StaggeredEntrance(
                 index: 1,
@@ -387,6 +326,67 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                   badgeColor: p.essential,
                   onTap: widget.onOpenLinkCheck ?? widget.onOpenBasirahTab,
                 ),
+              ),
+              const SizedBox(height: 12),
+
+              // Adaptive Educational Visual Intro (awareness artwork only — never claims live device safety)
+              Builder(
+                builder: (context) {
+                  final protArt = VisualPresentationResolver.resolve(
+                    themeId: widget.controller.themeId,
+                    placement: ArtworkPlacement.protectionIntro,
+                  );
+                  return NexaryxCard(
+                    padding: const EdgeInsets.all(12),
+                    borderColor: p.line,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 68,
+                          child: PortraitFocalFrame(
+                            artwork: protArt,
+                            borderRadius: 14,
+                            padding: protArt.family == ArtworkFamily.neutral
+                                ? const EdgeInsets.all(8)
+                                : EdgeInsets.zero,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.adaptiveProtectionIntroTitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: NexaryxTheme.displayFontOf(context),
+                                  fontSize: 13.6,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.text,
+                                  height: 1.3,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                s.adaptiveProtectionIntroSubtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: NexaryxTheme.bodyFontOf(context),
+                                  fontSize: 11.4,
+                                  color: p.sub,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
 
               // Phase 5 Cyber Threat Radar entry inside Protection Center

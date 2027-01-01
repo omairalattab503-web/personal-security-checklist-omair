@@ -34,7 +34,7 @@ class OnboardingAvatarStep extends StatelessWidget {
           Center(
             child: CyberelleAvatarBadge(
               avatarPresetId: selectedAvatarId,
-              radius: 40,
+              radius: 34,
             ),
           ),
           const SizedBox(height: 14),
@@ -91,7 +91,7 @@ class OnboardingAvatarStep extends StatelessWidget {
                                   : const Duration(milliseconds: 190),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 12,
+                                vertical: 10,
                               ),
                               decoration: BoxDecoration(
                                 color: p.panel,

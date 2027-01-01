@@ -406,32 +406,35 @@ class _WelcomeLanguageStep extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Segmented Language Picker (instant AR / EN)
+          // Segmented Language Picker (instant AR / EN, scales cleanly on 320px @ 1.4x)
           Center(
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: p.panel,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: p.line),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _LangSegment(
-                    key: const ValueKey('ob-seg-ar'),
-                    label: 'العربية',
-                    selected: controller.isAr,
-                    onTap: () => controller.setLanguage(true),
-                  ),
-                  const SizedBox(width: 4),
-                  _LangSegment(
-                    key: const ValueKey('ob-seg-en'),
-                    label: 'English',
-                    selected: !controller.isAr,
-                    onTap: () => controller.setLanguage(false),
-                  ),
-                ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: p.panel,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: p.line),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _LangSegment(
+                      key: const ValueKey('ob-seg-ar'),
+                      label: 'العربية',
+                      selected: controller.isAr,
+                      onTap: () => controller.setLanguage(true),
+                    ),
+                    const SizedBox(width: 4),
+                    _LangSegment(
+                      key: const ValueKey('ob-seg-en'),
+                      label: 'English',
+                      selected: !controller.isAr,
+                      onTap: () => controller.setLanguage(false),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -470,7 +473,7 @@ class _LangSegment extends StatelessWidget {
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
               color: selected ? p.gold : Colors.transparent,

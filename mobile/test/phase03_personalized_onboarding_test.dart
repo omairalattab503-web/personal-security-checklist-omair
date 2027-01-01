@@ -344,10 +344,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('ob-avatar-guardian_shield')));
       await tester.pumpAndSettle();
       expect(c.avatarPresetId, 'guardian_shield');
-      await tester.tap(find.byKey(const ValueKey('ob-avatar-skip')));
+      final skipAvatar = find.byKey(const ValueKey('ob-avatar-skip'));
+      await tester.ensureVisible(skipAvatar);
+      await tester.pumpAndSettle();
+      await tester.tap(skipAvatar);
       await tester.pumpAndSettle();
       expect(c.avatarPresetId, isNull);
-      await tester.tap(find.byKey(const ValueKey('ob-avatar-cyber_orbit')));
+      final orbitAvatar = find.byKey(const ValueKey('ob-avatar-cyber_orbit'));
+      await tester.ensureVisible(orbitAvatar);
+      await tester.pumpAndSettle();
+      await tester.tap(orbitAvatar);
       await tester.pumpAndSettle();
       expect(c.avatarPresetId, 'cyber_orbit');
       await tester.tap(find.byKey(const ValueKey('ob-next-btn')));
@@ -423,7 +429,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('ob-launch-btn')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(CyberGuardianScreen), findsOneWidget);
     });
 
