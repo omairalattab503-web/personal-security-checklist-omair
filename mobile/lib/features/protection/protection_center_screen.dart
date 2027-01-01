@@ -180,7 +180,7 @@ class ProtectionCenterScreen extends StatelessWidget {
               title: s.protectionGuidanceTitle,
               subtitle:
                   '${s.protectionGuidanceSubtitle} (${controller.bundle.articles.length} · ${controller.stories.length})',
-              onTap: () => onOpenLearningSubTab(2),
+              onTap: () => onOpenLearningSubTab(3),
             ),
           ),
           const SizedBox(height: 10),

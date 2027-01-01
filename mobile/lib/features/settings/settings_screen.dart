@@ -16,6 +16,8 @@ import '../basirah/basirah_controller.dart';
 import '../basirah/basirah_settings_screen.dart';
 import '../basirah/basirah_status_helper.dart';
 import '../biometric/biometric_auth_controller.dart';
+import '../gamification/gamification_controller.dart';
+import '../gamification/gamification_models.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'developer_screen.dart';
 import 'theme_studio.dart';
@@ -27,6 +29,8 @@ class SettingsScreen extends StatelessWidget {
     this.updateController,
     this.biometricGateway,
     this.basirahController,
+    this.gamificationController,
+    this.onOpenAchievementsXp,
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
@@ -37,6 +41,8 @@ class SettingsScreen extends StatelessWidget {
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final GamificationController? gamificationController;
+  final VoidCallback? onOpenAchievementsXp;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
@@ -441,13 +447,93 @@ class SettingsScreen extends StatelessWidget {
                     _StatPill(value: '$bookmarkCount', label: s.statSaved, color: p.gold),
                   ],
                 ),
+                if (gamificationController != null)
+                  ListenableBuilder(
+                    listenable: gamificationController!,
+                    builder: (context, _) {
+                      final gc = gamificationController!;
+                      final lvl = gc.userLevel;
+                      final lp = gc.learningProgress;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: onOpenAchievementsXp,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: p.surface.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: p.line),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(lvl.current.icon, size: 17, color: p.gold),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        '${s.levelLabel(lvl.current.level)} · ${lvl.current.title(controller.isAr)}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${lvl.totalXp} XP',
+                                      style: TextStyle(
+                                        color: p.gold,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: lvl.progress,
+                                    minHeight: 5,
+                                    color: p.gold,
+                                    backgroundColor: p.track,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${s.journeyPathwaysCompleted(lp.completedPathways, lp.pathways.length)} · ${gc.unlockedBadgesCount}/${AchievementCatalog.all.length} ${s.badgesSectionTitle}',
+                                  style: TextStyle(color: p.sub, fontSize: 11.2, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
           ),
           const SizedBox(height: 16),
 
           // Achievements Showcase
-          Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
+              ),
+              if (onOpenAchievementsXp != null)
+                TextButton(
+                  onPressed: onOpenAchievementsXp,
+                  child: Text(
+                    s.viewAllAchievements,
+                    style: TextStyle(color: p.gold, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(18),

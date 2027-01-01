@@ -19,6 +19,10 @@ import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
 import '../checklists/lesson_detail_screen.dart';
 import '../checklists/section_detail_screen.dart';
+import '../gamification/achievements_xp_screen.dart';
+import '../gamification/daily_challenge_screen.dart';
+import '../gamification/gamification_celebration_dialog.dart';
+import '../gamification/gamification_controller.dart';
 import '../home/home_screen.dart';
 import '../learning/learning_hub_screen.dart';
 import '../protection/protection_center_screen.dart';
@@ -32,6 +36,7 @@ class AppShell extends StatefulWidget {
     this.updateController,
     this.biometricGateway,
     this.basirahController,
+    this.gamificationController,
     this.relockGraceDuration = const Duration(seconds: 30),
   });
 
@@ -39,6 +44,7 @@ class AppShell extends StatefulWidget {
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final GamificationController? gamificationController;
   final Duration relockGraceDuration;
 
   @override
@@ -52,6 +58,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   DateTime? _pausedAt;
   bool _locked = false;
   BasirahController? _ownedBasirahController;
+  GamificationController? _ownedGamificationController;
 
   BasirahController get _effectiveBasirahController {
     if (widget.basirahController != null) return widget.basirahController!;
@@ -61,11 +68,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  GamificationController get _effectiveGamificationController {
+    if (widget.gamificationController != null) return widget.gamificationController!;
+    return _ownedGamificationController ??= GamificationController(
+      appController: widget.controller,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.updateController?.addListener(_onUpdateChanged);
+    _effectiveGamificationController.addListener(_onGamificationChanged);
   }
 
   @override
@@ -75,16 +90,37 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       oldWidget.updateController?.removeListener(_onUpdateChanged);
       widget.updateController?.addListener(_onUpdateChanged);
     }
+    if (oldWidget.gamificationController != widget.gamificationController) {
+      (oldWidget.gamificationController ?? _ownedGamificationController)
+          ?.removeListener(_onGamificationChanged);
+      _effectiveGamificationController.addListener(_onGamificationChanged);
+    }
   }
 
   @override
   void dispose() {
     widget.updateController?.removeListener(_onUpdateChanged);
+    _effectiveGamificationController.removeListener(_onGamificationChanged);
     WidgetsBinding.instance.removeObserver(this);
     _ownedBasirahController?.dispose();
+    _ownedGamificationController?.dispose();
     _learningSubTab.dispose();
     _confetti.dispose();
     super.dispose();
+  }
+
+  void _onGamificationChanged() {
+    final event = _effectiveGamificationController.consumeCelebration();
+    if (event == null || !event.hasCelebration || !mounted) return;
+    _confetti.burst();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showGamificationCelebration(
+        context: context,
+        event: event,
+        strings: widget.controller.strings,
+      );
+    });
   }
 
   @override
@@ -136,8 +172,30 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _openLearningSubTab(int subIndex) {
-    _learningSubTab.value = subIndex.clamp(0, 2);
+    _learningSubTab.value = subIndex.clamp(0, 3);
     _selectTab(1);
+  }
+
+  void _openDailyChallenge() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => DailyChallengeScreen(
+          appController: widget.controller,
+          gamificationController: _effectiveGamificationController,
+        ),
+      ),
+    );
+  }
+
+  void _openAchievementsXp() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => AchievementsXpScreen(
+          appController: widget.controller,
+          gamificationController: _effectiveGamificationController,
+        ),
+      ),
+    );
   }
 
   void _openSection(SecuritySection section, {String? highlightItemId}) {
@@ -187,6 +245,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         builder: (_) => StoryDetailScreen(
           controller: widget.controller,
           story: story,
+          gamificationController: _effectiveGamificationController,
         ),
       ),
     );
@@ -233,7 +292,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         }
       }
       Navigator.of(context).popUntil((r) => r.isFirst);
-      _openLearningSubTab(2);
+      _openLearningSubTab(3);
     }
   }
 
@@ -281,12 +340,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                           HomeScreen(
                             controller: widget.controller,
                             basirahController: bc,
+                            gamificationController: _effectiveGamificationController,
                             onOpenBasirahChat: _openBasirahChat,
                             onOpenBasirahSettings: _openBasirahSettings,
                             onOpenBasirahTab: () => _selectTab(2),
                             onOpenProtectionTab: () => _selectTab(3),
+                            onOpenDailyChallenge: _openDailyChallenge,
+                            onOpenAchievementsXp: _openAchievementsXp,
+                            onOpenLearningJourney: () => _openLearningSubTab(1),
                             onOpenChecklistsTab: () => _openLearningSubTab(0),
-                            onOpenStoriesTab: () => _openLearningSubTab(1),
+                            onOpenStoriesTab: () => _openLearningSubTab(2),
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -296,6 +359,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                           ),
                           LearningHubScreen(
                             controller: widget.controller,
+                            gamificationController: _effectiveGamificationController,
+                            onOpenDailyChallenge: _openDailyChallenge,
                             subTabController: _learningSubTab,
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
@@ -319,6 +384,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             updateController: uc,
                             biometricGateway: widget.biometricGateway,
                             basirahController: bc,
+                            gamificationController: _effectiveGamificationController,
+                            onOpenAchievementsXp: _openAchievementsXp,
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -343,6 +410,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   controller: widget.controller,
                   updateController: uc,
                   basirahController: bc,
+                  gamificationController: _effectiveGamificationController,
                   gateway: widget.biometricGateway,
                   onUnlocked: () {
                     if (mounted) setState(() => _locked = false);

@@ -8,6 +8,7 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
+import '../gamification/gamification_controller.dart';
 import 'stories_screen.dart';
 
 /// Rich editorial reading experience for each real-world cybersecurity story,
@@ -17,11 +18,13 @@ class StoryDetailScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.story,
+    this.gamificationController,
     this.onOpenUrl,
   });
 
   final AppController controller;
   final CyberStory story;
+  final GamificationController? gamificationController;
   final Future<bool> Function(String url)? onOpenUrl;
 
   @override
@@ -228,6 +231,21 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     if (_selectedAnswers.containsKey(qIdx)) return;
                     HapticFeedback.selectionClick();
                     setState(() => _selectedAnswers[qIdx] = optIdx);
+                    if (_selectedAnswers.length == story.quiz.length) {
+                      var score = 0;
+                      for (var i = 0; i < story.quiz.length; i++) {
+                        if (_selectedAnswers[i] == story.quiz[i].correctIndex) {
+                          score++;
+                        }
+                      }
+                      if (score * 2 >= story.quiz.length) {
+                        widget.gamificationController?.recordQuizPassed(
+                          quizId: 'story:${story.id}',
+                          titleAr: story.titleAr,
+                          titleEn: story.titleEn,
+                        );
+                      }
+                    }
                   },
                   onReset: () {
                     HapticFeedback.selectionClick();
@@ -287,6 +305,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                             builder: (_) => StoryDetailScreen(
                               controller: c,
                               story: item,
+                              gamificationController: widget.gamificationController,
                               onOpenUrl: widget.onOpenUrl,
                             ),
                           ),

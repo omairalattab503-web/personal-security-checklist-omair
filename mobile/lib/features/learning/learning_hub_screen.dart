@@ -7,19 +7,24 @@ import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
 import '../articles/articles_screen.dart';
 import '../checklists/checklists_screen.dart';
+import '../gamification/gamification_controller.dart';
+import '../gamification/learning_journey_view.dart';
 import '../stories/stories_screen.dart';
 
 /// Unified **TAB 02 — تعلّمي (Learning)** hub.
 ///
-/// Hosts all three existing educational collections inside an [IndexedStack]
+/// Hosts all four learning collections inside an [IndexedStack]
 /// so search queries, filters, and scroll states are preserved when switching:
 /// - `0`: Awareness Library (258 lessons & 12 categories)
-/// - `1`: Real-World Cybersecurity Stories (9 incidents & quizzes)
-/// - `2`: Practical Guides (5 guides)
+/// - `1`: Learning Journey (6 structured pathways)
+/// - `2`: Real-World Cybersecurity Stories (9 incidents & quizzes)
+/// - `3`: Practical Guides (5 guides)
 class LearningHubScreen extends StatefulWidget {
   const LearningHubScreen({
     super.key,
     required this.controller,
+    this.gamificationController,
+    this.onOpenDailyChallenge,
     this.subTabController,
     required this.onOpenSection,
     this.onOpenLesson,
@@ -28,6 +33,8 @@ class LearningHubScreen extends StatefulWidget {
   });
 
   final AppController controller;
+  final GamificationController? gamificationController;
+  final VoidCallback? onOpenDailyChallenge;
   final ValueNotifier<int>? subTabController;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
@@ -41,10 +48,12 @@ class LearningHubScreen extends StatefulWidget {
 class _LearningHubScreenState extends State<LearningHubScreen> {
   late int _activeSubTab;
 
+  int get _maxTabIndex => widget.gamificationController != null ? 3 : 2;
+
   @override
   void initState() {
     super.initState();
-    _activeSubTab = (widget.subTabController?.value ?? 0).clamp(0, 2);
+    _activeSubTab = (widget.subTabController?.value ?? 0).clamp(0, _maxTabIndex);
     widget.subTabController?.addListener(_onExternalSubTabChanged);
   }
 
@@ -54,7 +63,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
     if (oldWidget.subTabController != widget.subTabController) {
       oldWidget.subTabController?.removeListener(_onExternalSubTabChanged);
       widget.subTabController?.addListener(_onExternalSubTabChanged);
-      _activeSubTab = (widget.subTabController?.value ?? _activeSubTab).clamp(0, 2);
+      _activeSubTab = (widget.subTabController?.value ?? _activeSubTab).clamp(0, _maxTabIndex);
     }
   }
 
@@ -65,7 +74,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
   }
 
   void _onExternalSubTabChanged() {
-    final next = (widget.subTabController?.value ?? 0).clamp(0, 2);
+    final next = (widget.subTabController?.value ?? 0).clamp(0, _maxTabIndex);
     if (next != _activeSubTab && mounted) {
       setState(() => _activeSubTab = next);
     }
@@ -83,10 +92,12 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
     final c = widget.controller;
+    final gc = widget.gamificationController;
     final s = c.strings;
 
     final tabs = [
       (Icons.auto_awesome_mosaic_rounded, s.tabChecklists, c.bundle.totalItems),
+      if (gc != null) (Icons.route_rounded, s.tabJourney, gc.learningProgress.pathways.length),
       (Icons.auto_stories_rounded, s.tabStories, c.stories.length),
       (Icons.menu_book_rounded, s.tabArticles, c.bundle.articles.length),
     ];
@@ -94,10 +105,18 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.tabLearning),
+        actions: [
+          if (widget.onOpenDailyChallenge != null)
+            IconButton(
+              tooltip: s.dailyChallengeTitle,
+              onPressed: widget.onOpenDailyChallenge,
+              icon: Icon(Icons.bolt_rounded, color: p.gold),
+            ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(54),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: Container(
               height: 44,
               padding: const EdgeInsets.all(4),
@@ -116,7 +135,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: _activeSubTab == i ? p.tint : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
@@ -132,16 +151,16 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
                                 children: [
                                   Icon(
                                     tabs[i].$1,
-                                    size: 15,
+                                    size: 14,
                                     color: _activeSubTab == i ? p.gold : p.sub,
                                   ),
-                                  const SizedBox(width: 4),
+                                  const SizedBox(width: 3),
                                   Text(
                                     '${tabs[i].$2} (${tabs[i].$3})',
                                     maxLines: 1,
                                     style: TextStyle(
                                       fontFamily: NexaryxTheme.labelFontOf(context),
-                                      fontSize: 12,
+                                      fontSize: 11.5,
                                       fontWeight: _activeSubTab == i
                                           ? FontWeight.w700
                                           : FontWeight.w600,
@@ -162,7 +181,7 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
         ),
       ),
       body: IndexedStack(
-        index: _activeSubTab,
+        index: _activeSubTab.clamp(0, tabs.length - 1),
         children: [
           ChecklistsScreen(
             controller: c,
@@ -170,6 +189,19 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
             onOpenLesson: widget.onOpenLesson,
             embedded: true,
           ),
+          if (gc != null)
+            LearningJourneyView(
+              appController: c,
+              gamificationController: gc,
+              onOpenLesson: (section, item) {
+                if (widget.onOpenLesson != null) {
+                  widget.onOpenLesson!(section, item);
+                } else {
+                  widget.onOpenSection(section, highlightItemId: item.id);
+                }
+              },
+              onOpenDailyChallenge: widget.onOpenDailyChallenge ?? () {},
+            ),
           StoriesScreen(
             controller: c,
             onOpenStory: widget.onOpenStory,

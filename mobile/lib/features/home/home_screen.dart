@@ -15,6 +15,7 @@ import '../../data/models/user_state.dart';
 import '../../state/app_controller.dart';
 import '../basirah/basirah_activation_card.dart';
 import '../basirah/basirah_controller.dart';
+import '../gamification/gamification_controller.dart';
 import '../settings/theme_studio.dart';
 import 'digital_security_pulse_card.dart';
 
@@ -23,10 +24,14 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.basirahController,
+    this.gamificationController,
     this.onOpenBasirahChat,
     this.onOpenBasirahSettings,
     this.onOpenBasirahTab,
     this.onOpenProtectionTab,
+    this.onOpenDailyChallenge,
+    this.onOpenAchievementsXp,
+    this.onOpenLearningJourney,
     required this.onOpenChecklistsTab,
     this.onOpenStoriesTab,
     required this.onOpenSection,
@@ -39,10 +44,14 @@ class HomeScreen extends StatefulWidget {
 
   final AppController controller;
   final BasirahController? basirahController;
+  final GamificationController? gamificationController;
   final VoidCallback? onOpenBasirahChat;
   final VoidCallback? onOpenBasirahSettings;
   final VoidCallback? onOpenBasirahTab;
   final VoidCallback? onOpenProtectionTab;
+  final VoidCallback? onOpenDailyChallenge;
+  final VoidCallback? onOpenAchievementsXp;
+  final VoidCallback? onOpenLearningJourney;
   final VoidCallback onOpenChecklistsTab;
   final VoidCallback? onOpenStoriesTab;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
@@ -318,6 +327,133 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Compact Phase 2 XP, Level, Daily Challenge & Latest Badge Card
+              if (widget.gamificationController != null) ...[
+                ListenableBuilder(
+                  listenable: widget.gamificationController!,
+                  builder: (context, _) {
+                    final gc = widget.gamificationController!;
+                    final lvl = gc.userLevel;
+                    final latestBadge = gc.latestUnlockedAchievement;
+                    final challengeDone = gc.isTodayChallengeCompleted;
+                    final resume = gc.learningProgress.continueLesson;
+                    return StaggeredEntrance(
+                      index: 2,
+                      child: NexaryxCard(
+                        padding: const EdgeInsets.all(15),
+                        borderColor: p.stroke,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: widget.onOpenAchievementsXp,
+                              child: Row(
+                                children: [
+                                  GradientMedallion(
+                                    icon: lvl.current.icon,
+                                    colors: p.heroGradient,
+                                    size: 42,
+                                    iconSize: 21,
+                                    radius: 13,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${s.levelLabel(lvl.current.level)} · ${lvl.current.title(c.isAr)}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context).textTheme.titleSmall,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          lvl.next != null
+                                              ? '${lvl.totalXp} XP · ${s.xpToNextLevel(lvl.xpRemaining, lvl.next!.level)}'
+                                              : '${lvl.totalXp} XP · ${s.maxLevelReached}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: p.sub, fontSize: 11.5),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (latestBadge != null) ...[
+                                    const SizedBox(width: 6),
+                                    Tooltip(
+                                      message: latestBadge.title(c.isAr),
+                                      child: Icon(latestBadge.icon, color: p.gold, size: 20),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: lvl.progress,
+                                minHeight: 6,
+                                color: p.gold,
+                                backgroundColor: p.track,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                if (widget.onOpenDailyChallenge != null)
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    onPressed: widget.onOpenDailyChallenge,
+                                    icon: Icon(
+                                      challengeDone
+                                          ? Icons.check_circle_rounded
+                                          : Icons.bolt_rounded,
+                                      size: 16,
+                                    ),
+                                    label: Text(
+                                      challengeDone
+                                          ? s.dailyChallengeCompletedBadge
+                                          : s.dailyChallengeTitle,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                if (resume != null && widget.onOpenLesson != null)
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    onPressed: () {
+                                      gc.setLastLesson(resume.item.id);
+                                      widget.onOpenLesson!(resume.section, resume.item);
+                                    },
+                                    icon: const Icon(Icons.play_arrow_rounded, size: 17),
+                                    label: Text(
+                                      s.continueFromLastLesson,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // BASIRAH AI Activation / Setup Card
               if (widget.basirahController != null &&

@@ -648,4 +648,72 @@ class AppStrings {
           'What are the risks of deepfakes?',
           'What should I do if my account is hacked?',
         ];
+
+  // Phase 2 — Advanced Learning Journey & Gamification
+  String get tabJourney => t('المسار', 'Journey');
+  String get journeyTitle => t('مسار التعلّم', 'Learning Journey');
+  String get journeySubtitle => t(
+        '6 مسارات منظّمة تجمع الدروس الـ 258 في رحلة عملية متدرجة.',
+        '6 structured pathways organizing all 258 lessons step by step.',
+      );
+  String get journeyOverallLabel => t('تقدّمكِ في مسارات التعلّم', 'Overall pathway progress');
+  String journeyPathwaysCompleted(int done, int total) =>
+      isAr ? '$done من $total مسارات مكتملة' : '$done of $total pathways completed';
+  String get journeyMilestonesTitle => t('المسارات التعليمية', 'Learning pathways');
+  String get lessonStatusCompleted => t('مكتمل', 'Completed');
+  String get lessonStatusCurrent => t('الحالي', 'Current');
+  String get lessonStatusUpcoming => t('قادم', 'Upcoming');
+  String get continueFromLastLesson => t('تابعي من آخر نقطة', 'Continue learning');
+  String get xpPointsLabel => t('نقاط الخبرة', 'XP Points');
+  String xpBadge(int xp) => '+$xp XP';
+  String levelLabel(int level) => isAr ? 'المستوى $level' : 'Level $level';
+  String xpToNextLevel(int remaining, int nextLevel) => isAr
+      ? 'متبقٍ $remaining XP للمستوى $nextLevel'
+      : '$remaining XP to Level $nextLevel';
+  String get maxLevelReached => t('وصلتِ إلى أعلى مستوى تعلّمي حالياً!', 'You reached the highest learning level!');
+  String get levelDisclaimer => t(
+        'تنبيه: مستويات التطبيق وشاراته تحفيزية للتعلّم ولا تُعد شهادات مهنية في الأمن السيبراني.',
+        'Note: App levels and badges celebrate learning progress and are not professional cybersecurity certifications.',
+      );
+  String get xpHistoryTitle => t('سجل النقاط والأنشطة', 'XP Activity History');
+  String get xpHistoryEmpty => t(
+        'أكملي درساً أو تحدي اليوم لبدء جمع نقاط الخبرة.',
+        'Complete a lesson or today\'s challenge to start earning XP.',
+      );
+  String get badgesSectionTitle => t('شارات الإنجاز', 'Achievement Badges');
+  String get badgeUnlockedLabel => t('مكتسبة', 'Unlocked');
+  String get badgeLockedLabel => t('مقفلة', 'Locked');
+  String badgeCategoryLabel(String cat) => switch (cat) {
+        'challenge' => t('إنجازات التحديات', 'Challenge Achievements'),
+        'journey' => t('إنجازات المسارات', 'Journey Achievements'),
+        _ => t('إنجازات التعلّم', 'Learning Achievements'),
+      };
+  String earnedOnLabel(String date) => isAr ? 'مكتسبة في $date' : 'Earned on $date';
+  String get viewAllAchievements => t('عرض الشارات وسجل النقاط', 'View badges & XP log');
+  String get dailyChallengeTitle => t('تحدي اليوم السيبراني', 'Daily Cyber Challenge');
+  String get dailyChallengeSubtitle => t(
+        'سؤال واحد يومياً لاختبار وعيكِ الأمني وكسب +15 XP.',
+        'One daily awareness scenario to test your skills and earn +15 XP.',
+      );
+  String get dailyChallengeCompletedBadge => t('تم إكمال تحدي اليوم ✓', 'Completed today ✓');
+  String get dailyChallengeStartBtn => t('ابدئي التحدي', 'Start challenge');
+  String get dailyChallengeSubmitBtn => t('تأكيد الإجابة', 'Submit answer');
+  String get dailyChallengeCorrectTitle => t('إجابة صحيحة! أحسنتِ', 'Correct! Well done');
+  String get dailyChallengeIncorrectTitle => t('محاولة رائعة — لنتعلّم معاً', 'Good try — let\'s learn');
+  String get dailyChallengeScenarioLabel => t('السيناريو', 'Scenario');
+  String get dailyChallengeCompletedInfo => t(
+        'يعود تحدٍ جديد غداً حسب تاريخ جهازكِ.',
+        'A new challenge unlocks tomorrow based on your device date.',
+      );
+  String dailyChallengeTotalCount(int count) =>
+      isAr ? 'أكملتِ $count تحدياً يومياً' : '$count daily challenges completed';
+  String dailyChallengeTypeLabel(String type) => switch (type) {
+        'trueFalse' => t('صح أو خطأ', 'True / False'),
+        'scenario' => t('سيناريو واقعي', 'Scenario'),
+        'securityAction' => t('أفضل إجراء أمني', 'Best Security Action'),
+        _ => t('اختيار من متعدد', 'Multiple Choice'),
+      };
+  String get celebrationLevelUpTitle => t('ترقية مستوى!', 'Level Up!');
+  String get celebrationBadgeTitle => t('شارة إنجاز جديدة!', 'New Badge Unlocked!');
+  String get celebrationContinue => t('متابعة التعلّم', 'Keep learning');
 }

@@ -11,6 +11,7 @@ import '../../state/update_controller.dart';
 import '../basirah/basirah_controller.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
+import '../gamification/gamification_controller.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/app_shell.dart';
 
@@ -22,12 +23,14 @@ class SplashScreen extends StatefulWidget {
     this.updateController,
     this.biometricGateway,
     this.basirahController,
+    this.gamificationController,
   });
 
   final AppController controller;
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final GamificationController? gamificationController;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -56,6 +59,7 @@ class _SplashScreenState extends State<SplashScreen>
         controller: widget.controller,
         updateController: widget.updateController,
         basirahController: widget.basirahController,
+        gamificationController: widget.gamificationController,
       );
     } else if (widget.controller.biometricLockEnabled) {
       next = CyberGuardianScreen(
@@ -63,6 +67,7 @@ class _SplashScreenState extends State<SplashScreen>
         updateController: widget.updateController,
         gateway: widget.biometricGateway,
         basirahController: widget.basirahController,
+        gamificationController: widget.gamificationController,
       );
     } else {
       next = AppShell(
@@ -70,6 +75,7 @@ class _SplashScreenState extends State<SplashScreen>
         updateController: widget.updateController,
         biometricGateway: widget.biometricGateway,
         basirahController: widget.basirahController,
+        gamificationController: widget.gamificationController,
       );
     }
     Navigator.of(context).pushReplacement(FadeSlideRoute<void>(builder: (_) => next));
