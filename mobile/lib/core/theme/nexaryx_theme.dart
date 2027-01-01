@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import 'cyberelle_theme_models.dart';
+import 'cyberelle_theme_registry.dart';
 import 'nexaryx_colors.dart';
 
 class NexaryxTheme {
@@ -22,13 +23,29 @@ class NexaryxTheme {
     return Theme.of(context).textTheme.labelMedium?.fontFamily ?? defaultLabelFont;
   }
 
+  /// Legacy-compatible entry point delegating to [buildForId].
   static ThemeData build(
     NexaryxSkin skin, {
     bool isAr = true,
     NexaryxFontStyle fontStyle = NexaryxFontStyle.editorial,
   }) {
-    final p = NexaryxPalette.forSkin(skin);
-    final isDark = p.brightness == Brightness.dark;
+    return buildForId(
+      CyberelleThemeRegistry.fromSkin(skin),
+      isAr: isAr,
+      fontStyle: fontStyle,
+    );
+  }
+
+  /// Builds a complete Material 3 [ThemeData] for any of the 20 curated themes
+  /// with both [NexaryxPalette] and [CyberelleSurfaceTokens] attached.
+  static ThemeData buildForId(
+    CyberelleThemeId id, {
+    bool isAr = true,
+    NexaryxFontStyle fontStyle = NexaryxFontStyle.editorial,
+  }) {
+    final def = CyberelleThemeRegistry.byId(id);
+    final p = def.palette;
+    final t = def.surfaceTokens;
     final displayFont = isAr ? fontStyle.displayFamily : englishFont;
     final bodyFont = isAr ? fontStyle.bodyFamily : englishFont;
     final labelFont = isAr ? fontStyle.labelFamily : englishFont;
@@ -36,16 +53,16 @@ class NexaryxTheme {
     final colorScheme = ColorScheme(
       brightness: p.brightness,
       primary: p.gold,
-      onPrimary: p.onGold,
+      onPrimary: t.onPrimary,
       secondary: p.accentSecondary,
-      onSecondary: Colors.white,
+      onSecondary: t.onSecondary,
       error: p.advanced,
-      onError: Colors.white,
+      onError: t.onError,
       surface: p.surface,
       onSurface: p.text,
       surfaceContainerLowest: p.surface,
       surfaceContainerLow: p.panel,
-      surfaceContainer: p.panel,
+      surfaceContainer: t.elevatedSurface,
       surfaceContainerHigh: Color.alphaBlend(p.gold.withValues(alpha: 0.05), p.panel),
       surfaceContainerHighest: p.track,
       onSurfaceVariant: p.sub,
@@ -67,7 +84,7 @@ class NexaryxTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: p.surface,
       fontFamily: bodyFont,
-      extensions: [p],
+      extensions: [p, t],
       textTheme: baseText.copyWith(
         displayLarge: baseText.displayLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.2),
         displayMedium: baseText.displayMedium?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.22),
@@ -92,7 +109,7 @@ class NexaryxTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: t.systemOverlayStyle,
         shape: Border(bottom: BorderSide(color: p.line.withValues(alpha: 0.75))),
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
@@ -158,7 +175,7 @@ class NexaryxTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected) ? Colors.white : p.sub;
+          return states.contains(WidgetState.selected) ? t.onPrimary : p.sub;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected) ? p.gold : p.track;
@@ -172,7 +189,7 @@ class NexaryxTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: p.gold,
-          foregroundColor: Colors.white,
+          foregroundColor: t.onPrimary,
           textStyle: TextStyle(fontFamily: labelFont, fontWeight: FontWeight.w700, fontSize: 13.5),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -190,8 +207,8 @@ class NexaryxTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? p.panel : const Color(0xFF241A2D),
-        contentTextStyle: TextStyle(fontFamily: labelFont, color: Colors.white, fontWeight: FontWeight.w700),
+        backgroundColor: t.inverseSurface,
+        contentTextStyle: TextStyle(fontFamily: labelFont, color: t.onInverseSurface, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: p.stroke.withValues(alpha: 0.6)),

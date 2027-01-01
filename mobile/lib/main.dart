@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'core/security/keychain_install_guard.dart';
 import 'core/security/screen_security_service.dart';
+import 'core/theme/cyberelle_theme_registry.dart';
+import 'core/theme/nexaryx_colors.dart';
+import 'core/theme/theme_controller.dart';
+import 'core/theme/theme_repository.dart';
 import 'data/models/bundle_models.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/repositories/progress_repository.dart';
@@ -28,11 +32,28 @@ Future<void> main() async {
   final stories = await contentRepo.loadStories();
   final ProgressSnapshot initialState = await progressRepo.load();
 
+  final themeRepo = ThemeRepository();
+  final themeSnap = await themeRepo.load();
+  final themeController = ThemeController(
+    repository: themeRepo,
+    initialThemeId: CyberelleThemeRegistry.resolveId(
+      themeSnap.themeIdRaw ?? initialState.skin,
+      fallbackThemeMode: themeSnap.themeModeRaw,
+    ),
+    initialFontStyle: NexaryxFontStyle.fromName(themeSnap.fontStyleRaw),
+    initialIsAr: themeSnap.languageRaw != 'en',
+    initialLastLightThemeId:
+        CyberelleThemeRegistry.tryParseId(themeSnap.lastLightThemeIdRaw),
+    initialLastDarkThemeId:
+        CyberelleThemeRegistry.tryParseId(themeSnap.lastDarkThemeIdRaw),
+  );
+
   final controller = AppController(
     bundle: bundle,
     repository: progressRepo,
     initialState: initialState,
     stories: stories,
+    themeController: themeController,
   );
 
   final screenSecurityController = ScreenSecurityController();
@@ -61,6 +82,7 @@ Future<void> main() async {
 
   runApp(NexaryxApp(
     controller: controller,
+    themeController: themeController,
     updateController: updateController,
     screenSecurityController: screenSecurityController,
     basirahController: basirahController,

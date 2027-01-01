@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/security/screen_security_service.dart';
-import 'core/theme/nexaryx_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/widgets/animated_ui.dart';
 import 'features/basirah/basirah_controller.dart';
 import 'features/basirah/basirah_intelligence_controller.dart';
@@ -20,6 +21,7 @@ class NexaryxApp extends StatelessWidget {
   const NexaryxApp({
     super.key,
     required this.controller,
+    this.themeController,
     this.updateController,
     this.biometricGateway,
     this.screenSecurityController,
@@ -32,9 +34,11 @@ class NexaryxApp extends StatelessWidget {
     this.skipIntro = false,
     this.relockGraceDuration = const Duration(seconds: 30),
     this.autoPromptOnRelock = true,
+    this.onMaterialAppBuild,
   });
 
   final AppController controller;
+  final ThemeController? themeController;
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final ScreenSecurityController? screenSecurityController;
@@ -47,47 +51,53 @@ class NexaryxApp extends StatelessWidget {
   final bool skipIntro;
   final Duration relockGraceDuration;
   final bool autoPromptOnRelock;
+  /// Optional instrumentation callback strictly for rebuild-isolation tests.
+  final VoidCallback? onMaterialAppBuild;
 
   @override
   Widget build(BuildContext context) {
+    final tc = themeController ?? controller.themeController;
+    // Listen STRICTLY to ThemeController so checklist/XP/bookmark/profile
+    // mutations never trigger unnecessary MaterialApp rebuilds.
     return ListenableBuilder(
-      listenable: controller,
+      listenable: tc,
       builder: (context, _) {
-        final theme = NexaryxTheme.build(
-          controller.skin,
-          isAr: controller.isAr,
-          fontStyle: controller.fontStyle,
-        );
+        onMaterialAppBuild?.call();
+        final theme = tc.activeThemeData;
+        final overlayStyle = tc.systemOverlayStyle;
         return MaterialApp(
           title: 'CYBERELLE',
           debugShowCheckedModeBanner: false,
-          locale: controller.locale,
+          locale: tc.locale,
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          themeMode: controller.skin.isLight ? ThemeMode.light : ThemeMode.dark,
+          themeMode: tc.themeMode,
           theme: theme,
           darkTheme: theme,
-          themeAnimationDuration: const Duration(milliseconds: 320),
+          themeAnimationDuration: const Duration(milliseconds: 280),
           themeAnimationCurve: Curves.easeOutCubic,
-          builder: (context, child) => AmbientMotionScope(
-            enabled: animateAmbient,
-            child: AppSecurityGate(
-              controller: controller,
-              screenSecurityController: screenSecurityController,
-              biometricGateway: biometricGateway,
-              updateController: updateController,
-              basirahController: basirahController,
-              basirahIntelligenceController: basirahIntelligenceController,
-              gamificationController: gamificationController,
-              protectionController: protectionController,
-              threatRadarController: threatRadarController,
-              relockGraceDuration: relockGraceDuration,
-              autoPromptOnLock: autoPromptOnRelock,
-              child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlayStyle,
+            child: AmbientMotionScope(
+              enabled: animateAmbient,
+              child: AppSecurityGate(
+                controller: controller,
+                screenSecurityController: screenSecurityController,
+                biometricGateway: biometricGateway,
+                updateController: updateController,
+                basirahController: basirahController,
+                basirahIntelligenceController: basirahIntelligenceController,
+                gamificationController: gamificationController,
+                protectionController: protectionController,
+                threatRadarController: threatRadarController,
+                relockGraceDuration: relockGraceDuration,
+                autoPromptOnLock: autoPromptOnRelock,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
           home: skipIntro

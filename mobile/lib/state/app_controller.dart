@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
+import '../core/theme/cyberelle_theme_models.dart';
+import '../core/theme/cyberelle_theme_registry.dart';
 import '../core/theme/nexaryx_colors.dart';
+import '../core/theme/theme_controller.dart';
 import '../data/models/bundle_models.dart';
 import '../data/models/story_models.dart';
 import '../data/models/user_state.dart';
@@ -27,6 +30,7 @@ class AppController extends ChangeNotifier {
     required ProgressRepository repository,
     required ProgressSnapshot initialState,
     List<CyberStory> stories = const [],
+    ThemeController? themeController,
   })  : _bundle = bundle,
         _stories = List.unmodifiable(stories),
         _repository = repository,
@@ -36,20 +40,40 @@ class AppController extends ChangeNotifier {
         _viewedItems = Set<String>.from(initialState.viewedItems),
         _readStories = Set<String>.from(initialState.readStories),
         _recentItemIds = List<String>.from(initialState.recentItemIds),
-        _isAr = initialState.language != 'en',
-        _skin = NexaryxSkin.fromName(initialState.skin),
-        _lastDarkSkin = NexaryxSkin.fromName(initialState.skin).isLight
-            ? NexaryxSkin.instaDark
-            : NexaryxSkin.fromName(initialState.skin),
-        _themeMode = NexaryxSkin.fromName(initialState.skin).isLight
-            ? ThemeMode.light
-            : ThemeMode.dark,
-        _fontStyle = NexaryxFontStyle.fromName(initialState.fontStyle),
+        _themeController = themeController ??
+            ThemeController(
+              initialThemeId: CyberelleThemeRegistry.resolveId(
+                initialState.skin,
+                fallbackThemeMode: initialState.themeMode,
+              ),
+              initialFontStyle: NexaryxFontStyle.fromName(initialState.fontStyle),
+              initialIsAr: initialState.language != 'en',
+              initialLastLightThemeId:
+                  CyberelleThemeRegistry.tryParseId(initialState.lastLightSkin),
+              initialLastDarkThemeId:
+                  CyberelleThemeRegistry.tryParseId(initialState.lastDarkSkin),
+            ),
+        _ownsThemeController = themeController == null,
         _displayName = initialState.displayName,
         _onboardingCompleted = initialState.onboardingCompleted,
         _autoUpdateEnabled = initialState.autoUpdateEnabled,
         _biometricLockEnabled = initialState.biometricLockEnabled {
+    _themeController.addListener(_onThemeChanged);
     _rebuildLibraryIndexes();
+  }
+
+  final ThemeController _themeController;
+  final bool _ownsThemeController;
+
+  void _onThemeChanged() {
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _themeController.removeListener(_onThemeChanged);
+    if (_ownsThemeController) _themeController.dispose();
+    super.dispose();
   }
 
   NexaryxBundle _bundle;
@@ -103,11 +127,6 @@ class AppController extends ChangeNotifier {
   final Set<String> _viewedItems;
   final Set<String> _readStories;
   final List<String> _recentItemIds;
-  bool _isAr;
-  ThemeMode _themeMode;
-  NexaryxSkin _skin;
-  NexaryxSkin _lastDarkSkin;
-  NexaryxFontStyle _fontStyle;
   String _displayName;
   bool _onboardingCompleted;
   bool _autoUpdateEnabled;
@@ -115,16 +134,18 @@ class AppController extends ChangeNotifier {
 
   NexaryxBundle get bundle => _bundle;
   List<CyberStory> get stories => _stories;
-  bool get isAr => _isAr;
-  Locale get locale => Locale(_isAr ? 'ar' : 'en');
-  ThemeMode get themeMode => _themeMode;
-  NexaryxSkin get skin => _skin;
-  NexaryxFontStyle get fontStyle => _fontStyle;
+  ThemeController get themeController => _themeController;
+  CyberelleThemeId get themeId => _themeController.themeId;
+  bool get isAr => _themeController.isAr;
+  Locale get locale => _themeController.locale;
+  ThemeMode get themeMode => _themeController.themeMode;
+  NexaryxSkin get skin => _themeController.skin;
+  NexaryxFontStyle get fontStyle => _themeController.fontStyle;
   String get displayName => _displayName;
   bool get onboardingCompleted => _onboardingCompleted;
   bool get autoUpdateEnabled => _autoUpdateEnabled;
   bool get biometricLockEnabled => _biometricLockEnabled;
-  AppStrings get strings => AppStrings(_isAr);
+  AppStrings get strings => AppStrings(_themeController.isAr);
 
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
   Set<String> get viewedItems => Set.unmodifiable(_viewedItems);
@@ -412,51 +433,22 @@ class AppController extends ChangeNotifier {
       .where((a) => isArticleBookmarked(a.slug))
       .toList(growable: false);
 
-  Future<void> toggleLanguage() => setLanguage(!_isAr);
+  Future<void> toggleLanguage() => setLanguage(!isAr);
 
-  Future<void> setLanguage(bool arabic) async {
-    if (_isAr == arabic) return;
-    _isAr = arabic;
-    notifyListeners();
-    await _repository.saveLanguage(arabic ? 'ar' : 'en');
-  }
+  Future<void> setLanguage(bool arabic) => _themeController.setLanguage(arabic);
 
-  Future<void> setSkin(NexaryxSkin next) async {
-    if (_skin == next) return;
-    _skin = next;
-    if (!next.isLight) _lastDarkSkin = next;
-    _themeMode = next.isLight ? ThemeMode.light : ThemeMode.dark;
-    notifyListeners();
-    await Future.wait([
-      _repository.saveSkin(next.name),
-      _repository.saveThemeMode(_themeModeName(_themeMode)),
-    ]);
-  }
+  Future<void> setThemeId(CyberelleThemeId next) =>
+      _themeController.setThemeId(next);
 
-  Future<void> setFontStyle(NexaryxFontStyle next) async {
-    if (_fontStyle == next) return;
-    _fontStyle = next;
-    notifyListeners();
-    await _repository.saveFontStyle(next.name);
-  }
+  Future<void> setSkin(NexaryxSkin next) => _themeController.setSkin(next);
 
-  Future<void> toggleQuickTheme() {
-    return setSkin(_skin.isLight ? _lastDarkSkin : NexaryxSkin.instaLight);
-  }
+  Future<void> setFontStyle(NexaryxFontStyle next) =>
+      _themeController.setFontStyle(next);
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    _themeMode = mode;
-    if (mode == ThemeMode.light) {
-      _skin = NexaryxSkin.instaLight;
-    } else if (mode == ThemeMode.dark && _skin.isLight) {
-      _skin = _lastDarkSkin;
-    }
-    notifyListeners();
-    await Future.wait([
-      _repository.saveThemeMode(_themeModeName(mode)),
-      _repository.saveSkin(_skin.name),
-    ]);
-  }
+  Future<void> toggleQuickTheme() => _themeController.toggleQuickTheme();
+
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _themeController.setThemeMode(mode);
 
   Future<void> toggleCompleted(String itemId) async {
     if (isIgnored(itemId)) return;
@@ -514,10 +506,13 @@ class AppController extends ChangeNotifier {
         completed: _completed,
         ignored: _ignored,
         bookmarks: _bookmarks,
-        language: _isAr ? 'ar' : 'en',
-        themeMode: _themeModeName(_themeMode),
-        skin: _skin.name,
-        fontStyle: _fontStyle.name,
+        language: isAr ? 'ar' : 'en',
+        themeMode: _themeModeName(themeMode),
+        // Always emit a legacy-safe 4-theme `skin` for older app versions.
+        skin: skin.name,
+        // Emit exact 20-theme ID as an optional additive field.
+        themeId: themeId.name,
+        fontStyle: fontStyle.name,
       ),
     );
   }
@@ -534,24 +529,26 @@ class AppController extends ChangeNotifier {
     _bookmarks
       ..clear()
       ..addAll(payload.bookmarks);
-    _isAr = payload.language != 'en';
-    _themeMode = _parseThemeMode(payload.themeMode);
-    if (payload.skin != null) {
-      _skin = NexaryxSkin.fromName(payload.skin);
-      if (!_skin.isLight) _lastDarkSkin = _skin;
-    }
-    if (payload.fontStyle != null) {
-      _fontStyle = NexaryxFontStyle.fromName(payload.fontStyle);
-    }
+
+    final resolvedTheme = CyberelleThemeRegistry.tryParseId(payload.themeId) ??
+        CyberelleThemeRegistry.tryParseId(payload.skin) ??
+        (payload.themeMode == 'dark'
+            ? CyberelleThemeId.instaDark
+            : CyberelleThemeId.instaLight);
+    final resolvedFont = payload.fontStyle != null
+        ? NexaryxFontStyle.fromName(payload.fontStyle)
+        : null;
+
     notifyListeners();
     await Future.wait([
       _repository.saveCompleted(_completed),
       _repository.saveIgnored(_ignored),
       _repository.saveBookmarks(_bookmarks),
-      _repository.saveLanguage(payload.language),
-      _repository.saveThemeMode(payload.themeMode),
-      _repository.saveSkin(_skin.name),
-      _repository.saveFontStyle(_fontStyle.name),
+      _themeController.applyImportedAppearance(
+        isAr: payload.language != 'en',
+        themeId: resolvedTheme,
+        fontStyle: resolvedFont,
+      ),
     ]);
     return true;
   }
@@ -568,14 +565,6 @@ class AppController extends ChangeNotifier {
       _repository.saveViewed(_viewedItems),
       _repository.saveRecent(_recentItemIds),
     ]);
-  }
-
-  static ThemeMode _parseThemeMode(String raw) {
-    return switch (raw) {
-      'light' => ThemeMode.light,
-      'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
-    };
   }
 
   static String _themeModeName(ThemeMode mode) {

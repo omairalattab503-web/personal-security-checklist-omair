@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'cyberelle_theme_models.dart';
+import 'cyberelle_theme_registry.dart';
+
 /// Designer color themes with the signature Instagram-inspired feminine identity.
 enum NexaryxSkin {
   instaLight,
@@ -249,6 +252,9 @@ class NexaryxPalette extends ThemeExtension<NexaryxPalette> {
 
   static const light = instaLight;
   static const dark = instaDark;
+
+  static NexaryxPalette forThemeId(CyberelleThemeId id) =>
+      CyberelleThemeRegistry.byId(id).palette;
 
   static NexaryxPalette forSkin(NexaryxSkin skin) {
     return switch (skin) {

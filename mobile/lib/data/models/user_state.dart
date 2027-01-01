@@ -44,6 +44,7 @@ class BackupPayload {
     required this.language,
     required this.themeMode,
     this.skin,
+    this.themeId,
     this.fontStyle,
   });
 
@@ -52,7 +53,11 @@ class BackupPayload {
   final Set<String> bookmarks;
   final String language;
   final String themeMode;
+  /// Legacy-safe 4-theme identifier (`instaLight`, `instaDark`, `auroraViolet`,
+  /// `obsidianGold`) preserved for backward compatibility with older versions.
   final String? skin;
+  /// Optional additive 20-theme identifier (`CyberelleThemeId.name`).
+  final String? themeId;
   final String? fontStyle;
 }
 
@@ -77,6 +82,7 @@ class BackupCodec {
       'language': payload.language,
       'themeMode': payload.themeMode,
       if (payload.skin != null) 'skin': payload.skin,
+      if (payload.themeId != null) 'themeId': payload.themeId,
       if (payload.fontStyle != null) 'fontStyle': payload.fontStyle,
       'completed': payload.completed.entries
           .where((e) => e.value)
@@ -169,6 +175,8 @@ class BackupCodec {
         language: lang,
         themeMode: theme,
         skin: decoded['skin'] is String ? decoded['skin'] as String : null,
+        themeId:
+            decoded['themeId'] is String ? decoded['themeId'] as String : null,
         fontStyle: decoded['fontStyle'] is String ? decoded['fontStyle'] as String : null,
       );
     } catch (_) {

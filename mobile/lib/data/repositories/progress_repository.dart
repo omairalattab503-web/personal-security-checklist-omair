@@ -13,6 +13,8 @@ class ProgressSnapshot {
     required this.language,
     required this.themeMode,
     this.skin,
+    this.lastLightSkin,
+    this.lastDarkSkin,
     this.fontStyle,
     this.displayName = '',
     this.onboardingCompleted = false,
@@ -29,6 +31,8 @@ class ProgressSnapshot {
   final String language;
   final String themeMode;
   final String? skin;
+  final String? lastLightSkin;
+  final String? lastDarkSkin;
   final String? fontStyle;
   final String displayName;
   final bool onboardingCompleted;
@@ -47,6 +51,8 @@ class ProgressRepository {
   static const _kLanguage = 'nx_language_v1';
   static const _kTheme = 'nx_theme_v1';
   static const _kSkin = 'nx_skin_v2';
+  static const _kLastLightSkin = 'nx_last_light_skin_v1';
+  static const _kLastDarkSkin = 'nx_last_dark_skin_v1';
   static const _kFont = 'nx_font_v2';
   static const _kDisplayName = 'nx_display_name_v1';
   static const _kOnboarding = 'nx_onboarding_done_v1';
@@ -66,6 +72,8 @@ class ProgressRepository {
       language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
       skin: prefs.getString(_kSkin) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
+      lastLightSkin: prefs.getString(_kLastLightSkin),
+      lastDarkSkin: prefs.getString(_kLastDarkSkin),
       fontStyle: prefs.getString(_kFont) ?? 'editorial',
       displayName: prefs.getString(_kDisplayName) ?? '',
       onboardingCompleted: prefs.getBool(_kOnboarding) ?? false,
@@ -123,6 +131,16 @@ class ProgressRepository {
   Future<void> saveSkin(String skin) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kSkin, skin);
+  }
+
+  Future<void> saveLastLightSkin(String skin) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLastLightSkin, skin);
+  }
+
+  Future<void> saveLastDarkSkin(String skin) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLastDarkSkin, skin);
   }
 
   Future<void> saveFontStyle(String fontStyle) async {

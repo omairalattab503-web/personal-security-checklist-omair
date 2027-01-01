@@ -1,3 +1,6 @@
+import '../theme/cyberelle_theme_models.dart';
+import '../theme/cyberelle_theme_registry.dart';
+
 /// Normalizes Arabic & English text for forgiving instant search.
 String normalizeSearch(String input) {
   var s = input.trim().toLowerCase();
@@ -456,24 +459,61 @@ class AppStrings {
       );
   String get devExpertiseTitle => t('مجالات عملي', 'My expertise');
 
-  // Theme & Font Studio
+  // Theme & Font Studio (Phase 01 — 20 Curated Themes across 5 Collections)
   String get themeStudioTitle => t('الطابع والألوان', 'Theme & palette');
+  String get themeStudioFullTitle =>
+      t('استوديو الطوابع الفاخرة', 'Premium Theme Studio');
   String get themeStudioSubtitle => t(
-        'هوية لونية متدرّجة مصممة بعناية مع وضع ليلي أنيق',
-        'Signature gradient palettes with intentional dark mode',
+        '20 طابعاً مصمماً بعناية (8 فاتحة · 12 داكنة) مع معاينة حيّة معزولة',
+        '20 curated themes (8 Light · 12 Dark) with isolated live preview',
       );
-  String skinName(String skinId) => switch (skinId) {
-        'instaDark' => t('الوضع الليلي', 'Violet Night'),
-        'auroraViolet' => t('أورورا بنفسجي', 'Aurora Violet'),
-        'obsidianGold' => t('ذهبي فاخر', 'Obsidian Gold'),
-        _ => t('توهّج ناعم', 'Gradient Glow'),
+  String get themeStudioExploreCta =>
+      t('استكشفي جميع الطوابع (20)', 'Explore All 20 Themes');
+  String get themePreviewBadge => t('معاينة معزولة', 'Live Preview');
+  String get themePreviewActiveBadge => t('الطابع المفعّل', 'Active Theme');
+  String get themeApplyBtn => t('تطبيق الطابع', 'Apply Theme');
+  String get themeRevertBtn => t('تراجع', 'Revert');
+  String get themeAppliedSnack =>
+      t('تم تطبيق وحفظ الطابع بنجاح ✨', 'Theme applied and saved ✨');
+  String get themePreviewHint => t(
+        'اختاري أي طابع للمعاينة الفورية — لا يُحفظ التغيير إلا عند الضغط على «تطبيق الطابع».',
+        'Tap any theme to preview live — nothing is saved until you tap Apply Theme.',
+      );
+  String get themeFilterAll => t('الكل', 'All');
+  String get themeFilterLight => t('فاتح', 'Light');
+  String get themeFilterDark => t('داكن', 'Dark');
+  String get themeCollectionAll => t('الكل (20)', 'All (20)');
+  String themeCollectionName(ThemeCollection col) => switch (col) {
+        ThemeCollection.originals => t('أصليات CYBERELLE', 'Originals'),
+        ThemeCollection.seasonal => t('المواسم', 'Seasonal'),
+        ThemeCollection.natureAtmosphere => t('الطبيعة والأجواء', 'Nature'),
+        ThemeCollection.culturalOccasion => t('الثقافة والمناسبات', 'Cultural'),
+        ThemeCollection.cyberEdition => t('إصدار سايبر', 'Cyber Edition'),
       };
-  String skinTagline(String skinId) => switch (skinId) {
-        'instaDark' => t('بنفسجي ليلي عميق ومريح', 'Deep plum-violet dark mode'),
-        'auroraViolet' => t('لافندر مع وردي مضيء', 'Electric lavender & rose'),
-        'obsidianGold' => t('فحمي كلاسيكي وذهبي', 'Classic charcoal & gold'),
-        _ => t('خلفية لؤلؤية وتدرّج حيوي', 'Soft pearl & vibrant gradient'),
-      };
+  String get themePreviewSampleTitle =>
+      t('نبض الأمان الشخصي', 'Personal Security Pulse');
+  String get themePreviewSampleHint =>
+      t('ابحثي في 258 درساً أمنياً…', 'Search 258 security lessons…');
+  String get themePreviewSampleCta => t('متابعة التعلّم', 'Continue Learning');
+  String get themePreviewSafe => t('آمن', 'Safe');
+  String get themePreviewWarn => t('تنبيه', 'Medium');
+  String get themePreviewRisk => t('خطر', 'High Risk');
+  String get themeOriginalLockNote => t(
+        'شعار CYBERELLE الرسمي وتدرّج العلامة ثابتان عبر جميع الطوابع.',
+        'The official CYBERELLE logo and signature brand gradient remain constant across all themes.',
+      );
+  String get fontEnglishPairingNote => t(
+        'يتم استخدام هذه الخطوط للواجهة العربية مع الحفاظ على Inter للإنجليزية.',
+        'In English (LTR) mode the UI pairs with Inter; your Arabic font selection stays saved for Arabic mode.',
+      );
+  String skinName(String skinId) {
+    final id = CyberelleThemeRegistry.resolveId(skinId);
+    return CyberelleThemeRegistry.byId(id).name(isAr);
+  }
+  String skinTagline(String skinId) {
+    final id = CyberelleThemeRegistry.resolveId(skinId);
+    return CyberelleThemeRegistry.byId(id).tagline(isAr);
+  }
 
   // Security Ranks & Celebration
   String securityRankLabel(int rankIndex) => switch (rankIndex) {
