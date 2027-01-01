@@ -11,7 +11,8 @@
 - [ ] Final manual device testing & real screenshots
 
 ## Apple App Store
-- [x] `CFBundleDisplayName = CYBERELLE` and `NSFaceIDUsageDescription` configured in CI iOS step
+- [x] `CFBundleDisplayName = CYBERELLE`, `NSFaceIDUsageDescription`, `NSPhotoLibraryUsageDescription`, and `ITSAppUsesNonExemptEncryption = false` configured in CI iOS step
+- [ ] Unsigned macOS CI build verification (`CYBERELLE-iOS-unsigned.zip` — updated workflow pending CI confirmation)
 - [ ] Add `PrivacyInfo.xcprivacy` declaring UserDefaults / Keychain / file-timestamp APIs if required by Xcode review
 - [ ] Apple Developer Program membership, signing certificates & provisioning profile
 - [ ] Actual iOS physical-device verification (biometrics, photo picker, SafeArea, fonts)

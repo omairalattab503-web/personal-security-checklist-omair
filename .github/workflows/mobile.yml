@@ -376,6 +376,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Compute monotonic version and release tag
+        id: version
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          if [[ "${GITHUB_REF}" == refs/tags/mobile-v* ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            APP_VERSION="${GITHUB_REF_NAME#mobile-v}"
+          else
+            APP_VERSION="1.0.${GITHUB_RUN_NUMBER}"
+            RELEASE_TAG="mobile-v${APP_VERSION}"
+          fi
+          echo "version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building NEXARYX Mobile iOS v${APP_VERSION} (build ${BUILD_NUMBER}) -> tag ${RELEASE_TAG}"
+
       - name: Setup Node.js 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -394,13 +411,89 @@ jobs:
 
       - name: Scaffold iOS platform and build unsigned
         working-directory: mobile
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
-          flutter create --platforms=ios --org com.nexaryx --project-name nexaryx_security .
+          set -euo pipefail
+          flutter create --platforms=ios,android --org com.nexaryx --project-name nexaryx_security .
           plutil -replace CFBundleDisplayName -string "CYBERELLE" ios/Runner/Info.plist
           plutil -replace NSFaceIDUsageDescription -string "Use Face ID or Touch ID to unlock CYBERELLE Cyber Guardian." ios/Runner/Info.plist
+          plutil -replace NSPhotoLibraryUsageDescription -string "Allow CYBERELLE to select a screenshot from your photo library for optional BASIRAH AI security analysis." ios/Runner/Info.plist
+          plutil -replace ITSAppUsesNonExemptEncryption -bool false ios/Runner/Info.plist
           flutter pub get
           dart run flutter_launcher_icons
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-codesign \
+            --build-name="$APP_VERSION" \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define="APP_VERSION=$APP_VERSION" \
+            --dart-define="APP_BUILD_NUMBER=$BUILD_NUMBER"
+
+      - name: Verify iOS bundle metadata and package unsigned artifact
+        working-directory: mobile
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          PLIST="$APP_PATH/Info.plist"
+          test -d "$APP_PATH" || { echo "::error::Missing $APP_PATH"; exit 1; }
+          test -f "$PLIST" || { echo "::error::Missing $PLIST"; exit 1; }
+
+          BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw -o - "$PLIST")
+          DISPLAY_NAME=$(plutil -extract CFBundleDisplayName raw -o - "$PLIST")
+          SHORT_VER=$(plutil -extract CFBundleShortVersionString raw -o - "$PLIST")
+          BUILD_VER=$(plutil -extract CFBundleVersion raw -o - "$PLIST")
+          FACE_ID=$(plutil -extract NSFaceIDUsageDescription raw -o - "$PLIST")
+          PHOTO_LIB=$(plutil -extract NSPhotoLibraryUsageDescription raw -o - "$PLIST")
+          NON_EXEMPT=$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$PLIST")
+
+          echo "=== Verified iOS Info.plist ==="
+          echo "CFBundleIdentifier: $BUNDLE_ID"
+          echo "CFBundleDisplayName: $DISPLAY_NAME"
+          echo "CFBundleShortVersionString: $SHORT_VER"
+          echo "CFBundleVersion: $BUILD_VER"
+          echo "NSFaceIDUsageDescription: $FACE_ID"
+          echo "NSPhotoLibraryUsageDescription: $PHOTO_LIB"
+          echo "ITSAppUsesNonExemptEncryption: $NON_EXEMPT"
+
+          test -n "$BUNDLE_ID" || { echo "::error::Empty CFBundleIdentifier"; exit 1; }
+          test "$DISPLAY_NAME" = "CYBERELLE" || { echo "::error::Unexpected CFBundleDisplayName: $DISPLAY_NAME"; exit 1; }
+          test -n "$FACE_ID" || { echo "::error::Missing NSFaceIDUsageDescription"; exit 1; }
+          test -n "$PHOTO_LIB" || { echo "::error::Missing NSPhotoLibraryUsageDescription"; exit 1; }
+
+          (cd build/ios/iphoneos && zip -qr ../CYBERELLE-iOS-unsigned.zip Runner.app)
+          ZIP_PATH="build/ios/CYBERELLE-iOS-unsigned.zip"
+          ZIP_BYTES=$(stat -f%z "$ZIP_PATH")
+          ZIP_HUMAN=$(du -h "$ZIP_PATH" | cut -f1)
+          ZIP_SHA256=$(shasum -a 256 "$ZIP_PATH" | awk '{print $1}')
+
+          echo "Artifact: $ZIP_PATH ($ZIP_BYTES bytes / $ZIP_HUMAN)"
+          echo "SHA-256: $ZIP_SHA256"
+
+          {
+            echo "## NEXARYX Mobile iOS Unsigned v${APP_VERSION} (Build ${BUILD_NUMBER})"
+            echo ""
+            echo "| Key | Value |"
+            echo "| --- | --- |"
+            echo "| \`CFBundleIdentifier\` | \`${BUNDLE_ID}\` |"
+            echo "| \`CFBundleDisplayName\` | \`${DISPLAY_NAME}\` |"
+            echo "| \`CFBundleShortVersionString\` | \`${SHORT_VER}\` |"
+            echo "| \`CFBundleVersion\` | \`${BUILD_VER}\` |"
+            echo "| \`NSFaceIDUsageDescription\` | \`${FACE_ID}\` |"
+            echo "| \`NSPhotoLibraryUsageDescription\` | \`${PHOTO_LIB}\` |"
+            echo "| \`ITSAppUsesNonExemptEncryption\` | \`${NON_EXEMPT}\` |"
+            echo "| Artifact | \`CYBERELLE-iOS-unsigned.zip\` (${ZIP_BYTES} bytes / ${ZIP_HUMAN}) |"
+            echo "| SHA-256 | \`${ZIP_SHA256}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unsigned iOS artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: NEXARYX-Security-iOS-Unsigned
+          path: mobile/build/ios/CYBERELLE-iOS-unsigned.zip
+          retention-days: 30
 
   release:
     name: Publish Signed GitHub Release
