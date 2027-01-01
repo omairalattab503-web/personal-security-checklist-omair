@@ -521,7 +521,7 @@ void main() {
 
       for (final lang in ['ar', 'en']) {
         final c = await buildController();
-        await c.setLanguage(lang);
+        await c.setLanguage(lang == 'ar');
         for (var step = 0; step < 6; step++) {
           await tester.pumpWidget(
             wrap(

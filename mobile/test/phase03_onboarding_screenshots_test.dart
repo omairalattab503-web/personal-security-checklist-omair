@@ -209,7 +209,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    await controller.setLanguage(isAr ? 'ar' : 'en');
+    await controller.setLanguage(isAr);
     await controller.themeController.setThemeId(themeId);
 
     final boundaryKey = GlobalKey();
