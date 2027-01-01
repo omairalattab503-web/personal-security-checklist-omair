@@ -205,6 +205,13 @@ def write_proguard() -> pathlib.Path:
 
         # Silence unused Play Core warnings
         -dontwarn com.google.android.play.core.**
+
+        # Firebase / App Check / Play Integrity / Google Sign-In
+        -keep class com.google.firebase.** { *; }
+        -keep class com.google.android.gms.** { *; }
+        -keep class com.google.android.play.core.integrity.** { *; }
+        -dontwarn com.google.firebase.**
+        -dontwarn com.google.android.gms.**
         """),
         encoding="utf-8",
     )
@@ -673,14 +680,72 @@ def patch_root_gradle_lint_workaround() -> pathlib.Path | None:
     return None
 
 
+def patch_firebase_android() -> list[pathlib.Path]:
+    """Copy tracked Firebase client config & wire com.google.gms.google-services."""
+    import shutil
+
+    touched: list[pathlib.Path] = []
+    src = pathlib.Path("firebase/google-services.json")
+    dst = pathlib.Path("android/app/google-services.json")
+    if not src.exists():
+        return touched
+    shutil.copyfile(src, dst)
+    touched.append(dst)
+
+    # Declare plugin version in android/settings.gradle.kts
+    settings_kts = pathlib.Path("android/settings.gradle.kts")
+    if settings_kts.exists():
+        s_txt = settings_kts.read_text(encoding="utf-8")
+        if "com.google.gms.google-services" not in s_txt:
+            s_txt_new, count = re.subn(
+                r'(id\("dev\.flutter\.flutter-plugin-loader"\)[^\n]*)',
+                r'\1\n    id("com.google.gms.google-services") version "4.4.2" apply false',
+                s_txt,
+                count=1,
+            )
+            if count == 0:
+                s_txt_new = re.sub(
+                    r'(plugins\s*\{)',
+                    r'\1\n    id("com.google.gms.google-services") version "4.4.2" apply false',
+                    s_txt,
+                    count=1,
+                )
+            settings_kts.write_text(s_txt_new, encoding="utf-8")
+            touched.append(settings_kts)
+
+    # Apply plugin in android/app/build.gradle.kts
+    app_kts = pathlib.Path("android/app/build.gradle.kts")
+    if app_kts.exists():
+        a_txt = app_kts.read_text(encoding="utf-8")
+        if "com.google.gms.google-services" not in a_txt:
+            a_txt_new, count = re.subn(
+                r'(id\("dev\.flutter\.flutter-gradle-plugin"\))',
+                r'\1\n    id("com.google.gms.google-services")',
+                a_txt,
+                count=1,
+            )
+            if count == 0:
+                a_txt_new = re.sub(
+                    r'(plugins\s*\{)',
+                    r'\1\n    id("com.google.gms.google-services")',
+                    a_txt,
+                    count=1,
+                )
+            app_kts.write_text(a_txt_new, encoding="utf-8")
+            touched.append(app_kts)
+
+    return touched
+
+
 def main() -> None:
     manifest = patch_manifest()
     xml_files = write_file_paths()
     proguard = write_proguard()
     gradle = patch_gradle()
+    firebase_files = patch_firebase_android()
     root_gradle = patch_root_gradle_lint_workaround()
     activity = patch_main_activity()
-    print(f"Configured Android successfully: {manifest}, {xml_files}, {proguard}, {gradle}, {root_gradle}, {activity}")
+    print(f"Configured Android successfully: {manifest}, {xml_files}, {proguard}, {gradle}, firebase={firebase_files}, {root_gradle}, {activity}")
 
 
 if __name__ == "__main__":

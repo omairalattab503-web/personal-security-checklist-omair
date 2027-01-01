@@ -1,0 +1,369 @@
+rules_version = '2';
+
+// ===============================================================
+// CYBERELLE — Cloud Firestore Security Rules (Phase 02)
+// Plan: Firebase Spark (Client-Only, Zero Cloud Functions)
+// ===============================================================
+//
+// Assumed Data Model (Exactly 4 Fixed Documents Per User)
+//
+// 1. Collection: /users
+//    Document ID: {uid} (must match request.auth.uid)
+//    Purpose: Private pseudonymous profile (no PII, no roles, no secrets)
+//    Fields:
+//      - schemaVersion: int (required, must equal 1)
+//      - uid: string (required, must equal {uid}, immutable on update)
+//      - displayName: string (required, length 0..60, no ASCII control chars)
+//      - avatarPresetId: string | null (optional, length 0..40 when non-null)
+//      - syncEnabled: bool (required)
+//      - ageGateConfirmedAt: timestamp | null (optional)
+//      - createdAt: timestamp (required, must equal request.time on create, immutable on update)
+//      - updatedAt: timestamp (required, must equal request.time on create and update)
+//      - lastSyncAt: timestamp | null (optional)
+//    Rejected: Any other key (e.g., role, isAdmin, permissions, gender, sex,
+//      pronouns, email, birthDate, birthYear, phoneNumber, apiKey,
+//      conversations, analysisHistory, trustedContact, incidents).
+//
+// 2. Document: /users/{uid}/private/preferences (literal doc ID 'preferences')
+//    Fields (all required, no extras):
+//      - schemaVersion: int (must equal 1)
+//      - themeId: string (length 1..40, in 20 approved CyberelleThemeId values)
+//      - legacySkin: string (in 4 approved NexaryxSkin values)
+//      - lastLightThemeId: string (length 1..40, in 20 approved CyberelleThemeId values)
+//      - lastDarkThemeId: string (length 1..40, in 20 approved CyberelleThemeId values)
+//      - fontStyle: string (in 4 approved NexaryxFontStyle values)
+//      - language: string (in ['ar', 'en'])
+//      - updatedAt: timestamp (must equal request.time on create and update)
+//
+// 3. Document: /users/{uid}/private/learning (literal doc ID 'learning')
+//    Fields (all required, no extras):
+//      - schemaVersion: int (must equal 1)
+//      - completedLessonIds: list (size <= 500)
+//      - ignoredLessonIds: list (size <= 500)
+//      - viewedLessonIds: list (size <= 500)
+//      - bookmarkedIds: list (size <= 500)
+//      - readStoryIds: list (size <= 100)
+//      - threatBookmarkedIds: list (size <= 200)
+//      - threatReadIds: list (size <= 500)
+//      - updatedAt: timestamp (must equal request.time on create and update)
+//
+// 4. Document: /users/{uid}/private/gamification (literal doc ID 'gamification')
+//    Fields:
+//      - schemaVersion: int (required, must equal 1)
+//      - totalXp: int (required, 0..1000000)
+//      - awardedEventIds: list (required, size <= 1000)
+//      - recentTransactions: list (required, size <= 200)
+//      - achievements: map (required, size <= 50)
+//      - dailyResults: map (required, size <= 365)
+//      - lastLessonId: string | null (optional, length 0..100 when non-null)
+//      - updatedAt: timestamp (required, must equal request.time on create and update)
+//
+// Notes & Limitations (Spark Phase 02):
+//   - Zero cross-user or admin reads/writes exist in Phase 02.
+//   - Anti-enumeration: collection `list` queries are explicitly denied on
+//     both /users and /users/{uid}/private.
+//   - Self-service account deletion: owners can delete all 4 fixed docs directly.
+//   - CEL cannot iterate arbitrary list/map entries; element-level validation
+//     beyond list/map type and size bounds (plus Firestore's 1 MiB document
+//     ceiling) and server-authoritative XP verification require Cloud Functions
+//     or future phase hardening.
+//   - Orphaned subcollection checks (exists/existsAfter) are intentionally
+//     omitted on the 3 private docs so Spark batched writes and standalone
+//     document writes/tests work without blocking valid owner operations.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasOnlyAllowed(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequired(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasNoControlChars(value) {
+      return !value.matches('(?s).*[\\x00-\\x1F\\x7F].*');
+    }
+
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNullableTimestamp(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is timestamp;
+    }
+
+    function isValidList(value, maxSize) {
+      return value is list && value.size() <= maxSize;
+    }
+
+    function isValidMap(value, maxSize) {
+      return value is map && value.size() <= maxSize;
+    }
+
+    function isSchemaV1(data) {
+      return data.schemaVersion is int && data.schemaVersion == 1;
+    }
+
+    function isServerUpdatedAt(data) {
+      return data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isApprovedThemeId(themeId) {
+      return themeId is string &&
+             themeId.size() >= 1 &&
+             themeId.size() <= 40 &&
+             themeId in [
+               'instaLight',
+               'instaDark',
+               'auroraViolet',
+               'obsidianGold',
+               'springBlossom',
+               'summerBreeze',
+               'autumnAmber',
+               'winterFrost',
+               'rainyNight',
+               'goldenSunset',
+               'emeraldForest',
+               'moonlight',
+               'ramadanSerenity',
+               'eidElegance',
+               'newYear',
+               'yemeniHeritage',
+               'cyberMatrix',
+               'quantumBlue',
+               'neonCyberpunk',
+               'pearlPlatinum'
+             ];
+    }
+
+    function isApprovedLegacySkin(skin) {
+      return skin is string &&
+             skin in [
+               'instaLight',
+               'instaDark',
+               'auroraViolet',
+               'obsidianGold'
+             ];
+    }
+
+    // Matches NexaryxFontStyle enum in mobile/lib/core/theme/nexaryx_colors.dart
+    function isApprovedFontStyle(fontStyle) {
+      return fontStyle is string &&
+             fontStyle in [
+               'editorial',
+               'alexandria',
+               'tajawal',
+               'cairo'
+             ];
+    }
+
+    function isApprovedLanguage(language) {
+      return language is string &&
+             language in ['ar', 'en'];
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (Used in BOTH create and update rules)
+    // ---------------------------------------------------------------
+
+    function isValidUserProfile(data, uid) {
+      let requiredFields = [
+        'schemaVersion',
+        'uid',
+        'displayName',
+        'syncEnabled',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedFields = [
+        'schemaVersion',
+        'uid',
+        'displayName',
+        'avatarPresetId',
+        'syncEnabled',
+        'ageGateConfirmedAt',
+        'createdAt',
+        'updatedAt',
+        'lastSyncAt'
+      ];
+      return hasOnlyAllowed(data, allowedFields) &&
+             hasRequired(data, requiredFields) &&
+             isSchemaV1(data) &&
+             data.uid is string &&
+             data.uid == uid &&
+             data.displayName is string &&
+             data.displayName.size() <= 60 &&
+             hasNoControlChars(data.displayName) &&
+             isValidOptionalNullableString(data, 'avatarPresetId', 40) &&
+             data.syncEnabled is bool &&
+             isValidOptionalNullableTimestamp(data, 'ageGateConfirmedAt') &&
+             data.createdAt is timestamp &&
+             isServerUpdatedAt(data) &&
+             isValidOptionalNullableTimestamp(data, 'lastSyncAt');
+    }
+
+    function isValidPreferences(data) {
+      let fields = [
+        'schemaVersion',
+        'themeId',
+        'legacySkin',
+        'lastLightThemeId',
+        'lastDarkThemeId',
+        'fontStyle',
+        'language',
+        'updatedAt'
+      ];
+      return hasOnlyAllowed(data, fields) &&
+             hasRequired(data, fields) &&
+             isSchemaV1(data) &&
+             isApprovedThemeId(data.themeId) &&
+             isApprovedLegacySkin(data.legacySkin) &&
+             isApprovedThemeId(data.lastLightThemeId) &&
+             isApprovedThemeId(data.lastDarkThemeId) &&
+             isApprovedFontStyle(data.fontStyle) &&
+             isApprovedLanguage(data.language) &&
+             isServerUpdatedAt(data);
+    }
+
+    function isValidLearning(data) {
+      let fields = [
+        'schemaVersion',
+        'completedLessonIds',
+        'ignoredLessonIds',
+        'viewedLessonIds',
+        'bookmarkedIds',
+        'readStoryIds',
+        'threatBookmarkedIds',
+        'threatReadIds',
+        'updatedAt'
+      ];
+      return hasOnlyAllowed(data, fields) &&
+             hasRequired(data, fields) &&
+             isSchemaV1(data) &&
+             isValidList(data.completedLessonIds, 500) &&
+             isValidList(data.ignoredLessonIds, 500) &&
+             isValidList(data.viewedLessonIds, 500) &&
+             isValidList(data.bookmarkedIds, 500) &&
+             isValidList(data.readStoryIds, 100) &&
+             isValidList(data.threatBookmarkedIds, 200) &&
+             isValidList(data.threatReadIds, 500) &&
+             isServerUpdatedAt(data);
+    }
+
+    function isValidGamification(data) {
+      let requiredFields = [
+        'schemaVersion',
+        'totalXp',
+        'awardedEventIds',
+        'recentTransactions',
+        'achievements',
+        'dailyResults',
+        'updatedAt'
+      ];
+      let allowedFields = [
+        'schemaVersion',
+        'totalXp',
+        'awardedEventIds',
+        'recentTransactions',
+        'achievements',
+        'dailyResults',
+        'lastLessonId',
+        'updatedAt'
+      ];
+      return hasOnlyAllowed(data, allowedFields) &&
+             hasRequired(data, requiredFields) &&
+             isSchemaV1(data) &&
+             data.totalXp is int &&
+             data.totalXp >= 0 &&
+             data.totalXp <= 1000000 &&
+             isValidList(data.awardedEventIds, 1000) &&
+             isValidList(data.recentTransactions, 200) &&
+             isValidMap(data.achievements, 50) &&
+             isValidMap(data.dailyResults, 365) &&
+             isValidOptionalNullableString(data, 'lastLessonId', 100) &&
+             isServerUpdatedAt(data);
+    }
+
+    // ---------------------------------------------------------------
+    // Match Rules
+    // ---------------------------------------------------------------
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      // Anti-enumeration: never allow listing user profile documents.
+      allow list: if false;
+      allow create: if isOwner(uid) &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       request.resource.data.uid == resource.data.uid &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+      // Spark self-service account deletion.
+      allow delete: if isOwner(uid);
+
+      // Deny-only anti-enumeration guard for the private subcollection.
+      // No wildcard read/write grants are allowed here.
+      match /private/{privateDoc} {
+        allow list: if false;
+      }
+
+      match /private/preferences {
+        allow get: if isOwner(uid);
+        allow list: if false;
+        allow create: if isOwner(uid) &&
+                         isValidPreferences(request.resource.data);
+        allow update: if isOwner(uid) &&
+                         isValidPreferences(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /private/learning {
+        allow get: if isOwner(uid);
+        allow list: if false;
+        allow create: if isOwner(uid) &&
+                         isValidLearning(request.resource.data);
+        allow update: if isOwner(uid) &&
+                         isValidLearning(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /private/gamification {
+        allow get: if isOwner(uid);
+        allow list: if false;
+        allow create: if isOwner(uid) &&
+                         isValidGamification(request.resource.data);
+        allow update: if isOwner(uid) &&
+                         isValidGamification(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Root Default Deny (blocks all other collections and doc IDs)
+    // ---------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

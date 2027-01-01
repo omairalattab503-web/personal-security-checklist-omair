@@ -84,10 +84,54 @@ def patch_app_delegate() -> pathlib.Path:
     return swift_path
 
 
+def patch_firebase_ios() -> list[pathlib.Path]:
+    """Copy tracked GoogleService-Info.plist and wire Google Sign-In URL scheme if present."""
+    import shutil
+
+    touched: list[pathlib.Path] = []
+    src = pathlib.Path("firebase/GoogleService-Info.plist")
+    dst = pathlib.Path("ios/Runner/GoogleService-Info.plist")
+    if not src.exists():
+        return touched
+    shutil.copyfile(src, dst)
+    touched.append(dst)
+
+    with src.open("rb") as fh:
+        fb = plistlib.load(fh)
+    client_id = fb.get("CLIENT_ID")
+    reversed_id = fb.get("REVERSED_CLIENT_ID")
+
+    if client_id or reversed_id:
+        plist_path = pathlib.Path("ios/Runner/Info.plist")
+        with plist_path.open("rb") as fh:
+            data = plistlib.load(fh)
+        if client_id:
+            data["GIDClientID"] = client_id
+        if reversed_id:
+            url_types = list(data.get("CFBundleURLTypes", []))
+            already = any(
+                reversed_id in (entry.get("CFBundleURLSchemes") or [])
+                for entry in url_types
+                if isinstance(entry, dict)
+            )
+            if not already:
+                url_types.append({
+                    "CFBundleTypeRole": "Editor",
+                    "CFBundleURLSchemes": [reversed_id],
+                })
+                data["CFBundleURLTypes"] = url_types
+        with plist_path.open("wb") as fh:
+            plistlib.dump(data, fh, sort_keys=False)
+        touched.append(plist_path)
+
+    return touched
+
+
 def main() -> None:
     plist = patch_info_plist()
     delegate = patch_app_delegate()
-    print(f"Configured iOS successfully: {plist}, {delegate}")
+    fb = patch_firebase_ios()
+    print(f"Configured iOS successfully: {plist}, {delegate}, firebase={fb}")
 
 
 if __name__ == "__main__":

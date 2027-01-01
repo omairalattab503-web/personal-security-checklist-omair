@@ -3,3 +3,8 @@
 /docker/.env
 /docker/.deployed-image
 /docker/.deploy.lock
+firebase/rules-tests/node_modules/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/

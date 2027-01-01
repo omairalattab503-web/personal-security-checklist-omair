@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "573531028027",
+    "project_id": "cyberelle-security",
+    "storage_bucket": "cyberelle-security.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:573531028027:android:dcac020901b9062f223a1e",
+        "android_client_info": {
+          "package_name": "com.nexaryx.nexaryx_security"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCaXLwEakURlF4vMnv5jWTi54BuFiSbBI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
