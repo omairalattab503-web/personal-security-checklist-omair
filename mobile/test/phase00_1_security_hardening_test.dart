@@ -252,8 +252,11 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('global-privacy-veil')), findsOneWidget);
 
-      // Pause & resume triggers global CyberGuardianScreen OVER pushed route.
+      // Valid Flutter lifecycle transition: inactive -> hidden -> paused -> hidden -> inactive -> resumed
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('global-cyber-guardian-gate')), findsOneWidget);

@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-web
+      - uses: ./.github/actions/setup-web # zizmor: ignore[self-repository]
       - name: Lint, types and tests
         working-directory: web
         run: |

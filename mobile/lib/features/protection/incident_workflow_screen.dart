@@ -34,7 +34,9 @@ class _IncidentWorkflowScreenState extends State<IncidentWorkflowScreen> {
   @override
   void initState() {
     super.initState();
-    _initSession();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _initSession();
+    });
   }
 
   Future<void> _initSession() async {

@@ -490,24 +490,27 @@ class _BasirahSettingsScreenState extends State<BasirahSettingsScreen> {
               NexaryxCard(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 borderColor: p.stroke,
-                child: SwitchListTile(
-                  secondary: GradientMedallion(
-                    icon: Icons.enhanced_encryption_outlined,
-                    colors: [p.essential, p.info],
-                    size: 36,
-                    iconSize: 18,
-                    radius: 12,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    secondary: GradientMedallion(
+                      icon: Icons.enhanced_encryption_outlined,
+                      colors: [p.essential, p.info],
+                      size: 36,
+                      iconSize: 18,
+                      radius: 12,
+                    ),
+                    title: Text(
+                      s.basirahSaveConvsTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                    subtitle: Text(
+                      s.basirahSaveConvsSubtitle,
+                      style: TextStyle(color: p.sub, fontSize: 12),
+                    ),
+                    value: c.saveConversationsEnabled,
+                    onChanged: c.setSaveConversationsEnabled,
                   ),
-                  title: Text(
-                    s.basirahSaveConvsTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                  ),
-                  subtitle: Text(
-                    s.basirahSaveConvsSubtitle,
-                    style: TextStyle(color: p.sub, fontSize: 12),
-                  ),
-                  value: c.saveConversationsEnabled,
-                  onChanged: c.setSaveConversationsEnabled,
                 ),
               ),
               const SizedBox(height: 16),
