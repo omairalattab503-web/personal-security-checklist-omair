@@ -164,19 +164,23 @@ class GeminiApiClient {
 
     final builder = BytesBuilder(copy: false);
     final completer = Completer<Uint8List>();
-    late final StreamSubscription<List<int>> sub;
+    StreamSubscription<List<int>>? sub;
+    var aborted = false;
 
-    sub = streamed.stream.timeout(timeout).listen(
+    sub = streamed.stream.listen(
       (chunk) {
+        if (aborted) return;
         if (cancelToken?.isCancelled == true) {
-          sub.cancel();
+          aborted = true;
+          sub?.cancel();
           if (!completer.isCompleted) {
             completer.completeError(const AnalysisCancelledException());
           }
           return;
         }
         if (builder.length + chunk.length > maxResponseBytes) {
-          sub.cancel();
+          aborted = true;
+          sub?.cancel();
           if (!completer.isCompleted) {
             completer.completeError(
               const GeminiApiException(
@@ -218,7 +222,17 @@ class GeminiApiClient {
       cancelOnError: true,
     );
 
-    final bytes = await completer.future;
+    final Uint8List bytes;
+    try {
+      bytes = await completer.future.timeout(timeout);
+    } on TimeoutException {
+      aborted = true;
+      await sub.cancel();
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Connection timed out while reading response.',
+      );
+    }
     return (statusCode, bytes);
   }
 
