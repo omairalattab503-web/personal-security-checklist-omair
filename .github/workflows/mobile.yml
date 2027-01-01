@@ -106,7 +106,7 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          timeout 240 flutter test --coverage --reporter expanded --timeout 60s
+          timeout 240 flutter test --coverage --timeout 60s
           if [ -f coverage/lcov.info ]; then
             python3 - <<'PY'
           import os, pathlib
@@ -123,16 +123,6 @@ jobs:
               fh.write(summary)
           PY
           fi
-
-      - name: Diagnose failing or stalled test file
-        if: failure()
-        working-directory: mobile
-        timeout-minutes: 6
-        run: |
-          for f in test/*_test.dart; do
-            echo "=== Running $f ==="
-            timeout 45 flutter test "$f" --reporter expanded --timeout 20s || echo "FAILED_OR_TIMEOUT: $f (exit $?)"
-          done
 
       - name: Upload coverage report
         if: always()

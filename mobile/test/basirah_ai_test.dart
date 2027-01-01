@@ -527,6 +527,11 @@ void main() {
         160,
         scrollable: find.byType(Scrollable).first,
       );
+      await Scrollable.ensureVisible(
+        tester.element(find.text('كيف أكتشف رسائل التصيد؟')),
+        alignment: 0.3,
+      );
+      await tester.pumpAndSettle();
       expect(find.text('كيف أكتشف رسائل التصيد؟'), findsOneWidget);
 
       await tester.tap(find.text('كيف أكتشف رسائل التصيد؟'));
