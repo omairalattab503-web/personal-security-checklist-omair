@@ -62,9 +62,11 @@ jobs:
             APP_VERSION="1.0.${GITHUB_RUN_NUMBER}"
             RELEASE_TAG="mobile-v${APP_VERSION}"
           fi
-          echo "version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${APP_VERSION}"
+            echo "build_number=${BUILD_NUMBER}"
+            echo "release_tag=${RELEASE_TAG}"
+          } >> "$GITHUB_OUTPUT"
           echo "Validating NEXARYX Mobile v${APP_VERSION} (build ${BUILD_NUMBER}) -> tag ${RELEASE_TAG}"
 
       - name: Setup Node.js and lockfile-pinned web dependencies

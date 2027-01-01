@@ -31,6 +31,7 @@ import 'package:nexaryx_security/features/basirah/basirah_privacy_guard.dart';
 import 'package:nexaryx_security/features/basirah/basirah_secret_store.dart';
 import 'package:nexaryx_security/features/basirah/basirah_settings_screen.dart';
 import 'package:nexaryx_security/features/basirah/basirah_storage.dart';
+import 'package:nexaryx_security/features/basirah/gemini_api_client.dart';
 import 'package:nexaryx_security/features/biometric/app_security_gate.dart';
 import 'package:nexaryx_security/features/biometric/biometric_auth_controller.dart';
 import 'package:nexaryx_security/features/biometric/cyber_guardian_screen.dart';
@@ -549,7 +550,7 @@ void main() {
         report: BasirahAnalysisReport(
           analysisId: 'a_1',
           analysisType: AnalysisType.message,
-          timestamp: DateTime(2026, 12, 1),
+          createdAt: DateTime(2026, 12, 1),
           verdict: AnalysisVerdict.likelySuspicious,
           riskLevel: AnalysisRiskLevel.high,
           confidenceDescription: 'high',
