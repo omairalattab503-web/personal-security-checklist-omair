@@ -111,15 +111,20 @@ class _SplashScreenState extends State<SplashScreen>
             opacity: _anim,
             child: Builder(
               builder: (context) {
-                final isPortrait = MediaQuery.sizeOf(context).aspectRatio < 0.85;
+                final size = MediaQuery.sizeOf(context);
+                final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+                final isPortrait = size.aspectRatio < 0.85;
+                final maxDecode = isPortrait ? 900 : 1600;
+                final decodeW = (size.width * dpr).round().clamp(480, maxDecode);
                 return Image.asset(
                   isPortrait
                       ? CyberelleAssets.splashMobile
                       : 'assets/images/cyberelle/cyberelle_hero_wide.webp',
                   fit: BoxFit.cover,
                   alignment: isPortrait
-                      ? const Alignment(0.0, -0.35)
+                      ? const Alignment(0.0, -0.55)
                       : const Alignment(0.55, -0.25),
+                  cacheWidth: decodeW,
                   errorBuilder: (_, __, ___) =>
                       const ColoredBox(color: Color(0xFF07070D)),
                 );

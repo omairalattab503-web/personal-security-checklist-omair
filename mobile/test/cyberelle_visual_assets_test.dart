@@ -103,7 +103,7 @@ void main() {
       }
     });
 
-    test('zero runtime references to external E: drive or excluded reference files in lib/', () {
+    test('zero runtime references to external E: drive, excluded files, or deleted directory', () {
       final libFiles = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
@@ -113,7 +113,18 @@ void main() {
         expect(text.contains('E:\\NEXARYX'), isFalse, reason: 'External drive ref in ${f.path}');
         expect(text.contains('00-Preview.webp'), isFalse, reason: 'Contact sheet ref in ${f.path}');
         expect(text.contains('cyberelle_master.png'), isFalse, reason: 'Master PNG ref in ${f.path}');
+        expect(text.contains('images/cybersecurity_stories'), isFalse, reason: 'Old stories dir ref in ${f.path}');
       }
+      expect(File('pubspec.yaml').readAsStringSync().contains('images/cybersecurity_stories'), isFalse);
+      expect(File('assets/data/cybersecurity_stories.json').readAsStringSync().contains('images/cybersecurity_stories'), isFalse);
+
+      // Guard portrait mascot decoding against 1:1 cacheHeight distortion.
+      final settingsText = File('lib/features/settings/settings_screen.dart').readAsStringSync();
+      final mascotIdx = settingsText.indexOf('CyberelleAssets.mascotPortrait');
+      expect(mascotIdx, greaterThan(-1));
+      final snippetEnd = (mascotIdx + 360).clamp(0, settingsText.length);
+      final mascotSnippet = settingsText.substring(mascotIdx, snippetEnd);
+      expect(mascotSnippet.contains('cacheHeight'), isFalse, reason: 'Portrait mascot must use single-axis cacheWidth only');
     });
   });
 
@@ -176,6 +187,25 @@ void main() {
             isNull,
             reason: 'Overflow on ${screen.runtimeType} in ${skin.name}',
           );
+        }
+
+        // Verify all 4 onboarding slides preserve 3:4 portrait ratio with zero overflow.
+        await tester.pumpWidget(
+          wrapScreen(
+            appCtrl: appCtrl,
+            child: OnboardingScreen(controller: appCtrl),
+            textScale: 1.4,
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (var slide = 0; slide < 4; slide++) {
+          final arWidget = tester.widget<AspectRatio>(find.byType(AspectRatio).first);
+          expect(arWidget.aspectRatio, closeTo(3 / 4, 0.001));
+          expect(tester.takeException(), isNull, reason: 'Overflow on onboarding slide $slide (${skin.name})');
+          if (slide < 3) {
+            await tester.tap(find.text(appCtrl.strings.next));
+            await tester.pumpAndSettle();
+          }
         }
 
         gc.dispose();

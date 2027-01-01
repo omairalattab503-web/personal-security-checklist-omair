@@ -406,9 +406,8 @@ class SettingsScreen extends StatelessWidget {
                             width: 56,
                             height: 56,
                             fit: BoxFit.cover,
-                            alignment: const Alignment(0.0, -0.45),
+                            alignment: const Alignment(0.0, -0.85),
                             cacheWidth: 168,
-                            cacheHeight: 168,
                             errorBuilder: (_, __, ___) => const NexaryxLogo(
                               size: 32,
                               variant: NexaryxLogoVariant.standalone,

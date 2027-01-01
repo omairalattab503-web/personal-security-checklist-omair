@@ -99,7 +99,7 @@ class _BadgePill extends StatelessWidget {
   }
 }
 
-/// Reusable 16:9 story cover art widget with graceful fallback.
+/// Reusable 4:3 story cover art widget with graceful fallback.
 class StoryCoverImage extends StatelessWidget {
   const StoryCoverImage({
     super.key,
@@ -113,6 +113,8 @@ class StoryCoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+    final decodeW = (MediaQuery.sizeOf(context).width * dpr).round().clamp(360, 960);
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: AspectRatio(
@@ -120,6 +122,7 @@ class StoryCoverImage extends StatelessWidget {
         child: Image.asset(
           assetPath,
           fit: BoxFit.cover,
+          cacheWidth: decodeW,
           errorBuilder: (_, __, ___) => DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

@@ -180,7 +180,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 children: [
                                   // CYBERELLE visual centerpiece across all 4 onboarding slides
                                   ConstrainedBox(
-                                    constraints: const BoxConstraints(maxHeight: 224),
+                                    constraints: const BoxConstraints(maxHeight: 260),
                                     child: Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(24),
@@ -205,30 +205,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(23),
                                         child: AspectRatio(
-                                          aspectRatio: 4 / 3,
-                                          child: Image.asset(
-                                            switch (index) {
-                                              0 => CyberelleAssets.onboardingPrivacy,
-                                              1 => CyberelleAssets.onboardingScamAwareness,
-                                              2 => CyberelleAssets.achievementLearningMilestone,
-                                              _ => CyberelleAssets.onboardingEmpowerment,
+                                          aspectRatio: 3 / 4,
+                                          child: Builder(
+                                            builder: (context) {
+                                              final image = Image.asset(
+                                                switch (index) {
+                                                  0 => CyberelleAssets.onboardingPrivacy,
+                                                  1 => CyberelleAssets.onboardingScamAwareness,
+                                                  2 => CyberelleAssets.achievementLearningMilestone,
+                                                  _ => CyberelleAssets.onboardingEmpowerment,
+                                                },
+                                                fit: index == 2
+                                                    ? BoxFit.contain
+                                                    : BoxFit.cover,
+                                                alignment: Alignment.center,
+                                                cacheWidth: index == 2 ? 384 : 600,
+                                                errorBuilder: (_, __, ___) => DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    gradient: LinearGradient(colors: grad),
+                                                  ),
+                                                  child: Icon(
+                                                    _slideIcons[index % _slideIcons.length],
+                                                    size: 48,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              );
+                                              if (index == 2) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.all(20),
+                                                  child: image,
+                                                );
+                                              }
+                                              return image;
                                             },
-                                            fit: index == 2
-                                                ? BoxFit.contain
-                                                : BoxFit.cover,
-                                            alignment: index == 3
-                                                ? const Alignment(0.0, -0.35)
-                                                : Alignment.center,
-                                            errorBuilder: (_, __, ___) => DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(colors: grad),
-                                              ),
-                                              child: Icon(
-                                                _slideIcons[index % _slideIcons.length],
-                                                size: 48,
-                                                color: Colors.white,
-                                              ),
-                                            ),
                                           ),
                                         ),
                                       ),

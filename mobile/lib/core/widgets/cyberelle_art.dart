@@ -29,8 +29,8 @@ class CyberelleArtBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
     final isDark = p.brightness == Brightness.dark;
-    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
-    final cachePx = ((size - padding * 2).clamp(16, 384) * dpr).round();
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 4.0);
+    final cachePx = ((size - padding * 2) * dpr).round().clamp(64, 384);
 
     final image = Image.asset(
       assetPath,
@@ -38,7 +38,6 @@ class CyberelleArtBadge extends StatelessWidget {
       height: size - padding * 2,
       fit: BoxFit.contain,
       cacheWidth: cachePx,
-      cacheHeight: cachePx,
       errorBuilder: (_, __, ___) => GradientMedallion(
         icon: fallbackIcon,
         colors: fallbackColors ?? p.heroGradient,
@@ -93,7 +92,7 @@ class CyberelleEmptyArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NexaryxPalette.of(context);
-    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 4.0);
     final cachePx = (size * dpr).round().clamp(64, 320);
 
     return SizedBox(
@@ -103,7 +102,6 @@ class CyberelleEmptyArt extends StatelessWidget {
         assetPath,
         fit: BoxFit.contain,
         cacheWidth: cachePx,
-        cacheHeight: cachePx,
         errorBuilder: (_, __, ___) => Center(
           child: GradientMedallion(
             icon: fallbackIcon,
