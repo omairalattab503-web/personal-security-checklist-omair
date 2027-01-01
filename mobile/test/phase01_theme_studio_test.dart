@@ -375,6 +375,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Isolated preview updates stage WITHOUT mutating controller or storage!
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('preview-stage-ramadanSerenity')),
+        -220,
+        scrollable: listScroll,
+      );
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('preview-stage-ramadanSerenity')), findsOneWidget);
       expect(tc.themeId, CyberelleThemeId.instaLight);
       expect(tcNotifications, 0);
