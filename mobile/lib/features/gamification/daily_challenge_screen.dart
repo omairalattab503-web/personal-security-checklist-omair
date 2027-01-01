@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../state/app_controller.dart';
 import 'gamification_controller.dart';
@@ -90,9 +92,22 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
-                        s.dailyChallengeTotalCount(gc.completedDailyChallengesCount),
-                        style: TextStyle(color: p.sub, fontSize: 12.5, fontWeight: FontWeight.w600),
+                      Row(
+                        children: [
+                          const CyberelleArtBadge(
+                            assetPath: CyberelleAssets.achievementDailyChallenge,
+                            size: 48,
+                            radius: 13,
+                            fallbackIcon: Icons.bolt_rounded,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              s.dailyChallengeTotalCount(gc.completedDailyChallengesCount),
+                              style: TextStyle(color: p.sub, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
                       ),
                       if (isCompleted) ...[
                         const SizedBox(height: 8),

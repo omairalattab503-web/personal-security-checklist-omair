@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
-import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import 'cyber_sos_catalog.dart';
 import 'incident_workflow_screen.dart';
@@ -390,14 +391,14 @@ class CyberSosScreen extends StatelessWidget {
                               : p.line,
                           child: Row(
                             children: [
-                              GradientMedallion(
-                                icon: cat.icon,
-                                colors: cat.isBlackmailCategory
+                              CyberelleArtBadge(
+                                assetPath: CyberelleAssets.cyberSos(cat.id),
+                                size: 48,
+                                radius: 13,
+                                fallbackIcon: cat.icon,
+                                fallbackColors: cat.isBlackmailCategory
                                     ? [p.advanced, p.goldDeep]
                                     : p.heroGradient,
-                                size: 44,
-                                iconSize: 21,
-                                radius: 13,
                               ),
                               const SizedBox(width: 12),
                               Expanded(

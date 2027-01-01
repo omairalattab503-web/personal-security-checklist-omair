@@ -116,7 +116,7 @@ class StoryCoverImage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: AspectRatio(
-        aspectRatio: 16 / 9,
+        aspectRatio: 4 / 3,
         child: Image.asset(
           assetPath,
           fit: BoxFit.cover,

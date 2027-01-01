@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -177,32 +178,47 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  // CYBERELLE visual centerpiece (slides 0 & 1) or geometric emblem (slides 2 & 3)
-                                  if (index == 0 || index == 1)
-                                    Container(
+                                  // CYBERELLE visual centerpiece across all 4 onboarding slides
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(maxHeight: 224),
+                                    child: Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(24),
+                                        color: (index == 2)
+                                            ? p.lavender.withValues(
+                                                alpha: p.brightness == Brightness.dark
+                                                    ? 0.42
+                                                    : 0.72,
+                                              )
+                                            : null,
                                         border: Border.all(
                                           color: p.stroke.withValues(alpha: 0.9),
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: grad[1].withValues(alpha: 0.28),
-                                            blurRadius: 24,
-                                            offset: const Offset(0, 10),
+                                            color: grad[1].withValues(alpha: 0.24),
+                                            blurRadius: 20,
+                                            offset: const Offset(0, 8),
                                           ),
                                         ],
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(23),
                                         child: AspectRatio(
-                                          aspectRatio: 16 / 9,
+                                          aspectRatio: 4 / 3,
                                           child: Image.asset(
-                                            index == 0
-                                                ? 'assets/images/cyberelle/cyberelle_celebration.webp'
-                                                : 'assets/images/cyberelle/cyberelle_hero_wide.webp',
-                                            fit: BoxFit.cover,
-                                            alignment: const Alignment(0.55, -0.2),
+                                            switch (index) {
+                                              0 => CyberelleAssets.onboardingPrivacy,
+                                              1 => CyberelleAssets.onboardingScamAwareness,
+                                              2 => CyberelleAssets.achievementLearningMilestone,
+                                              _ => CyberelleAssets.onboardingEmpowerment,
+                                            },
+                                            fit: index == 2
+                                                ? BoxFit.contain
+                                                : BoxFit.cover,
+                                            alignment: index == 3
+                                                ? const Alignment(0.0, -0.35)
+                                                : Alignment.center,
                                             errorBuilder: (_, __, ___) => DecoratedBox(
                                               decoration: BoxDecoration(
                                                 gradient: LinearGradient(colors: grad),
@@ -216,48 +232,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           ),
                                         ),
                                       ),
-                                    )
-                                  else
-                                    Container(
-                                      width: 156,
-                                      height: 156,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: RadialGradient(
-                                          colors: [
-                                            grad[1].withValues(alpha: 0.24),
-                                            grad[2].withValues(alpha: 0.08),
-                                            Colors.transparent,
-                                          ],
-                                        ),
-                                      ),
-                                      child: Center(
-                                        child: Container(
-                                          width: 108,
-                                          height: 108,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(32),
-                                            gradient: LinearGradient(
-                                              begin: Alignment.bottomLeft,
-                                              end: Alignment.topRight,
-                                              colors: grad,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: grad[1].withValues(alpha: 0.36),
-                                                blurRadius: 28,
-                                                offset: const Offset(0, 12),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Icon(
-                                            _slideIcons[index % _slideIcons.length],
-                                            size: 50,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
                                     ),
+                                  ),
                                   const SizedBox(height: 26),
                                   Text(
                                     title,

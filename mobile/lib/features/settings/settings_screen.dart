@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/link_launcher.dart';
@@ -399,9 +400,20 @@ class SettingsScreen extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 28,
                         backgroundColor: p.panel,
-                        child: const NexaryxLogo(
-                          size: 32,
-                          variant: NexaryxLogoVariant.standalone,
+                        child: ClipOval(
+                          child: Image.asset(
+                            CyberelleAssets.mascotPortrait,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0.0, -0.45),
+                            cacheWidth: 168,
+                            cacheHeight: 168,
+                            errorBuilder: (_, __, ___) => const NexaryxLogo(
+                              size: 32,
+                              variant: NexaryxLogoVariant.standalone,
+                            ),
+                          ),
                         ),
                       ),
                     ),

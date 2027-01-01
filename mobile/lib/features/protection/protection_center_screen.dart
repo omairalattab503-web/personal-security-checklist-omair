@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/radial_progress.dart';
 import '../../data/models/bundle_models.dart';
@@ -258,6 +260,7 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                 child: _ProtectionToolTile(
                   icon: Icons.emergency_outlined,
                   gradient: [p.advanced, p.goldDeep],
+                  imageAsset: CyberelleAssets.protectionIncidentResponse,
                   title: s.protectionSosTitle,
                   subtitle: s.p3SosSubtitle,
                   trailingBadge: s.p3SosOfflineBadge,
@@ -272,6 +275,7 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                 child: _ProtectionToolTile(
                   icon: Icons.checklist_rounded,
                   gradient: p.heroGradient,
+                  imageAsset: CyberelleAssets.protectionDigitalIdentity,
                   title: s.p3ChecklistTitle,
                   subtitle:
                       '${s.p3StatusCompleted}: ${checklistStats.completed} · ${s.p3StatusAttention}: ${checklistStats.needsAttention} · ${s.p3StatusUnassessed}: ${checklistStats.unassessed}',
@@ -329,8 +333,15 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(b.category.icon, color: p.gold, size: 20),
-                              const SizedBox(width: 8),
+                              CyberelleArtBadge(
+                                assetPath: CyberelleAssets.protectionCategory(
+                                  b.category.id,
+                                ),
+                                size: 40,
+                                radius: 11,
+                                fallbackIcon: b.category.icon,
+                              ),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   b.category.title(isAr),
@@ -690,6 +701,7 @@ class _ProtectionToolTile extends StatelessWidget {
     required this.gradient,
     required this.title,
     required this.subtitle,
+    this.imageAsset,
     this.trailingBadge,
     this.badgeColor,
     required this.onTap,
@@ -699,6 +711,7 @@ class _ProtectionToolTile extends StatelessWidget {
   final List<Color> gradient;
   final String title;
   final String subtitle;
+  final String? imageAsset;
   final String? trailingBadge;
   final Color? badgeColor;
   final VoidCallback onTap;
@@ -713,13 +726,22 @@ class _ProtectionToolTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            GradientMedallion(
-              icon: icon,
-              colors: gradient,
-              size: 44,
-              iconSize: 21,
-              radius: 14,
-            ),
+            if (imageAsset != null)
+              CyberelleArtBadge(
+                assetPath: imageAsset!,
+                size: 48,
+                radius: 14,
+                fallbackIcon: icon,
+                fallbackColors: gradient,
+              )
+            else
+              GradientMedallion(
+                icon: icon,
+                colors: gradient,
+                size: 44,
+                iconSize: 21,
+                radius: 14,
+              ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

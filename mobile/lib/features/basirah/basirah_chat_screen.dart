@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -249,6 +250,7 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                       ? NexaryxEmptyState(
                           icon: Icons.chat_bubble_outline_rounded,
                           title: s.basirahNoHistory,
+                          imageAsset: CyberelleAssets.emptyNoRecentActivity,
                         )
                       : ListView.builder(
                           controller: scrollCtrl,

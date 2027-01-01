@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/nexaryx_colors.dart';
-import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import 'gamification_models.dart';
 
 /// Displays a concise, theme-aware celebration dialog on level-up or badge unlock.
@@ -19,14 +20,16 @@ Future<void> showGamificationCelebration({
     builder: (ctx) => AlertDialog(
       title: Row(
         children: [
-          GradientMedallion(
-            icon: event.newLevel != null
+          CyberelleArtBadge(
+            assetPath: event.newLevel != null
+                ? CyberelleAssets.achievementLevelUnlocked
+                : CyberelleAssets.achievementUnlocked,
+            size: 48,
+            radius: 13,
+            fallbackIcon: event.newLevel != null
                 ? event.newLevel!.icon
                 : Icons.workspace_premium_rounded,
-            colors: p.heroGradient,
-            size: 40,
-            iconSize: 21,
-            radius: 12,
+            fallbackColors: p.heroGradient,
           ),
           const SizedBox(width: 10),
           Expanded(

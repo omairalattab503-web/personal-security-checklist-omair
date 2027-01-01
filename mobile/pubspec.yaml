@@ -34,7 +34,15 @@ flutter:
     - assets/images/app_icon_preview.webp
     - assets/images/omair-alattab.webp
     - assets/images/cyberelle/
-    - assets/images/cybersecurity_stories/
+    - assets/images/cyberelle/splash/
+    - assets/images/cyberelle/mascot/
+    - assets/images/cyberelle/onboarding/
+    - assets/images/cyberelle/learning/
+    - assets/images/cyberelle/stories/
+    - assets/images/cyberelle/protection/
+    - assets/images/cyberelle/cyber_sos/
+    - assets/images/cyberelle/achievements/
+    - assets/images/cyberelle/empty_states/
   fonts:
     - family: Alexandria
       fonts:

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/radial_progress.dart';
 import 'protection_controller.dart';
@@ -58,17 +60,36 @@ class SecurityScoreScreen extends StatelessWidget {
                       children: [
                         RadialProgress(
                           percent: score.overall,
-                          size: 92,
-                          strokeWidth: 9,
+                          size: 86,
+                          strokeWidth: 8.5,
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${score.overall} / 100',
-                                style: Theme.of(context).textTheme.headlineSmall,
+                              Row(
+                                children: [
+                                  const CyberelleArtBadge(
+                                    assetPath: CyberelleAssets
+                                        .achievementDigitalSafetyImprovement,
+                                    size: 30,
+                                    padding: 2,
+                                    radius: 9,
+                                    fallbackIcon: Icons.trending_up_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${score.overall} / 100',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 4),
                               Text(
@@ -254,9 +275,21 @@ class SecurityScoreScreen extends StatelessWidget {
               NexaryxCard(
                 padding: const EdgeInsets.all(14),
                 child: score.weaknesses.isEmpty
-                    ? Text(
-                        s.p3ScoreNoWeaknesses,
-                        style: TextStyle(color: p.sub, fontSize: 12.5, height: 1.45),
+                    ? Row(
+                        children: [
+                          const CyberelleEmptyArt(
+                            assetPath: CyberelleAssets.emptyNoRecommendations,
+                            fallbackIcon: Icons.verified_rounded,
+                            size: 48,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              s.p3ScoreNoWeaknesses,
+                              style: TextStyle(color: p.sub, fontSize: 12.5, height: 1.45),
+                            ),
+                          ),
+                        ],
                       )
                     : Wrap(
                         spacing: 8,

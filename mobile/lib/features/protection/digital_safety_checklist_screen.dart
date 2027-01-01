@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../data/models/bundle_models.dart';
 import 'protection_checklist_catalog.dart';
@@ -274,10 +276,14 @@ class _DigitalSafetyChecklistScreenState
 
               if (items.isEmpty) {
                 return NexaryxCard(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Icon(Icons.filter_list_off_rounded, color: p.sub, size: 32),
+                      const CyberelleEmptyArt(
+                        assetPath: CyberelleAssets.emptyChecklistComplete,
+                        fallbackIcon: Icons.filter_list_off_rounded,
+                        size: 72,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         s.p3ChecklistEmptyFilter,

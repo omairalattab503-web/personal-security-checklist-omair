@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -242,6 +243,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
       return NexaryxEmptyState(
         icon: Icons.search_off_rounded,
         title: s.noResults,
+        imageAsset: CyberelleAssets.emptyNoSearchResults,
         actionLabel: s.resetFilters,
         onAction: () {
           _searchController.clear();
@@ -373,6 +375,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
       return NexaryxEmptyState(
         icon: Icons.category_outlined,
         title: s.noResults,
+        imageAsset: CyberelleAssets.emptyNoSearchResults,
         actionLabel: s.clearSearch,
         onAction: () {
           _searchController.clear();

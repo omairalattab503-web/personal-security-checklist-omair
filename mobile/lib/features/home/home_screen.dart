@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_logo.dart';
 import '../../core/widgets/priority_badge.dart';
@@ -934,11 +936,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         gradient: LinearGradient(colors: p.softGradient),
                         child: Row(
                           children: [
-                            GradientMedallion(
-                              icon: Icons.verified_rounded,
-                              colors: [p.essential, p.info],
-                              size: 46,
-                              iconSize: 24,
+                            const CyberelleEmptyArt(
+                              assetPath: CyberelleAssets.emptyChecklistComplete,
+                              fallbackIcon: Icons.verified_rounded,
+                              size: 56,
                             ),
                             const SizedBox(width: 12),
                             Expanded(

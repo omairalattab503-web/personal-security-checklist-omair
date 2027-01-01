@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -105,14 +106,24 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Cinematic CYBERELLE character hero photograph (aspect ratio preserved, zero stretching)
+          // Cinematic CYBERELLE character hero photograph (portrait artwork on phones, wide hero on tablets/landscape)
           FadeTransition(
             opacity: _anim,
-            child: Image.asset(
-              'assets/images/cyberelle/cyberelle_hero_wide.webp',
-              fit: BoxFit.cover,
-              alignment: const Alignment(0.55, -0.25),
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF07070D)),
+            child: Builder(
+              builder: (context) {
+                final isPortrait = MediaQuery.sizeOf(context).aspectRatio < 0.85;
+                return Image.asset(
+                  isPortrait
+                      ? CyberelleAssets.splashMobile
+                      : 'assets/images/cyberelle/cyberelle_hero_wide.webp',
+                  fit: BoxFit.cover,
+                  alignment: isPortrait
+                      ? const Alignment(0.0, -0.35)
+                      : const Alignment(0.55, -0.25),
+                  errorBuilder: (_, __, ___) =>
+                      const ColoredBox(color: Color(0xFF07070D)),
+                );
+              },
             ),
           ),
 

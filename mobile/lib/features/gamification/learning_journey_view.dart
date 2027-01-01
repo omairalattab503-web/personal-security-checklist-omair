@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/utils/section_icons.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/priority_badge.dart';
 import '../../core/widgets/radial_progress.dart';
@@ -58,11 +60,19 @@ class LearningJourneyView extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            RadialProgress(
-                              percent: progress.overallPercent,
-                              size: 74,
-                              strokeWidth: 7.5,
-                            ),
+                            if (progress.completedLessons == 0)
+                              const CyberelleArtBadge(
+                                assetPath: CyberelleAssets.emptyNoLearningProgress,
+                                size: 68,
+                                radius: 18,
+                                fallbackIcon: Icons.auto_stories_rounded,
+                              )
+                            else
+                              RadialProgress(
+                                percent: progress.overallPercent,
+                                size: 74,
+                                strokeWidth: 7.5,
+                              ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
@@ -130,12 +140,16 @@ class LearningJourneyView extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      GradientMedallion(
-                        icon: challengeDone ? Icons.check_circle_rounded : Icons.bolt_rounded,
-                        colors: challengeDone ? [p.essential, p.info] : p.heroGradient,
-                        size: 42,
-                        iconSize: 21,
+                      CyberelleArtBadge(
+                        assetPath: CyberelleAssets.achievementDailyChallenge,
+                        size: 46,
                         radius: 13,
+                        fallbackIcon: challengeDone
+                            ? Icons.check_circle_rounded
+                            : Icons.bolt_rounded,
+                        fallbackColors: challengeDone
+                            ? [p.essential, p.info]
+                            : p.heroGradient,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -244,12 +258,13 @@ class _PathwayCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GradientMedallion(
-                  icon: path.icon,
-                  colors: progress.isCompleted ? [p.essential, p.info] : grad,
-                  size: 46,
-                  iconSize: 22,
+                CyberelleArtBadge(
+                  assetPath: CyberelleAssets.learningPath(path.id),
+                  size: 52,
                   radius: 14,
+                  fallbackIcon: path.icon,
+                  fallbackColors:
+                      progress.isCompleted ? [p.essential, p.info] : grad,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -422,12 +437,16 @@ class PathwayDetailScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            GradientMedallion(
-                              icon: path.icon,
-                              colors: pathProgress.isCompleted ? [p.essential, p.info] : grad,
-                              size: 46,
-                              iconSize: 22,
+                            CyberelleArtBadge(
+                              assetPath: pathProgress.completedCount == 0
+                                  ? CyberelleAssets.emptyPathwayNotStarted
+                                  : CyberelleAssets.learningPath(path.id),
+                              size: 52,
                               radius: 14,
+                              fallbackIcon: path.icon,
+                              fallbackColors: pathProgress.isCompleted
+                                  ? [p.essential, p.info]
+                                  : grad,
                             ),
                             const SizedBox(width: 12),
                             Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/nexaryx_colors.dart';
 import '../theme/nexaryx_theme.dart';
 import 'animated_ui.dart';
+import 'cyberelle_art.dart';
 
 /// Unified premium gradient primary button supporting loading, disabled, and success states.
 class NexaryxGradientButton extends StatelessWidget {
@@ -225,6 +226,7 @@ class NexaryxEmptyState extends StatelessWidget {
     this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.imageAsset,
   });
 
   final IconData icon;
@@ -232,6 +234,7 @@ class NexaryxEmptyState extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? imageAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -242,13 +245,20 @@ class NexaryxEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GradientMedallion(
-              icon: icon,
-              colors: [p.gold, p.accentSecondary],
-              size: 62,
-              iconSize: 30,
-              radius: 20,
-            ),
+            if (imageAsset != null)
+              CyberelleEmptyArt(
+                assetPath: imageAsset!,
+                fallbackIcon: icon,
+                size: 86,
+              )
+            else
+              GradientMedallion(
+                icon: icon,
+                colors: [p.gold, p.accentSecondary],
+                size: 62,
+                iconSize: 30,
+                radius: 20,
+              ),
             const SizedBox(height: 16),
             Text(
               title,

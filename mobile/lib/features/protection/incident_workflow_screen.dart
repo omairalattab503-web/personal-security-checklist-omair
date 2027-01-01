@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import 'protection_controller.dart';
 import 'protection_models.dart';
@@ -218,13 +220,27 @@ class _IncidentWorkflowScreenState extends State<IncidentWorkflowScreen> {
                     NexaryxCard(
                       padding: const EdgeInsets.all(14),
                       borderColor: p.stroke,
-                      child: Text(
-                        cat.summary(isAr),
-                        style: TextStyle(
-                          color: p.text,
-                          fontSize: 13.2,
-                          height: 1.5,
-                        ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CyberelleArtBadge(
+                            assetPath: CyberelleAssets.cyberSos(cat.id),
+                            size: 46,
+                            radius: 13,
+                            fallbackIcon: cat.icon,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              cat.summary(isAr),
+                              style: TextStyle(
+                                color: p.text,
+                                fontSize: 13.0,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 12),

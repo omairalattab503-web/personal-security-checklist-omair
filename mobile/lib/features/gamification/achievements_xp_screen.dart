@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
+import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../state/app_controller.dart';
 import 'gamification_controller.dart';
@@ -155,6 +157,7 @@ class AchievementsXpScreen extends StatelessWidget {
                 NexaryxEmptyState(
                   icon: Icons.bolt_outlined,
                   title: s.xpHistoryEmpty,
+                  imageAsset: CyberelleAssets.emptyNoAchievements,
                 )
               else
                 NexaryxCard(
@@ -234,12 +237,13 @@ class _AchievementDetailCard extends StatelessWidget {
         opacity: unlocked ? 1.0 : 0.65,
         child: Row(
           children: [
-            GradientMedallion(
-              icon: badge.icon,
-              colors: unlocked ? p.heroGradient : [p.track, p.track],
-              size: 46,
-              iconSize: 22,
+            CyberelleArtBadge(
+              assetPath: CyberelleAssets.achievementBadge(badge.id),
+              size: 52,
               radius: 14,
+              dimmed: !unlocked,
+              fallbackIcon: badge.icon,
+              fallbackColors: unlocked ? p.heroGradient : [p.track, p.track],
             ),
             const SizedBox(width: 12),
             Expanded(

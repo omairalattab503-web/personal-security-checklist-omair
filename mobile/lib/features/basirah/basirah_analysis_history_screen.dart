@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
@@ -83,6 +84,7 @@ class BasirahAnalysisHistoryScreen extends StatelessWidget {
                 NexaryxEmptyState(
                   icon: Icons.history_toggle_off_rounded,
                   title: s.p4HistoryEmpty,
+                  imageAsset: CyberelleAssets.emptyNoRecentActivity,
                 )
               else
                 for (final entry in entries)
