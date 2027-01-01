@@ -272,7 +272,14 @@ void main() {
       var mode = 'ok';
       final client = MockClient((req) async {
         if (mode == 'ok') {
-          return http.Response(remoteBody, 200, headers: {'etag': '"v2"'});
+          return http.Response.bytes(
+            utf8.encode(remoteBody),
+            200,
+            headers: {
+              'content-type': 'application/json; charset=utf-8',
+              'etag': '"v2"',
+            },
+          );
         }
         if (mode == '304') {
           expect(req.headers['If-None-Match'], '"v2"');

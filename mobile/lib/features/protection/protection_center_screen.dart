@@ -265,50 +265,6 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Phase 5 Cyber Threat Radar entry inside Protection Center
-              if (widget.onOpenThreatRadar != null) ...[
-                StaggeredEntrance(
-                  index: 1,
-                  child: _ProtectionToolTile(
-                    icon: Icons.radar_rounded,
-                    gradient: p.brandGradient,
-                    title: s.p5RadarTitle,
-                    subtitle: s.p5RadarSubtitle,
-                    trailingBadge: (widget.threatRadarController?.unreadNotificationCount ?? 0) > 0
-                        ? '${widget.threatRadarController!.unreadNotificationCount} ${s.p5UnreadBadge}'
-                        : s.p5OpenRadarBtn,
-                    badgeColor: p.gold,
-                    onTap: widget.onOpenThreatRadar!,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    if (widget.onOpenScamWatch != null)
-                      ActionChip(
-                        avatar: Icon(Icons.warning_amber_rounded, size: 15, color: p.optional),
-                        label: Text(s.p5ScamWatchTitle, style: const TextStyle(fontSize: 11.5)),
-                        onPressed: widget.onOpenScamWatch,
-                      ),
-                    if (widget.onOpenPlatformSafety != null)
-                      ActionChip(
-                        avatar: Icon(Icons.forum_outlined, size: 15, color: p.deepPurple),
-                        label: Text(s.p5PlatformSafetyTitle, style: const TextStyle(fontSize: 11.5)),
-                        onPressed: widget.onOpenPlatformSafety,
-                      ),
-                    if (widget.onOpenNotificationCenter != null)
-                      ActionChip(
-                        avatar: Icon(Icons.notifications_outlined, size: 15, color: p.gold),
-                        label: Text(s.p5NotificationCenterTitle, style: const TextStyle(fontSize: 11.5)),
-                        onPressed: widget.onOpenNotificationCenter,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-              ],
-
               // 2. Primary Phase 3 Actions: Cyber SOS + Digital Safety Checklist
               StaggeredEntrance(
                 index: 1,
@@ -368,6 +324,50 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                   onTap: widget.onOpenLinkCheck ?? widget.onOpenBasirahTab,
                 ),
               ),
+
+              // Phase 5 Cyber Threat Radar entry inside Protection Center
+              if (widget.onOpenThreatRadar != null) ...[
+                const SizedBox(height: 10),
+                StaggeredEntrance(
+                  index: 3,
+                  child: _ProtectionToolTile(
+                    icon: Icons.radar_rounded,
+                    gradient: p.brandGradient,
+                    title: s.p5RadarTitle,
+                    subtitle: s.p5RadarSubtitle,
+                    trailingBadge: (widget.threatRadarController?.unreadNotificationCount ?? 0) > 0
+                        ? '${widget.threatRadarController!.unreadNotificationCount} ${s.p5UnreadBadge}'
+                        : s.p5OpenRadarBtn,
+                    badgeColor: p.gold,
+                    onTap: widget.onOpenThreatRadar!,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (widget.onOpenScamWatch != null)
+                      ActionChip(
+                        avatar: Icon(Icons.warning_amber_rounded, size: 15, color: p.optional),
+                        label: Text(s.p5ScamWatchTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenScamWatch,
+                      ),
+                    if (widget.onOpenPlatformSafety != null)
+                      ActionChip(
+                        avatar: Icon(Icons.forum_outlined, size: 15, color: p.deepPurple),
+                        label: Text(s.p5PlatformSafetyTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenPlatformSafety,
+                      ),
+                    if (widget.onOpenNotificationCenter != null)
+                      ActionChip(
+                        avatar: Icon(Icons.notifications_outlined, size: 15, color: p.gold),
+                        label: Text(s.p5NotificationCenterTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenNotificationCenter,
+                      ),
+                  ],
+                ),
+              ],
 
               // 3. Six Protection Categories Grid with honest status
               const SizedBox(height: 22),
