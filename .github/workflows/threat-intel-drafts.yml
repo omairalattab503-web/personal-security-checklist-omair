@@ -1,0 +1,32 @@
+name: CYBERELLE Threat Intel Drafts
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-drafts:
+    name: Validate Manifest & Collect Reviewable Drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Validate bundled manifest and collect official drafts (never auto-publishes)
+        run: python3 mobile/scripts/collect_threat_drafts.py --output-dir draft-output
+
+      - name: Upload editorial review report & drafts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: CYBERELLE-Threat-Intel-Drafts
+          path: |
+            draft-output/drafts.json
+            draft-output/editorial_review_report.md
+          retention-days: 14

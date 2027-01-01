@@ -8,6 +8,7 @@ import 'features/gamification/gamification_controller.dart';
 import 'features/protection/protection_controller.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
+import 'features/threat_intel/threat_radar_controller.dart';
 import 'state/app_controller.dart';
 import 'state/update_controller.dart';
 
@@ -19,6 +20,7 @@ class NexaryxApp extends StatelessWidget {
     this.basirahController,
     this.gamificationController,
     this.protectionController,
+    this.threatRadarController,
     this.animateAmbient = true,
     this.skipIntro = false,
   });
@@ -28,6 +30,7 @@ class NexaryxApp extends StatelessWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
+  final ThreatRadarController? threatRadarController;
   final bool animateAmbient;
   final bool skipIntro;
 
@@ -67,6 +70,7 @@ class NexaryxApp extends StatelessWidget {
                   basirahController: basirahController,
                   gamificationController: gamificationController,
                   protectionController: protectionController,
+                  threatRadarController: threatRadarController,
                 )
               : SplashScreen(
                   controller: controller,
@@ -74,6 +78,7 @@ class NexaryxApp extends StatelessWidget {
                   basirahController: basirahController,
                   gamificationController: gamificationController,
                   protectionController: protectionController,
+                  threatRadarController: threatRadarController,
                 ),
         );
       },

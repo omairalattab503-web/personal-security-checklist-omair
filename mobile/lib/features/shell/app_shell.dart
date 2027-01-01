@@ -40,6 +40,11 @@ import '../protection/protection_secret_store.dart';
 import '../protection/security_score_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/story_detail_screen.dart';
+import '../threat_intel/platform_safety_screen.dart';
+import '../threat_intel/scam_watch_screen.dart';
+import '../threat_intel/security_notification_center_screen.dart';
+import '../threat_intel/threat_radar_controller.dart';
+import '../threat_intel/threat_radar_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -50,6 +55,7 @@ class AppShell extends StatefulWidget {
     this.basirahController,
     this.gamificationController,
     this.protectionController,
+    this.threatRadarController,
     this.relockGraceDuration = const Duration(seconds: 30),
   });
 
@@ -59,6 +65,7 @@ class AppShell extends StatefulWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
+  final ThreatRadarController? threatRadarController;
   final Duration relockGraceDuration;
 
   @override
@@ -75,6 +82,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   BasirahIntelligenceController? _ownedIntelController;
   GamificationController? _ownedGamificationController;
   ProtectionController? _ownedProtectionController;
+  ThreatRadarController? _ownedThreatRadarController;
 
   BasirahController get _effectiveBasirahController {
     if (widget.basirahController != null) return widget.basirahController!;
@@ -103,6 +111,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       appController: widget.controller,
       repository: ProtectionRepository(secretStore: InMemoryProtectionSecretStore()),
     );
+  }
+
+  ThreatRadarController get _effectiveThreatRadarController {
+    if (widget.threatRadarController != null) return widget.threatRadarController!;
+    if (_ownedThreatRadarController == null) {
+      final ctrl = ThreatRadarController();
+      ctrl.init();
+      _ownedThreatRadarController = ctrl;
+    }
+    return _ownedThreatRadarController!;
   }
 
   @override
@@ -137,6 +155,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _ownedIntelController?.dispose();
     _ownedGamificationController?.dispose();
     _ownedProtectionController?.dispose();
+    _ownedThreatRadarController?.dispose();
     _learningSubTab.dispose();
     _confetti.dispose();
     super.dispose();
@@ -260,6 +279,71 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           initialMode: AnalysisType.link,
           onOpenSectionSlug: _openSectionBySlug,
           onOpenCyberSosId: _openCyberSosById,
+        ),
+      ),
+    );
+  }
+
+  void _openBasirahWithContext(String prefillText, AnalysisType? mode) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahAnalyzerScreen(
+          intelligenceController: _effectiveIntelController,
+          initialMode: mode ?? AnalysisType.situation,
+          initialText: prefillText,
+          onOpenSectionSlug: _openSectionBySlug,
+          onOpenCyberSosId: _openCyberSosById,
+        ),
+      ),
+    );
+  }
+
+  void _openThreatRadar() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => ThreatRadarScreen(
+          appController: widget.controller,
+          radarController: _effectiveThreatRadarController,
+          onOpenSectionSlug: _openSectionBySlug,
+          onOpenCyberSosId: _openCyberSosById,
+          onOpenSafetyChecklist: _openSafetyChecklist,
+          onAskBasirah: _openBasirahWithContext,
+        ),
+      ),
+    );
+  }
+
+  void _openScamWatch() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => ScamWatchScreen(
+          appController: widget.controller,
+          onOpenSectionSlug: _openSectionBySlug,
+          onOpenCyberSosId: _openCyberSosById,
+        ),
+      ),
+    );
+  }
+
+  void _openPlatformSafety() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => PlatformSafetyScreen(
+          appController: widget.controller,
+          radarController: _effectiveThreatRadarController,
+          onOpenSectionSlug: _openSectionBySlug,
+        ),
+      ),
+    );
+  }
+
+  void _openNotificationCenter({int initialTab = 0}) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => SecurityNotificationCenterScreen(
+          appController: widget.controller,
+          radarController: _effectiveThreatRadarController,
+          initialTab: initialTab,
         ),
       ),
     );
@@ -445,6 +529,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             basirahController: bc,
                             gamificationController: _effectiveGamificationController,
                             protectionController: _effectiveProtectionController,
+                            threatRadarController: _effectiveThreatRadarController,
+                            onOpenThreatRadar: _openThreatRadar,
                             onOpenBasirahChat: _openBasirahChat,
                             onOpenBasirahSettings: _openBasirahSettings,
                             onOpenBasirahTab: () => _selectTab(2),
@@ -493,6 +579,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             onOpenSafetyChecklist: _openSafetyChecklist,
                             onOpenSecurityScore: _openSecurityScore,
                             onOpenLinkCheck: _openLinkCheck,
+                            threatRadarController: _effectiveThreatRadarController,
+                            onOpenThreatRadar: _openThreatRadar,
+                            onOpenScamWatch: _openScamWatch,
+                            onOpenPlatformSafety: _openPlatformSafety,
+                            onOpenNotificationCenter: () => _openNotificationCenter(initialTab: 0),
                           ),
                           SettingsScreen(
                             controller: widget.controller,
@@ -501,6 +592,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             basirahController: bc,
                             gamificationController: _effectiveGamificationController,
                             onOpenAchievementsXp: _openAchievementsXp,
+                            onOpenThreatPreferences: () => _openNotificationCenter(initialTab: 1),
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -527,6 +619,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   basirahController: bc,
                   gamificationController: _effectiveGamificationController,
                   protectionController: _effectiveProtectionController,
+                  threatRadarController: _effectiveThreatRadarController,
                   gateway: widget.biometricGateway,
                   onUnlocked: () {
                     if (mounted) setState(() => _locked = false);

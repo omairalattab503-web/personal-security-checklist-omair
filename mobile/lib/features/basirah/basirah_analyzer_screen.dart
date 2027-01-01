@@ -17,12 +17,14 @@ class BasirahAnalyzerScreen extends StatefulWidget {
     super.key,
     required this.intelligenceController,
     this.initialMode = AnalysisType.message,
+    this.initialText,
     this.onOpenSectionSlug,
     this.onOpenCyberSosId,
   });
 
   final BasirahIntelligenceController intelligenceController;
   final AnalysisType initialMode;
+  final String? initialText;
   final ValueChanged<String>? onOpenSectionSlug;
   final ValueChanged<String>? onOpenCyberSosId;
 
@@ -42,6 +44,9 @@ class _BasirahAnalyzerScreenState extends State<BasirahAnalyzerScreen> {
   void initState() {
     super.initState();
     _mode = widget.initialMode;
+    if (widget.initialText != null && widget.initialText!.trim().isNotEmpty) {
+      _textCtrl.text = widget.initialText!.trim();
+    }
   }
 
   @override

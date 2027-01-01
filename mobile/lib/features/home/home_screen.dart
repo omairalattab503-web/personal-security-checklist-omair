@@ -21,6 +21,7 @@ import '../gamification/gamification_controller.dart';
 import '../protection/protection_controller.dart';
 import '../protection/protection_models.dart';
 import '../settings/theme_studio.dart';
+import '../threat_intel/threat_radar_controller.dart';
 import 'digital_security_pulse_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -30,6 +31,8 @@ class HomeScreen extends StatefulWidget {
     this.basirahController,
     this.gamificationController,
     this.protectionController,
+    this.threatRadarController,
+    this.onOpenThreatRadar,
     this.onOpenBasirahChat,
     this.onOpenBasirahSettings,
     this.onOpenBasirahTab,
@@ -54,6 +57,8 @@ class HomeScreen extends StatefulWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
+  final ThreatRadarController? threatRadarController;
+  final VoidCallback? onOpenThreatRadar;
   final VoidCallback? onOpenBasirahChat;
   final VoidCallback? onOpenBasirahSettings;
   final VoidCallback? onOpenBasirahTab;
@@ -662,6 +667,77 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Compact Phase 5 Threat Radar entry card
+              if (widget.onOpenThreatRadar != null) ...[
+                StaggeredEntrance(
+                  index: 3,
+                  child: ScaleTap(
+                    onTap: widget.onOpenThreatRadar,
+                    child: NexaryxCard(
+                      padding: const EdgeInsets.all(14),
+                      borderColor: p.stroke,
+                      child: Row(
+                        children: [
+                          GradientMedallion(
+                            icon: Icons.radar_rounded,
+                            colors: p.brandGradient,
+                            size: 42,
+                            iconSize: 21,
+                            radius: 13,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.p5HomeRadarTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  widget.threatRadarController?.featuredAlert?.title(c.isAr) ??
+                                      s.p5RadarSubtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: p.sub, fontSize: 11.8),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          if (widget.threatRadarController != null &&
+                              widget.threatRadarController!.unreadNotificationCount > 0)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: p.gold.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${widget.threatRadarController!.unreadNotificationCount}',
+                                style: TextStyle(
+                                  color: p.gold,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            )
+                          else
+                            Icon(
+                              c.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                              color: p.gold,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],

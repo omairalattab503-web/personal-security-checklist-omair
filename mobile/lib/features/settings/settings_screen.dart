@@ -32,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
     this.basirahController,
     this.gamificationController,
     this.onOpenAchievementsXp,
+    this.onOpenThreatPreferences,
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
@@ -44,6 +45,7 @@ class SettingsScreen extends StatelessWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final VoidCallback? onOpenAchievementsXp;
+  final VoidCallback? onOpenThreatPreferences;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
@@ -796,6 +798,19 @@ class SettingsScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                if (onOpenThreatPreferences != null) ...[
+                  ListTile(
+                    leading: Icon(Icons.radar_rounded, color: p.gold),
+                    title: Text(s.p5ProfileRadarTile, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(s.p5ProfileRadarSubtitle, style: TextStyle(color: p.sub, fontSize: 12.2)),
+                    trailing: Icon(
+                      controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                      color: p.sub,
+                    ),
+                    onTap: onOpenThreatPreferences,
+                  ),
+                  const Divider(),
+                ],
                 ListTile(
                   leading: Icon(Icons.bookmark_rounded, color: p.gold),
                   title: Text(s.bookmarksTitle, style: const TextStyle(fontWeight: FontWeight.w600)),

@@ -1048,4 +1048,185 @@ class AppStrings {
         'فحص بنيوي محلي آمن للروابط دون فتحها، مع تحليل سياقي اختياري عبر بصيرة AI.',
         'Safe local structural URL inspection without opening links, plus optional AI context.',
       );
+
+  // ==================== Phase 5: Threat Intelligence & Radar ====================
+  String get p5RadarTitle => t('رادار التهديدات الرقمية', 'Cyber Threat Radar');
+  String get p5RadarSubtitle => t(
+        'تنبيهات وتوصيات توعوية منشورة من مصادر رسمية موثقة.',
+        'Published awareness advisories from verified official sources.',
+      );
+  String get p5RadarDisclaimer => t(
+        'يعرض تنبيهات توعية منشورة — لا يفحص جهازك أو تطبيقاتك.',
+        'Displays published awareness advisories — does not scan your device or apps.',
+      );
+  String get p5FeaturedAlert => t('أبرز تنبيه منشور', 'Featured Security Alert');
+  String get p5LatestAlerts => t('أحدث التنبيهات والتوصيات', 'Latest Alerts & Advisories');
+  String get p5ThreatCategories => t('تصنيفات التهديدات', 'Threat Categories');
+  String get p5ReadMore => t('اقرئي التفاصيل', 'Read more');
+  String get p5Refresh => t('تحديث', 'Refresh');
+  String get p5Retry => t('إعادة المحاولة', 'Retry');
+  String get p5ClearFilters => t('مسح الفلاتر', 'Clear filters');
+  String get p5SearchAlertsHint => t('ابحثي في التنبيهات أو المنصات…', 'Search alerts or platforms…');
+  String get p5NoAlertsMatch => t('لا توجد تنبيهات مطابقة لبحثك.', 'No alerts match your filters.');
+  String get p5NoRelevantAlerts => t('لا توجد تنبيهات ذات صلة عالية حالياً.', 'No highly relevant alerts right now.');
+  String get p5SyncUpToDate => t('المحتوى محدّث', 'Up to date');
+  String get p5SyncRefreshing => t('جارٍ التحديث…', 'Refreshing…');
+  String get p5SyncOffline => t('وضع عدم الاتصال — يُعرض المحتوى المحفوظ محلياً', 'Offline — showing saved local content');
+  String get p5SyncPartial => t('تحديث جزئي — تم تجاهل سجلات غير صالحة', 'Partial update — invalid entries skipped');
+  String get p5SyncError => t('تعذّر التحديث — بقي المحتوى السابق محفوظاً', 'Refresh failed — cached content preserved');
+  String get p5SyncInvalid => t('استجابة غير صالحة — لم يُستبدل المحتوى المحفوظ', 'Invalid response — cache preserved');
+  String get p5CacheStaleBanner => t(
+        'مرّ أكثر من 7 أيام على آخر تحديث ناجح. يُنصح بالتحديث عند توفر الإنترنت.',
+        'Over 7 days since the last successful refresh. Refresh when online.',
+      );
+  String p5LastSyncedLabel(String date) => t('آخر تحديث ناجح: $date', 'Last updated: $date');
+  String p5PublishedLabel(String date) => t('تاريخ النشر: $date', 'Published: $date');
+  String p5VerifiedLabel(String date) => t('آخر تحقق: $date', 'Last verified: $date');
+  String p5ExpiredBadge => t('يحتاج مراجعة', 'Needs review');
+  String get p5UnreadBadge => t('غير مقروء', 'Unread');
+  String get p5SavedBadge => t('محفوظ', 'Saved');
+  String get p5MarkRead => t('تحديد كمقروء', 'Mark as read');
+  String get p5MarkUnread => t('تحديد كغير مقروء', 'Mark as unread');
+  String get p5MarkAllRead => t('تحديد الكل كمقروء', 'Mark all read');
+  String get p5CopySummary => t('نسخ الملخص العام', 'Copy public summary');
+  String get p5SummaryCopied => t('تم نسخ الملخص العام والمصدر.', 'Public summary and source copied.');
+  String get p5OpenSource => t('فتح المصدر الرسمي', 'Open official source');
+  String get p5TechnicalDetails => t('تفاصيل تقنية إضافية', 'Technical details');
+  String get p5SourceLabel => t('المصدر الموثّق', 'Verified source');
+  String get p5AffectedPlatforms => t('المنصات المتأثرة', 'Affected platforms');
+  String get p5WhatHappened => t('ماذا حدث؟', 'What happened?');
+  String get p5WhoAffected => t('من قد يتأثر؟', 'Who may be affected?');
+  String get p5WhyItMatters => t('لماذا يهمّك؟', 'Why does it matter?');
+  String get p5WarningSigns => t('مؤشرات الخطر', 'Warning signs');
+  String get p5WhatToDo => t('ماذا تفعلين الآن؟', 'What to do now');
+  String get p5WhatToAvoid => t('ما يجب تجنّبه', 'What to avoid');
+  String get p5RelatedResources => t('دروس وقوائم الحماية المرتبطة', 'Related lessons & checklist actions');
+  String get p5OpenCyberSos => t('فتح مسار الطوارئ (Cyber SOS)', 'Open Cyber SOS workflow');
+  String get p5AskBasirahTitle => t('اسألي بصيرة AI عن هذا التنبيه', 'Ask BASIRAH AI about this alert');
+  String get p5AskBasirahExplain => t('اشرحي لي هذا التهديد', 'Explain this threat');
+  String get p5AskBasirahProtect => t('كيف أحمي نفسي؟', 'How can I protect myself?');
+  String get p5AskBasirahAnalyzeMsg => t('حللي رسالة مشابهة', 'Analyze a similar message');
+  String get p5AskBasirahWhatNow => t('ماذا أفعل الآن؟', 'What should I do now?');
+  String get p5BasirahConsentHint => t(
+        'سيُفتح السياق العام فقط داخل بصيرة للمراجعة والموافقة الصريحة قبل أي إرسال خارجي.',
+        'Only public context opens in BASIRAH for your review and explicit consent before sending.',
+      );
+
+  // Quick hub entries
+  String get p5ScamWatchTitle => t('مرصد الاحتيال الرقمي', 'Scam Watch');
+  String get p5ScamWatchSubtitle => t(
+        '12 أسلوب احتيال شائع — محتوى توعوي دائم مع أمثلة آمنة.',
+        '12 common scam patterns — evergreen awareness with safe examples.',
+      );
+  String get p5ScamHowItBegins => t('كيف يبدأ الاحتيال؟', 'How it typically begins');
+  String get p5ScamSafeExample => t('مثال تعليمي آمن', 'Safe educational example');
+  String get p5ScamEvergreenBadge => t('توعية دائمة (ليست خبراً عاجلاً)', 'Evergreen guidance');
+  String get p5PlatformSafetyTitle => t('مركز أمان منصات التواصل', 'Social Platform Safety Center');
+  String get p5PlatformSafetySubtitle => t(
+        'إرشادات حماية 10 منصات شائعة وموارد السلامة الرقمية للنساء.',
+        'Practical protection guides for 10 platforms and women’s safety resources.',
+      );
+  String get p5PlatformIconNote => t(
+        'تُستخدم شارات أحرف مؤقتة ريثما تتوفر مكتبة أيقونات المنصات المرخّصة نهائياً.',
+        'Clean monogram badges are used until a finalized licensed platform icon library is supplied.',
+      );
+  String get p5WomensSafetyTitle => t('موارد السلامة الرقمية للنساء', 'Women’s Digital Safety Resources');
+  String get p5WomensSafetyDisclaimer => t(
+        'موارد دولية داعمة لا تحلّ محل الجهات المحلية المختصة أو الدعم البشري الموثوق. سلامتك الجسدية أولاً دائماً.',
+        'International support resources supplementing — not replacing — trusted people and local authorities. Physical safety comes first.',
+      );
+  String get p5NotificationCenterTitle => t('مركز التنبيهات الأمنية', 'Security Notification Center');
+  String get p5NotificationSubtitle => t(
+        'تنبيهات داخل التطبيق وتخصيص الخصوصية دون تتبّع.',
+        'In-app security inbox and privacy-first alert preferences.',
+      );
+  String get p5NotificationDistinction => t(
+        'هذه القائمة توفّر تنبيهات داخل التطبيق ومزامنة عند فتحه أو تحديثه؛ لا توجد إشعارات دفع فورية (Push) في هذا الإصدار.',
+        'This inbox provides in-app alerts synced on launch/refresh; remote real-time push notifications are not configured in this release.',
+      );
+  String get p5InboxTab => t('الوارد', 'Inbox');
+  String get p5ControlsTab => t('الإعدادات', 'Controls');
+  String get p5PersonalizeTab => t('التخصيص', 'Personalize');
+  String get p5InboxEmptyTitle => t('لا توجد تنبيهات في صندوقك حالياً', 'Your security inbox is clear');
+  String get p5NotifEnableTitle => t('تفعيل تنبيهات الرادار داخل التطبيق', 'Enable in-app radar alerts');
+  String get p5NotifImportantOnly => t('التنبيهات عالية الأهمية فقط', 'High-priority alerts only');
+  String get p5NotifQuietHours => t('ساعات الهدوء (22:00 – 07:00)', 'Quiet hours (22:00 – 07:00)');
+  String get p5NotifCadenceLabel => t('تكرار الملخّص المقترح', 'Summary cadence');
+  String get p5CadenceOff => t('متوقف', 'Off');
+  String get p5CadenceDaily => t('يومي', 'Daily');
+  String get p5CadenceWeekly => t('أسبوعي', 'Weekly');
+  String get p5PersonalizeTitle => t('تخصيص محلي اختياري', 'Optional Local Personalization');
+  String get p5PersonalizePrivacyNote => t(
+        'تُحفظ اختياراتك محلياً على جهازك فقط ويمكنك مسحها بأي وقت. لا نطلب كلمات مرور ولا نفحص التطبيقات المثبّتة.',
+        'Stored locally on your device only and reversible anytime. No passwords, no app scanning.',
+      );
+  String get p5DeviceOsLabel => t('نظام جهازك (اختياري)', 'Device OS (optional)');
+  String get p5InterestsLabel => t('اهتمامات التوعية', 'Awareness interests');
+  String get p5ResetPersonalization => t('مسح التخصيص', 'Clear personalization');
+  String get p5SourcesTitle => t('المصادر الرسمية المعتمدة', 'Trusted Official Sources');
+  String get p5SourcesSubtitle => t(
+        'لا يُنشر أي عنصر إلا بعد التحقق التحريري من مصدر رسمي معتمد.',
+        'Items are published only after editorial review from allowlisted official sources.',
+      );
+  String get p5HomeRadarTitle => t('رادار التهديدات الرقمية', 'Cyber Threat Radar');
+  String get p5OpenRadarBtn => t('فتح الرادار', 'Open Radar');
+  String get p5ProfileRadarTile => t('رادار التهديدات والتنبيهات', 'Threat Radar & Alerts');
+  String get p5ProfileRadarSubtitle => t(
+        'إدارة تفضيلات التنبيهات داخل التطبيق والتخصيص المحلي.',
+        'Manage in-app alert preferences and local personalization.',
+      );
+  String get p5FilterUnread => t('غير مقروء', 'Unread');
+  String get p5FilterSaved => t('المحفوظة', 'Saved');
+  String get p5FilterAll => t('الكل', 'All');
+  String get p5OfflineEmptyHint => t(
+        'يبقى المحتوى المحفوظ ومرصد الاحتيال ومركز أمان المنصات متاحة دون إنترنت.',
+        'Cached alerts, Scam Watch, and Platform Safety remain available offline.',
+      );
+
+  String p5InterestLabel(String id) => switch (id) {
+        'financial' => t('الأمان المالي', 'Financial safety'),
+        'jobs' => t('الوظائف الوهمية', 'Job scams'),
+        'privacy' => t('الخصوصية الشخصية', 'Personal privacy'),
+        'social' => t('أمان منصات التواصل', 'Social media safety'),
+        _ => id,
+      };
+
+  String p5CategoryLabel(String id) => switch (id) {
+        'phishing_social_engineering' => t('التصيّد والهندسة الاجتماعية', 'Phishing & Social Eng.'),
+        'account_takeover' => t('الاستيلاء على الحسابات', 'Account Takeover'),
+        'financial_fraud' => t('الاحتيال المالي', 'Financial Fraud'),
+        'online_blackmail' => t('الابتزاز الإلكتروني', 'Online Blackmail'),
+        'digital_harassment' => t('المضايقة الرقمية', 'Digital Harassment'),
+        'identity_impersonation' => t('انتحال الهوية', 'Identity Impersonation'),
+        'malicious_apps' => t('التطبيقات الضارة', 'Malicious Apps'),
+        'privacy_violations' => t('انتهاك الخصوصية', 'Privacy Violations'),
+        'device_security' => t('أمان الأجهزة', 'Device Security'),
+        'software_vulnerabilities' => t('ثغرات البرامج', 'Software Vulnerabilities'),
+        'ai_powered_scams' => t('احتيال الذكاء الاصطناعي', 'AI-Powered Scams'),
+        'social_media_threats' => t('تهديدات منصات التواصل', 'Social Media Threats'),
+        _ => id,
+      };
+
+  String p5SeverityLabel(String id) => switch (id) {
+        'critical' => t('حرج', 'Critical'),
+        'high' => t('مرتفع', 'High'),
+        'moderate' => t('متوسط', 'Moderate'),
+        'low' => t('منخفض', 'Low'),
+        _ => t('معلوماتي', 'Informational'),
+      };
+
+  String p5RelevanceLabel(String id) => switch (id) {
+        'highly_relevant' => t('ذو صلة عالية باهتماماتك', 'Highly relevant'),
+        'potentially_relevant' => t('قد يهمّك', 'Potentially relevant'),
+        _ => t('توعية عامة', 'General awareness'),
+      };
+
+  String p5ContentTypeLabel(String id) => switch (id) {
+        'verified_advisory' => t('تنبيه رسمي موثّق', 'Verified advisory'),
+        'verified_incident' => t('تقرير حادثة موثّق', 'Verified incident'),
+        'vulnerability_notice' => t('إشعار ثغرة وتحديث', 'Vulnerability notice'),
+        'educational_scenario' => t('سيناريو تعليمي', 'Educational scenario'),
+        'corrected_advisory' => t('تنبيه محدّث ومصحّح', 'Corrected advisory'),
+        _ => t('إرشاد توعوي', 'Awareness guidance'),
+      };
 }

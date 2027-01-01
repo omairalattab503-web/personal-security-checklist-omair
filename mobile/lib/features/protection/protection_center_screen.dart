@@ -11,6 +11,7 @@ import '../../core/widgets/radial_progress.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
 import '../basirah/basirah_controller.dart';
+import '../threat_intel/threat_radar_controller.dart';
 import 'cyber_sos_catalog.dart';
 import 'cyber_sos_screen.dart';
 import 'digital_safety_checklist_screen.dart';
@@ -43,6 +44,11 @@ class ProtectionCenterScreen extends StatefulWidget {
     this.onOpenSafetyChecklist,
     this.onOpenSecurityScore,
     this.onOpenLinkCheck,
+    this.threatRadarController,
+    this.onOpenThreatRadar,
+    this.onOpenScamWatch,
+    this.onOpenPlatformSafety,
+    this.onOpenNotificationCenter,
   });
 
   final AppController controller;
@@ -58,6 +64,11 @@ class ProtectionCenterScreen extends StatefulWidget {
       onOpenSafetyChecklist;
   final VoidCallback? onOpenSecurityScore;
   final VoidCallback? onOpenLinkCheck;
+  final ThreatRadarController? threatRadarController;
+  final VoidCallback? onOpenThreatRadar;
+  final VoidCallback? onOpenScamWatch;
+  final VoidCallback? onOpenPlatformSafety;
+  final VoidCallback? onOpenNotificationCenter;
 
   @override
   State<ProtectionCenterScreen> createState() => _ProtectionCenterScreenState();
@@ -253,6 +264,50 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Phase 5 Cyber Threat Radar entry inside Protection Center
+              if (widget.onOpenThreatRadar != null) ...[
+                StaggeredEntrance(
+                  index: 1,
+                  child: _ProtectionToolTile(
+                    icon: Icons.radar_rounded,
+                    gradient: p.brandGradient,
+                    title: s.p5RadarTitle,
+                    subtitle: s.p5RadarSubtitle,
+                    trailingBadge: (widget.threatRadarController?.unreadNotificationCount ?? 0) > 0
+                        ? '${widget.threatRadarController!.unreadNotificationCount} ${s.p5UnreadBadge}'
+                        : s.p5OpenRadarBtn,
+                    badgeColor: p.gold,
+                    onTap: widget.onOpenThreatRadar!,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (widget.onOpenScamWatch != null)
+                      ActionChip(
+                        avatar: Icon(Icons.warning_amber_rounded, size: 15, color: p.optional),
+                        label: Text(s.p5ScamWatchTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenScamWatch,
+                      ),
+                    if (widget.onOpenPlatformSafety != null)
+                      ActionChip(
+                        avatar: Icon(Icons.forum_outlined, size: 15, color: p.deepPurple),
+                        label: Text(s.p5PlatformSafetyTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenPlatformSafety,
+                      ),
+                    if (widget.onOpenNotificationCenter != null)
+                      ActionChip(
+                        avatar: Icon(Icons.notifications_outlined, size: 15, color: p.gold),
+                        label: Text(s.p5NotificationCenterTitle, style: const TextStyle(fontSize: 11.5)),
+                        onPressed: widget.onOpenNotificationCenter,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
 
               // 2. Primary Phase 3 Actions: Cyber SOS + Digital Safety Checklist
               StaggeredEntrance(

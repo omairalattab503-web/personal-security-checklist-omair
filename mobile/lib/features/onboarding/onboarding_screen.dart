@@ -12,6 +12,7 @@ import '../basirah/basirah_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../protection/protection_controller.dart';
 import '../shell/app_shell.dart';
+import '../threat_intel/threat_radar_controller.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
@@ -21,6 +22,7 @@ class OnboardingScreen extends StatefulWidget {
     this.basirahController,
     this.gamificationController,
     this.protectionController,
+    this.threatRadarController,
     this.isReplay = false,
   });
 
@@ -29,6 +31,7 @@ class OnboardingScreen extends StatefulWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
+  final ThreatRadarController? threatRadarController;
   final bool isReplay;
 
   @override
@@ -74,6 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           basirahController: widget.basirahController,
           gamificationController: widget.gamificationController,
           protectionController: widget.protectionController,
+          threatRadarController: widget.threatRadarController,
         ),
       ),
     );

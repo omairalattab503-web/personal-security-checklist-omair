@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/data/nexaryx_bundle.json
     - assets/data/cybersecurity_stories.json
+    - assets/data/threat_intel_manifest.json
     - assets/data/notices.txt
     - assets/images/app_icon_preview.webp
     - assets/images/omair-alattab.webp

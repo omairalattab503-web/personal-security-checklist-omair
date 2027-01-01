@@ -16,6 +16,7 @@ import '../gamification/gamification_controller.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../protection/protection_controller.dart';
 import '../shell/app_shell.dart';
+import '../threat_intel/threat_radar_controller.dart';
 
 /// Lightweight, luminous branded splash screen transitioning smoothly into Onboarding, Cyber Guardian, or Home.
 class SplashScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class SplashScreen extends StatefulWidget {
     this.basirahController,
     this.gamificationController,
     this.protectionController,
+    this.threatRadarController,
   });
 
   final AppController controller;
@@ -35,6 +37,7 @@ class SplashScreen extends StatefulWidget {
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
+  final ThreatRadarController? threatRadarController;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -65,6 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
         basirahController: widget.basirahController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
+        threatRadarController: widget.threatRadarController,
       );
     } else if (widget.controller.biometricLockEnabled) {
       next = CyberGuardianScreen(
@@ -74,6 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
         basirahController: widget.basirahController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
+        threatRadarController: widget.threatRadarController,
       );
     } else {
       next = AppShell(
@@ -83,6 +88,7 @@ class _SplashScreenState extends State<SplashScreen>
         basirahController: widget.basirahController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
+        threatRadarController: widget.threatRadarController,
       );
     }
     Navigator.of(context).pushReplacement(FadeSlideRoute<void>(builder: (_) => next));

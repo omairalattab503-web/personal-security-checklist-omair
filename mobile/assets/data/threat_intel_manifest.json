@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 1,
+  "manifestVersion": 1,
+  "generatedAt": "2026-12-31T12:00:00Z",
+  "contentSha256": "5611fd58c25a1b9053412ac71dfcd087b05b19625bf17534c7affb5c24758657",
+  "alerts": [
+    {
+      "id": "adv_cisa_phishing_resistant_mfa",
+      "contentType": "verified_advisory",
+      "titleAr": "الانتقال إلى المصادقة المقاومة للتصيّد (Passkeys و2FA)",
+      "titleEn": "Moving to Phishing-Resistant Authentication",
+      "summaryAr": "توصي وكالة CISA بتفعيل المصادقة متعددة العوامل المقاومة للتصيّد مثل مفاتيح المرور (Passkeys) وتطبيقات المصادقة لحماية الحسابات المهمة.",
+      "summaryEn": "CISA recommends phishing-resistant multi-factor authentication such as passkeys and authenticator apps to safeguard important accounts.",
+      "explanationAr": "الهجمات الحديثة قادرة أحياناً على خداع المستخدمة لإرسال رمز SMS أو الموافقة على إشعار مزيف. المصادقة المقاومة للتصيّد ترتبط بالنطاق الرسمي وتقلّل فرص سرقة الجلسة.",
+      "explanationEn": "Modern phishing kits can trick users into sharing SMS codes or approving spoofed prompts. Phishing-resistant MFA binds authentication to the real domain.",
+      "whyItMattersAr": "حساب البريد الإلكتروني وحسابات التواصل الاجتماعي هي المفتاح لاستعادة معظم حساباتك الأخرى.",
+      "whyItMattersEn": "Your primary email and social accounts unlock recovery across most other services.",
+      "whoAffectedAr": "كل مستخدمة تمتلك بريداً إلكترونياً أو حسابات تواصل اجتماعي أو خدمات بنكية رقمية.",
+      "whoAffectedEn": "Anyone using email, social media, or online financial services.",
+      "category": "account_takeover",
+      "severity": "high",
+      "affectedPlatforms": [
+        "instagram",
+        "whatsapp",
+        "facebook",
+        "telegram",
+        "x",
+        "youtube",
+        "discord",
+        "android",
+        "ios"
+      ],
+      "affectedProducts": [
+        "Email accounts",
+        "Social media accounts",
+        "Cloud services"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "وصول إشعارات مصادقة غير متوقعة.",
+        "رسالة تطلب الموافقة العاجلة أو إرسال رمز تحقق."
+      ],
+      "warningSignsEn": [
+        "Unexpected authentication prompts.",
+        "Messages pressuring you to approve or share a verification code."
+      ],
+      "recommendedActionsAr": [
+        "فعّلي مفاتيح المرور (Passkeys) أو تطبيق مصادقة بدلاً من SMS متى أتيح.",
+        "احفظي رموز الاسترداد في مكان آمن خارج الجهاز.",
+        "راجعي الأجهزة والجلسات المرتبطة بحساباتك الرئيسية."
+      ],
+      "recommendedActionsEn": [
+        "Enable passkeys or an authenticator app instead of SMS when offered.",
+        "Store recovery codes safely offline.",
+        "Audit active devices and sessions on primary accounts."
+      ],
+      "avoidActionsAr": [
+        "إرسال رموز التحقق لأي شخص.",
+        "الموافقة على إشعار دخول لم تطلبيه."
+      ],
+      "avoidActionsEn": [
+        "Sharing verification codes with anyone.",
+        "Approving login notifications you did not initiate."
+      ],
+      "sourceOrg": "CISA Advisories",
+      "sourceUrl": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+      "publishedAt": "2026-12-15T10:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "authentication",
+        "email"
+      ],
+      "relatedChecklistIds": [
+        "acc_enable_2fa",
+        "acc_review_sessions",
+        "acc_secure_primary_email"
+      ],
+      "relatedCyberSosId": "hacked_accounts",
+      "imageAsset": "assets/images/cyberelle/protection/account_security.webp",
+      "publicationStatus": "published",
+      "technicalDetailsAr": "تندرج هذه التوصية ضمن إرشادات الحماية الدفاعية العامة الصادرة عن CISA وليست تنبيهاً لثغرة مفردة أو اختراق محدد.",
+      "technicalDetailsEn": "General defensive guidance issued by CISA; does not indicate a single specific breach or CVE."
+    },
+    {
+      "id": "adv_ftc_job_scam_awareness",
+      "contentType": "awareness_guidance",
+      "titleAr": "الانتباه من عروض العمل الوهمية عبر الرسائل ومنصات التواصل",
+      "titleEn": "Recognizing Fake Job Offers on Messaging & Social Apps",
+      "summaryAr": "تحذّر لجنة التجارة الفيدرالية (FTC) من إعلانات العمل عن بُعد التي تطلب رسوماً مسبقة أو بيانات شخصية ومصرفية قبل التحقق من جهة التوظيف.",
+      "summaryEn": "The FTC highlights remote job scams requesting upfront fees or sensitive personal and banking information before verifying the employer.",
+      "explanationAr": "يستغل المحتالون البحث عن عمل عبر تقديم مهام بسيطة ورواتب غير واقعية، ثم يطلبون رسوم تسجيل أو تدريب أو شيكات وهمية.",
+      "explanationEn": "Scammers advertise simple remote tasks with inflated pay, then ask for onboarding fees, training payments, or fake check deposits.",
+      "whyItMattersAr": "قد تؤدي هذه العروض إلى خسائر مالية أو سرقة الهوية عند مشاركة وثائق رسمية.",
+      "whyItMattersEn": "These offers can lead to financial loss or identity theft if official documents are shared.",
+      "whoAffectedAr": "الباحثات عن عمل أو الدخل الإضافي عبر منصات التواصل والرسائل المباشرة.",
+      "whoAffectedEn": "Job seekers browsing remote opportunities on social platforms and messaging apps.",
+      "category": "financial_fraud",
+      "severity": "high",
+      "affectedPlatforms": [
+        "whatsapp",
+        "telegram",
+        "instagram",
+        "facebook",
+        "x"
+      ],
+      "affectedProducts": [
+        "Messaging DMs",
+        "Job boards",
+        "Social media ads"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "طلب رسوم مسبقة مقابل التوظيف أو التدريب.",
+        "راتب مرتفع جداً مقارنة بالمهام.",
+        "التواصل من بريد مجاني أو حساب غير موثق."
+      ],
+      "warningSignsEn": [
+        "Upfront fees for recruitment or training.",
+        "Pay far higher than typical market rates.",
+        "Communication via free email or unverified accounts."
+      ],
+      "recommendedActionsAr": [
+        "ابحثي عن اسم الشركة وموقعها الرسمي بشكل مستقل.",
+        "تحدثي مع شخص تثقين به قبل دفع أي مبلغ أو إرسال وثائق.",
+        "أبلغي عن الحساب الإعلاني المشبوه داخل المنصة."
+      ],
+      "recommendedActionsEn": [
+        "Verify the company website and reputation independently.",
+        "Consult someone you trust before paying or sharing ID.",
+        "Report suspicious recruiter accounts inside the platform."
+      ],
+      "avoidActionsAr": [
+        "دفع رسوم للحصول على وظيفة.",
+        "تحويل أموال بالنيابة عن جهة غير موثقة."
+      ],
+      "avoidActionsEn": [
+        "Paying upfront for a job offer.",
+        "Forwarding money on behalf of an unverified employer."
+      ],
+      "sourceOrg": "FTC Consumer Advice",
+      "sourceUrl": "https://consumer.ftc.gov/articles/job-scams",
+      "publishedAt": "2026-12-10T09:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "personal-finance",
+        "human-aspect"
+      ],
+      "relatedChecklistIds": [
+        "comm_verify_senders",
+        "comm_suspicious_links"
+      ],
+      "relatedCyberSosId": "phishing_fraud",
+      "imageAsset": "assets/images/cyberelle/cyber_sos/phishing_fraud.webp",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "adv_ncsc_phishing_defense",
+      "contentType": "awareness_guidance",
+      "titleAr": "كيف تتعاملين بأمان مع الرسائل وروابط التصيّد المشبوهة؟",
+      "titleEn": "Safe Steps for Handling Suspicious Phishing Messages",
+      "summaryAr": "تؤكّد NCSC أن التحقق المستقل عبر التطبيق أو الموقع الرسمي هو أسرع طريقة لحماية بياناتك من رسائل الاستعجال المزيفة.",
+      "summaryEn": "NCSC advises verifying unexpected alerts independently through official apps or websites rather than clicking embedded links.",
+      "explanationAr": "تصمّم رسائل التصيّد لإثارة القلق أو الاستعجال (مثل «سيُغلق حسابك اليوم» أو «طردك متوقف») لدفعك إلى النقر قبل التفكير.",
+      "explanationEn": "Phishing relies on urgency or fear (suspended account, delayed parcel) to push quick clicks before verification.",
+      "whyItMattersAr": "نقرة واحدة قد تقود لصفحة مزيفة تطلب كلمة المرور أو رمز التحقق أو بيانات البطاقة.",
+      "whyItMattersEn": "A single click can lead to spoofed pages collecting passwords, OTP codes, or payment details.",
+      "whoAffectedAr": "مستخدمات البريد الإلكتروني والرسائل النصية ومنصات التواصل.",
+      "whoAffectedEn": "All email, SMS, and social messaging users.",
+      "category": "phishing_social_engineering",
+      "severity": "moderate",
+      "affectedPlatforms": [
+        "whatsapp",
+        "telegram",
+        "instagram",
+        "facebook",
+        "messenger",
+        "android",
+        "ios"
+      ],
+      "affectedProducts": [
+        "SMS",
+        "Email",
+        "Direct messages"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "عبارات استعجال وتهديد.",
+        "نطاق رابط غير مطابق للشركة الرسمية.",
+        "طلب معلومات شخصية أو مالية غير معتاد."
+      ],
+      "warningSignsEn": [
+        "Urgent or threatening language.",
+        "Mismatched or misspelled URL domain.",
+        "Unexpected requests for personal or financial info."
+      ],
+      "recommendedActionsAr": [
+        "أغلقي الرسالة وافتحي التطبيق الرسمي يدوياً.",
+        "افحصي الرابط بنيوياً باستخدام بصيرة AI دون فتحه عند الشك.",
+        "أبلغي عن الرسالة كتصيّد داخل المنصة."
+      ],
+      "recommendedActionsEn": [
+        "Close the message and open the official app directly.",
+        "Inspect suspicious URLs locally with BASIRAH AI without opening them.",
+        "Report phishing inside the platform."
+      ],
+      "avoidActionsAr": [
+        "النقر على الرابط «لمعرفة التفاصيل فقط».",
+        "الاتصال برقم الهاتف المذكور داخل رسالة مشبوهة."
+      ],
+      "avoidActionsEn": [
+        "Clicking just to check.",
+        "Calling phone numbers included inside suspicious messages."
+      ],
+      "sourceOrg": "NCSC UK",
+      "sourceUrl": "https://www.ncsc.gov.uk/",
+      "publishedAt": "2026-12-08T12:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "email",
+        "web-browsing"
+      ],
+      "relatedChecklistIds": [
+        "comm_suspicious_links",
+        "comm_verify_senders",
+        "comm_protect_otp"
+      ],
+      "relatedCyberSosId": "phishing_fraud",
+      "imageAsset": "assets/images/cyberelle/learning/phishing-scams.webp",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "adv_android_security_updates",
+      "contentType": "vulnerability_notice",
+      "titleAr": "متابعة نشرات التحديثات الأمنية الشهرية لأجهزة Android",
+      "titleEn": "Keeping Up With Official Android Security Bulletins",
+      "summaryAr": "تصدر Google نشرات أمنية دورية لمعالجة ثغرات في النظام والتطبيقات؛ احرصي على تثبيت التحديثات المتوفرة لجهازك من الإعدادات الرسمية.",
+      "summaryEn": "Google publishes regular Android security bulletins addressing OS vulnerabilities. Check Settings for pending updates on your device.",
+      "explanationAr": "تأجيل تحديثات النظام قد يُبقي الهاتف معرضاً لثغرات أُصلحت فعلياً في الإصدارات الأحدث. لا يمكن للتطبيق التحقق تقنياً من حالة جهازك دون فحص يدوي منك.",
+      "explanationEn": "Delaying OS updates leaves patched vulnerabilities unaddressed. CYBERELLE cannot inspect your device patch level — please verify in System Settings.",
+      "whyItMattersAr": "تحديثات النظام تغلق ثغرات قد تُستغل عبر ملفات أو روابط أو تطبيقات ضارة.",
+      "whyItMattersEn": "OS patches close flaws that malicious files, links, or apps may exploit.",
+      "whoAffectedAr": "مستخدمات الهواتف والأجهزة اللوحية العاملة بنظام Android.",
+      "whoAffectedEn": "Users of Android smartphones and tablets.",
+      "category": "software_vulnerabilities",
+      "severity": "moderate",
+      "affectedPlatforms": [
+        "android"
+      ],
+      "affectedProducts": [
+        "Android OS"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "مرور عدة أشهر دون تثبيت تحديث أمان.",
+        "ظهور إشعار تحديث معلق في إعدادات النظام."
+      ],
+      "warningSignsEn": [
+        "Several months elapsed without a security patch.",
+        "Pending update notification in system settings."
+      ],
+      "recommendedActionsAr": [
+        "افتحي الإعدادات > النظام/حول الهاتف > تحديثات الأمان وتحققّي يدوياً.",
+        "ثبّتي التطبيقات من المتجر الرسمي فقط."
+      ],
+      "recommendedActionsEn": [
+        "Open Settings > System > Security update to check manually.",
+        "Install apps only from official stores."
+      ],
+      "avoidActionsAr": [
+        "تنزيل تحديثات النظام من روابط خارجية غير رسمية."
+      ],
+      "avoidActionsEn": [
+        "Downloading OS updates from unofficial links."
+      ],
+      "sourceOrg": "Android Security Bulletins",
+      "sourceUrl": "https://source.android.com/docs/security/bulletin",
+      "publishedAt": "2026-12-05T08:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "mobile-devices"
+      ],
+      "relatedChecklistIds": [
+        "dev_os_updates",
+        "dev_review_apps"
+      ],
+      "relatedCyberSosId": "lost_stolen_device",
+      "imageAsset": "assets/images/cyberelle/protection/smartphone_protection.webp",
+      "publicationStatus": "published",
+      "technicalDetailsAr": "إشعار توعوي دوري مرتبط بنشرات Android الرسمية؛ لم يُدرج رقم CVE محدد لتجنّب التعميم على جميع الطرازات.",
+      "technicalDetailsEn": "Recurring bulletin reminder; no single CVE asserted because applicability varies by device model and vendor."
+    },
+    {
+      "id": "adv_apple_security_releases",
+      "contentType": "vulnerability_notice",
+      "titleAr": "مراجعة تحديثات الأمان الرسمية لأجهزة Apple (iPhone وiPad)",
+      "titleEn": "Reviewing Official Apple Security Releases",
+      "summaryAr": "توفّر صفحة Apple الرسمية تفاصيل التحديثات الأمنية لأنظمة iOS وiPadOS وmacOS. تأكدي من تفعيل التحديثات الرسمية لجهازك.",
+      "summaryEn": "Apple publishes security release details for iOS, iPadOS, and macOS. Check Software Update in Settings to stay current.",
+      "explanationAr": "تساعد مراجعة وتثبيت تحديثات Apple الرسمية في سد الثغرات المعروفة وحماية البيانات الشخصية والصور والمحادثات.",
+      "explanationEn": "Installing official Apple security releases helps close known flaws protecting personal data, photos, and messages.",
+      "whyItMattersAr": "تستهدف بعض الثغرات المتصفحات أو معالجة الصور والرسائل، لذا فإن التحديث السريع إجراء وقائي أساسي.",
+      "whyItMattersEn": "Updates frequently harden browsers, messaging, and media parsing components.",
+      "whoAffectedAr": "مستخدمات iPhone وiPad وMac.",
+      "whoAffectedEn": "iPhone, iPad, and Mac users.",
+      "category": "device_security",
+      "severity": "moderate",
+      "affectedPlatforms": [
+        "ios"
+      ],
+      "affectedProducts": [
+        "iOS",
+        "iPadOS",
+        "macOS"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "تعطيل التحديثات التلقائية في الإعدادات.",
+        "تجاهل تحديثات الأمان لفترة طويلة."
+      ],
+      "warningSignsEn": [
+        "Automatic software updates disabled.",
+        "Skipping security updates for extended periods."
+      ],
+      "recommendedActionsAr": [
+        "افتحي الإعدادات > عام > تحديث البرامج.",
+        "فعّلي الاستجابة الأمنية السريعة عند توفرها لجهازك."
+      ],
+      "recommendedActionsEn": [
+        "Open Settings > General > Software Update.",
+        "Keep automatic security responses enabled when supported."
+      ],
+      "avoidActionsAr": [
+        "تثبيت ملفات تعريف (Profiles) أو تطبيقات من مصادر غير موثوقة."
+      ],
+      "avoidActionsEn": [
+        "Installing untrusted configuration profiles."
+      ],
+      "sourceOrg": "Apple Security Releases",
+      "sourceUrl": "https://support.apple.com/en-us/100100",
+      "publishedAt": "2026-12-04T08:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "mobile-devices"
+      ],
+      "relatedChecklistIds": [
+        "dev_os_updates",
+        "dev_screen_lock"
+      ],
+      "relatedCyberSosId": "lost_stolen_device",
+      "imageAsset": "assets/images/cyberelle/protection/smartphone_protection.webp",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "adv_ftc_romance_impersonation",
+      "contentType": "awareness_guidance",
+      "titleAr": "الاحتيال العاطفي والاستثماري عبر منصات التواصل",
+      "titleEn": "Awareness Alert: Romance & Investment Scams",
+      "summaryAr": "توضّح FTC أن المحتالين يبنون ثقة عاطفية تدريجية قبل طلب أموال طارئة أو الترويج لاستثمارات مزيفة.",
+      "summaryEn": "FTC notes scammers build gradual emotional trust before requesting emergency money or promoting fake investments.",
+      "explanationAr": "يستهدف هذا الأسلوب مشاعر الثقة واللطف وليس ضعف الذكاء. غالباً يختلق المحتال ظروف سفر أو طوارئ ويصرّ على السرية.",
+      "explanationEn": "These scams exploit trust and empathy. Perpetrators frequently invent travel emergencies and urge secrecy.",
+      "whyItMattersAr": "يمكن أن تتسبب هذه الخدع في خسائر مالية وعاطفية كبيرة.",
+      "whyItMattersEn": "These schemes can cause significant financial and emotional harm.",
+      "whoAffectedAr": "مستخدمات منصات التواصل وتطبيقات المراسلة.",
+      "whoAffectedEn": "Users of social media and messaging platforms.",
+      "category": "ai_powered_scams",
+      "severity": "moderate",
+      "affectedPlatforms": [
+        "instagram",
+        "facebook",
+        "whatsapp",
+        "telegram",
+        "tiktok",
+        "snapchat"
+      ],
+      "affectedProducts": [
+        "Direct messages",
+        "Dating & social apps"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "طلب السرية التامة عن العائلة والأصدقاء.",
+        "طلب أموال أو تحويلات رقمية أو فرص استثمار."
+      ],
+      "warningSignsEn": [
+        "Requests to keep the relationship secret.",
+        "Requests for transfers, crypto, or investments."
+      ],
+      "recommendedActionsAr": [
+        "تحدثي مع صديقة أو فرد موثوق من عائلتك عند الشك.",
+        "لا تحوّلي أموالاً لشخص لم تتحققي من هويته بشكل مستقل."
+      ],
+      "recommendedActionsEn": [
+        "Talk to a trusted friend or family member when unsure.",
+        "Do not transfer money to unverified online contacts."
+      ],
+      "avoidActionsAr": [
+        "مشاركة صور خاصة أو وثائق هوية مع معارف جدد عبر الإنترنت."
+      ],
+      "avoidActionsEn": [
+        "Sharing intimate images or ID documents with new online contacts."
+      ],
+      "sourceOrg": "FTC Consumer Advice",
+      "sourceUrl": "https://consumer.ftc.gov/articles/what-know-about-romance-scams",
+      "publishedAt": "2026-12-01T11:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "human-aspect",
+        "personal-finance"
+      ],
+      "relatedChecklistIds": [
+        "comm_verify_senders",
+        "comm_impersonation_signs"
+      ],
+      "relatedCyberSosId": "phishing_fraud",
+      "imageAsset": "assets/images/cyberelle/learning/safe-communication.webp",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "adv_telegram_privacy_cloud_vs_secret",
+      "contentType": "awareness_guidance",
+      "titleAr": "الخصوصية في Telegram: الفرق بين المحادثات العادية والسرية",
+      "titleEn": "Telegram Privacy: Cloud Chats vs Secret Chats",
+      "summaryAr": "توضّح وثائق Telegram الرسمية أن المحادثات السحابية العادية ليست مشفّرة من طرف إلى طرف تلقائياً، بعكس المحادثات السرية (Secret Chats).",
+      "summaryEn": "Official Telegram documentation clarifies that regular cloud chats are not end-to-end encrypted by default — only Secret Chats are.",
+      "explanationAr": "من المهم فهم طبيعة كل منصة مراسلة حتى تختاري الإعداد الأنسب عند مناقشة معلومات شخصية أو حساسة.",
+      "explanationEn": "Understanding how encryption works on each messaging app helps you make informed privacy decisions.",
+      "whyItMattersAr": "تجنّب الافتراضات الخاطئة عن التشفير يحمي خصوصيتك ويساعدك على إدارة الجلسات بشكل أفضل.",
+      "whyItMattersEn": "Avoiding encryption misconceptions helps protect personal conversations and active sessions.",
+      "whoAffectedAr": "مستخدمات تطبيق Telegram.",
+      "whoAffectedEn": "Telegram users.",
+      "category": "privacy_violations",
+      "severity": "informational",
+      "affectedPlatforms": [
+        "telegram",
+        "android",
+        "ios"
+      ],
+      "affectedProducts": [
+        "Telegram"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "بقاء رقم الهاتف ظاهراً للجميع.",
+        "وجود جلسات قديمة غير معروفة في قائمة الأجهزة."
+      ],
+      "warningSignsEn": [
+        "Phone number visible to everyone.",
+        "Unrecognized old sessions in Devices list."
+      ],
+      "recommendedActionsAr": [
+        "فعّلي التحقق بخطوتين وأخفي رقم الهاتف.",
+        "راجعي قائمة الأجهزة المرتبطة بانتظام."
+      ],
+      "recommendedActionsEn": [
+        "Enable Two-Step Verification and hide your phone number.",
+        "Review linked devices regularly."
+      ],
+      "avoidActionsAr": [
+        "مشاركة كلمات المرور أو البيانات الحساسة جداً داخل مجموعات عامة أو محادثات سحابية غير محمية."
+      ],
+      "avoidActionsEn": [
+        "Sharing passwords or highly sensitive info in public groups."
+      ],
+      "sourceOrg": "Telegram Privacy & Security",
+      "sourceUrl": "https://telegram.org/faq",
+      "publishedAt": "2026-11-28T10:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "messaging",
+        "authentication"
+      ],
+      "relatedChecklistIds": [
+        "comm_messaging_privacy",
+        "acc_review_sessions"
+      ],
+      "relatedCyberSosId": "hacked_accounts",
+      "imageAsset": "assets/images/cyberelle/protection/personal_privacy.webp",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "adv_stopncii_nonconsensual_support",
+      "contentType": "awareness_guidance",
+      "titleAr": "موارد آمنة وموثوقة لمواجهة مشاركة الصور الخاصة دون رضا",
+      "titleEn": "Trusted Resources for Non-Consensual Intimate Imagery",
+      "summaryAr": "توفّر StopNCII.org (للبالغين 18+) وTake It Down (دون 18 عاماً وقت الإنشاء) أدوات بصمة رقمية محلية دون رفع الصور الأصلية.",
+      "summaryEn": "StopNCII.org (18+) and Take It Down (under 18 when created) generate local hashes without uploading original images.",
+      "explanationAr": "تساعد هذه الخدمات الدولية المنصات المشاركة في رصد المحتوى المطابق وإزالته أو منعه، مع التأكيد أنها لا تضمن الحذف من الإنترنت بالكامل ولا تحل محل الدعم البشري أو القانوني.",
+      "explanationEn": "These international services help participating platforms detect matching imagery, though they cannot guarantee full internet removal.",
+      "whyItMattersAr": "معرفة الخيارات الآمنة تقلّل الذعر وتمنح الناجيات خطوات عملية دون لوم أو تعريض أنفسهن لمزيد من الخطر.",
+      "whyItMattersEn": "Knowing safe, non-judgmental options empowers victims without blame or further exposure.",
+      "whoAffectedAr": "أي فتاة أو امرأة تواجه تهديداً بنشر صور خاصة أو ابتزازاً رقمياً.",
+      "whoAffectedEn": "Anyone facing threats of non-consensual intimate image sharing or digital extortion.",
+      "category": "online_blackmail",
+      "severity": "high",
+      "affectedPlatforms": [
+        "instagram",
+        "facebook",
+        "messenger",
+        "whatsapp",
+        "tiktok",
+        "snapchat",
+        "telegram"
+      ],
+      "affectedProducts": [
+        "Social media platforms"
+      ],
+      "geographicRelevance": "global",
+      "warningSignsAr": [
+        "تهديد بنشر صور أو مقاطع خاصة مقابل مال أو طلبات."
+      ],
+      "warningSignsEn": [
+        "Threats to share private imagery unless demands are met."
+      ],
+      "recommendedActionsAr": [
+        "لا تدفعي للمبتز ولا ترسلي مواد إضافية.",
+        "افتحي مسار Cyber SOS داخل التطبيق لخطوات الدعم الهادئة.",
+        "تواصلي مع شخص تثقين به واستخدمي المورد الرسمي المناسب لفئتك العمرية."
+      ],
+      "recommendedActionsEn": [
+        "Do not pay or send more material.",
+        "Open the Cyber SOS workflow inside CYBERELLE.",
+        "Reach out to a trusted person and choose the age-appropriate official resource."
+      ],
+      "avoidActionsAr": [
+        "رفع أي صور خاصة إلى تطبيقات غير رسمية أو مواجهة المبتز."
+      ],
+      "avoidActionsEn": [
+        "Uploading intimate imagery to untrusted apps or confronting the perpetrator."
+      ],
+      "sourceOrg": "StopNCII.org",
+      "sourceUrl": "https://stopncii.org/how-it-works/",
+      "publishedAt": "2026-11-25T10:00:00Z",
+      "lastVerifiedAt": "2026-12-31T10:00:00Z",
+      "reviewExpiresAt": "2027-06-30T23:59:59Z",
+      "relatedLessonSlugs": [
+        "human-aspect",
+        "social-media"
+      ],
+      "relatedChecklistIds": [
+        "soc_account_privacy",
+        "soc_restrict_unknown"
+      ],
+      "relatedCyberSosId": "blackmail_extortion",
+      "imageAsset": "assets/images/cyberelle/cyber_sos/blackmail_extortion.webp",
+      "publicationStatus": "published"
+    }
+  ]
+}
