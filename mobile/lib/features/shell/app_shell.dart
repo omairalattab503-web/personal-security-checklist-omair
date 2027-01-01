@@ -12,6 +12,7 @@ import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
+import '../account/account_coordinator.dart';
 import '../basirah/basirah_analysis_models.dart';
 import '../basirah/basirah_analyzer_screen.dart';
 import '../basirah/basirah_chat_screen.dart';
@@ -602,6 +603,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             biometricGateway: widget.biometricGateway,
                             basirahController: bc,
                             gamificationController: _effectiveGamificationController,
+                            accountCoordinator: AccountScopeProvider.maybeOf(context),
                             onOpenAchievementsXp: _openAchievementsXp,
                             onOpenThreatPreferences: () => _openNotificationCenter(initialTab: 1),
                             onOpenSection: _openSection,

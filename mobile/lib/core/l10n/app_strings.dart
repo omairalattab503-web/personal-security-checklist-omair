@@ -1328,4 +1328,179 @@ class AppStrings {
         'يُدار تحديث التطبيق تلقائياً عبر متجر Google Play.',
         'App updates are managed directly through Google Play.',
       );
+
+  // =========================================================================
+  // Phase 02 — Privacy-First Authentication, Accounts & Optional Cloud Sync
+  // =========================================================================
+  String get accountSectionTitle => t('الحساب والمزامنة السحابية', 'Account & Cloud Sync');
+  String get accountSectionSubtitle => t(
+        'اختياري بالكامل — خصوصيتك أولاً ومحادثات بصيرة تبقى على جهازك فقط.',
+        'Fully optional — privacy first; BASIRAH chats stay on your device only.',
+      );
+  String get accountGuestBadge => t('وضع الضيف (محلي)', 'Guest Mode (Local)');
+  String get accountGuestTitle => t('تصفّحين بأمان دون حساب', 'Browsing safely without an account');
+  String get accountGuestBody => t(
+        'جميع الدروس وأدوات الحماية وCyber SOS متاحة بالكامل دون تسجيل. يمكنكِ إنشاء حساب اختياري لمزامنة تقدّمكِ التعليمي بين أجهزتكِ.',
+        'All lessons, protection tools, and Cyber SOS work fully without signing up. Create an optional account to sync learning progress across devices.',
+      );
+  String get accountSignInCta => t('تسجيل الدخول أو إنشاء حساب', 'Sign In or Create Account');
+  String get accountManageCta => t('إدارة الحساب والمزامنة', 'Manage Account & Sync');
+  String get accountVerifiedBadge => t('موثّق', 'Verified');
+  String get accountUnverifiedBadge => t('بانتظار توثيق البريد', 'Email Unverified');
+  String get authContinueGuest => t('المتابعة كضيف دون حساب', 'Continue as Guest');
+  String get authTabSignIn => t('تسجيل الدخول', 'Sign In');
+  String get authTabSignUp => t('إنشاء حساب', 'Create Account');
+  String get authEmailLabel => t('البريد الإلكتروني', 'Email address');
+  String get authPasswordLabel => t('كلمة المرور', 'Password');
+  String get authConfirmPasswordLabel => t('تأكيد كلمة المرور', 'Confirm password');
+  String get authDisplayNameLabel => t('الاسم المستعار (اختياري)', 'Pseudonymous display name (optional)');
+  String get authForgotPassword => t('نسيتِ كلمة المرور؟', 'Forgot password?');
+  String get authResetTitle => t('استعادة كلمة المرور', 'Reset password');
+  String get authResetBody => t(
+        'أدخلي بريدكِ الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور.',
+        'Enter your email address to receive a password reset link.',
+      );
+  String get authResetSentMsg => t(
+        'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة التعيين.',
+        'If an account exists for this email, a password reset link has been sent.',
+      );
+  String get authSendResetBtn => t('إرسال رابط الاستعادة', 'Send reset link');
+  String get authGoogleSignInBtn => t('المتابعة باستخدام Google', 'Continue with Google');
+  String get authUnconfiguredNotice => t(
+        'الحسابات السحابية غير متاحة في هذه النسخة أو دون اتصال. وضع الضيف يعمل بالكامل.',
+        'Cloud accounts are unavailable on this build or offline. Guest Mode remains fully available.',
+      );
+  String get authPasswordMismatch => t('كلمتا المرور غير متطابقتين.', 'Passwords do not match.');
+  String get authAgeGateTitle => t('التحقق المحايد من العمر', 'Neutral Age Check');
+  String get authAgeGateBody => t(
+        'إنشاء حساب سحابي اختياري متاح لمن بلغن 18 عاماً فأكثر. لا نحفظ سنة أو تاريخ الميلاد أبداً.',
+        'Optional cloud account registration is available for adults aged 18+. We never store your birth year or birth date.',
+      );
+  String get authBirthYearLabel => t('سنة الميلاد (مثال: 1998)', 'Birth year (e.g., 1998)');
+  String get authBirthdayPassedLabel => t(
+        'أتممتُ عيد ميلادي لهذا العام',
+        'My birthday has already passed this year',
+      );
+  String get authAgeCheckContinue => t('التحقق والمتابعة', 'Verify & Continue');
+  String get authAgeIneligibleTitle => t('وضع الضيف مفتوح لكِ بالكامل', 'Full Guest Mode stays open');
+  String get authAgeIneligibleBody => t(
+        'الحسابات السحابية متاحة حالياً لعمر 18+ لحماية خصوصية القُصّر. يمكنكِ متابعة استخدام جميع الدروس وأدوات الحماية وCyber SOS محلياً دون أي جمع بيانات.',
+        'Cloud accounts are currently limited to ages 18+ to protect minors\' privacy. You can keep using all lessons, protection tools, and Cyber SOS locally with zero data collection.',
+      );
+  String get authPrivacyFootnote => t(
+        'لا نطلب أو نخزّن النوع الاجتماعي أو تاريخ الميلاد أو جهات الاتصال الموثوقة في السحابة.',
+        'We never ask for or store gender, birth dates, or trusted contacts in the cloud.',
+      );
+
+  String authErrorMessage(String code) => switch (code) {
+        'unconfigured' => authUnconfiguredNotice,
+        'offline' => t('تعذّر الاتصال بالإنترنت. حاولي مجدداً لاحقاً.', 'No internet connection. Please try again later.'),
+        'invalidCredentials' => t('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'Invalid email or password.'),
+        'invalidEmail' => t('صيغة البريد الإلكتروني غير صحيحة.', 'Please enter a valid email address.'),
+        'weakPassword' => t('استخدمي كلمة مرور من 8 أحرف على الأقل.', 'Use a password with at least 8 characters.'),
+        'emailAlreadyInUse' => t(
+            'تعذّر إتمام التسجيل بهذا البريد. جرّبي تسجيل الدخول أو استعادة كلمة المرور.',
+            'Unable to complete registration with this email. Try signing in or resetting your password.',
+          ),
+        'tooManyRequests' => t('محاولات كثيرة متتالية. انتظري قليلاً ثم حاولي مجدداً.', 'Too many attempts. Please wait a moment and try again.'),
+        'requiresRecentLogin' => t('يتطلب هذا الإجراء إعادة تأكيد هويتكِ أولاً.', 'Please re-verify your identity before continuing.'),
+        'userDisabled' => t('تم تعطيل هذا الحساب.', 'This account has been disabled.'),
+        'operationNotAllowed' => t('طريقة الدخول هذه غير مفعّلة حالياً.', 'This sign-in method is currently unavailable.'),
+        'accountExistsWithDifferentCredential' => t(
+            'هذا البريد مسجّل بطريقة دخول مختلفة.',
+            'This email is registered with a different sign-in method.',
+          ),
+        'googleCancelled' => t('تم إلغاء تسجيل الدخول عبر Google.', 'Google Sign-In was cancelled.'),
+        'googleUnavailable' => t('تسجيل الدخول عبر Google غير متاح حالياً.', 'Google Sign-In is currently unavailable.'),
+        'ageIneligible' => authAgeIneligibleBody,
+        _ => t('حدث خطأ غير متوقع. حاولي مرة أخرى.', 'Something went wrong. Please try again.'),
+      };
+
+  // Migration Preview
+  String get migrationTitle => t('معاينة نقل البيانات الاختيارية', 'Optional Data Migration Preview');
+  String get migrationSubtitle => t(
+        'اختاري ما يُنقل إلى حسابكِ السحابي قبل رفع أي بيانات.',
+        'Choose what transfers to your cloud account before anything is uploaded.',
+      );
+  String get migrationTier2Heading => t('بيانات تعليمية مؤهلة للنقل (Tier 2)', 'Eligible Learning Data (Tier 2)');
+  String get migrationTier1Heading => t('تبقى على جهازكِ فقط ولا تُرفع أبداً (Tier 1)', 'Stays Device-Only — Never Uploaded (Tier 1)');
+  String get migrationTier1Items => t(
+        'محادثات بصيرة AI · مفتاح Gemini API · سجل التحليلات · ملاحظات Cyber SOS · جهة الاتصال الموثوقة · قفل البصمة ومفاتيح التشفير',
+        'BASIRAH AI chats · Gemini API key · Analysis history · Cyber SOS notes · Trusted contact · Biometric lock & encryption keys',
+      );
+  String get migrationMergeBtn => t('دمج وتفعيل المزامنة السحابية', 'Merge & Enable Cloud Sync');
+  String get migrationCloudOnlyBtn => t('استخدام بيانات السحابة فقط', 'Use Cloud Data Only');
+  String get migrationNoSyncBtn => t('الدخول دون مزامنة سحابية', 'Sign In Without Cloud Sync');
+  String get migrationFailedBanner => t(
+        'تعذّر إتمام النقل الآن. جميع بياناتكِ المحلية محفوظة بأمان ويمكنكِ المحاولة مجدداً.',
+        'Migration could not complete. All local data remains safely preserved — you can retry.',
+      );
+  String migrationStatCompleted(int n) => isAr ? '$n درس مكتمل' : '$n completed lessons';
+  String migrationStatBookmarks(int n) => isAr ? '$n محفوظات' : '$n bookmarks';
+  String migrationStatStories(int n) => isAr ? '$n قصة مقروءة' : '$n read stories';
+  String migrationStatXp(int n) => '$n XP';
+  String migrationStatAchievements(int n) => isAr ? '$n إنجاز' : '$n achievements';
+  String migrationStatThreatSaved(int n) => isAr ? '$n تنبيه محفوظ' : '$n saved alerts';
+
+  // Account Center & Sync
+  String get accountSyncToggleTitle => t('المزامنة السحابية الاختيارية', 'Optional Cloud Sync');
+  String get accountSyncToggleSubtitle => t(
+        'مزامنة الدروس والمحفوظات وXP والطوابع عبر أجهزتكِ فقط.',
+        'Sync only lessons, bookmarks, XP, and themes across your devices.',
+      );
+  String get accountSyncNowBtn => t('مزامنة الآن', 'Sync Now');
+  String accountSyncStatusLabel(String status) => switch (status) {
+        'idle' => t('متصل ومحدّث', 'Up to date'),
+        'syncing' => t('جارٍ المزامنة...', 'Syncing...'),
+        'offline' => t('غير متصل — محفوظ محلياً', 'Offline — saved locally'),
+        'error' => t('تعذّرت آخر مزامنة', 'Last sync failed'),
+        _ => t('متوقفة', 'Off'),
+      };
+  String get accountVerifyEmailBanner => t(
+        'يرجى توثيق بريدكِ الإلكتروني لتعزيز أمان حسابكِ.',
+        'Please verify your email address to secure your account.',
+      );
+  String get accountResendVerification => t('إعادة إرسال رابط التوثيق', 'Resend verification');
+  String get accountRefreshStatus => t('تحديث الحالة', 'Refresh status');
+  String get accountVerificationSentSnack => t(
+        'تم إرسال رابط التوثيق إلى بريدكِ الإلكتروني.',
+        'Verification email sent.',
+      );
+  String get accountChangePasswordTitle => t('تغيير كلمة المرور', 'Change Password');
+  String get accountCurrentPasswordLabel => t('كلمة المرور الحالية', 'Current password');
+  String get accountNewPasswordLabel => t('كلمة المرور الجديدة', 'New password');
+  String get accountPasswordChangedSnack => t('تم تحديث كلمة المرور بنجاح.', 'Password updated successfully.');
+  String get accountExportDataTitle => t('تصدير بياناتي (BackupCodec v2)', 'Export My Data (BackupCodec v2)');
+  String get accountExportDataSubtitle => t(
+        'تصدير البيانات التعليمية والطوابع فقط دون أي أسرار محلية.',
+        'Exports learning progress and themes only — excludes all local secrets.',
+      );
+  String get accountLogoutBtn => t('تسجيل الخروج الآمن', 'Secure Sign Out');
+  String get accountLogoutDialogTitle => t('تسجيل الخروج؟', 'Sign out?');
+  String get accountLogoutDialogBody => t(
+        'سيُمسح التخزين المؤقت لهذا الحساب وتعودين إلى وضع الضيف الآمن.',
+        'This account\'s local cache will be cleared and you will return to Guest Mode.',
+      );
+  String get accountAlsoClearTier1Label => t(
+        'مسح بيانات بصيرة AI وCyber SOS المحلية أيضاً (موصى به للأجهزة المشتركة)',
+        'Also erase local BASIRAH AI & Cyber SOS data (recommended for shared devices)',
+      );
+  String get accountDeleteTitle => t('حذف الحساب نهائياً', 'Delete Account Permanently');
+  String get accountDeleteSubtitle => t(
+        'يحذف بياناتكِ السحابية الأربع وحساب الدخول نهائياً بعد تأكيد هويتكِ.',
+        'Permanently deletes your 4 cloud documents and login account after re-authentication.',
+      );
+  String get accountDeleteConfirmBtn => t('تأكيد الحذف النهائي', 'Confirm Permanent Deletion');
+  String get accountDeleteReauthHint => t(
+        'أدخلي كلمة المرور الحالية لتأكيد حذف الحساب.',
+        'Enter your current password to confirm account deletion.',
+      );
+  String get accountDeletePartialFailure => t(
+        'تم حذف بياناتكِ السحابية، لكن تعذّر حذف حساب الدخول الآن. أعيدي تأكيد هويتكِ لإكمال الحذف.',
+        'Your cloud data was removed, but login deletion could not finish yet. Please re-authenticate to complete deletion.',
+      );
+  String get accountDeletedSnack => t(
+        'تم حذف الحساب وبياناته السحابية بنجاح.',
+        'Account and cloud data deleted.',
+      );
 }

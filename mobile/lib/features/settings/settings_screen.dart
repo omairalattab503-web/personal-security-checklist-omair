@@ -22,6 +22,7 @@ import '../biometric/biometric_auth_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/gamification_models.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../account/account_coordinator.dart';
 import 'developer_screen.dart';
 import 'theme_studio.dart';
 import 'theme_studio_screen.dart';
@@ -34,6 +35,7 @@ class SettingsScreen extends StatelessWidget {
     this.biometricGateway,
     this.basirahController,
     this.gamificationController,
+    this.accountCoordinator,
     this.onOpenAchievementsXp,
     this.onOpenThreatPreferences,
     required this.onOpenSection,
@@ -47,6 +49,7 @@ class SettingsScreen extends StatelessWidget {
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
   final GamificationController? gamificationController;
+  final AccountCoordinator? accountCoordinator;
   final VoidCallback? onOpenAchievementsXp;
   final VoidCallback? onOpenThreatPreferences;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
@@ -761,6 +764,85 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
+
+          // Optional Privacy-First Account & Cloud Sync card (Phase 02)
+          if (accountCoordinator != null) ...[
+            ListenableBuilder(
+              listenable: accountCoordinator!.authController,
+              builder: (context, _) {
+                final ac = accountCoordinator!.authController;
+                final user = ac.currentUser;
+                final isSignedIn = user != null;
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            GradientMedallion(
+                              icon: isSignedIn
+                                  ? Icons.verified_user_rounded
+                                  : Icons.person_outline_rounded,
+                              colors: [p.gold, p.accentSecondary],
+                              size: 36,
+                              iconSize: 19,
+                              radius: 12,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.accountSectionTitle,
+                                    style: Theme.of(context).textTheme.titleSmall,
+                                  ),
+                                  Text(
+                                    isSignedIn
+                                        ? (user.displayName.isNotEmpty
+                                            ? user.displayName
+                                            : (user.email ?? 'CYBERELLE'))
+                                        : s.accountGuestBadge,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: p.sub, fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          isSignedIn ? s.accountSectionSubtitle : s.accountGuestBody,
+                          style: TextStyle(color: p.sub, fontSize: 12, height: 1.4),
+                        ),
+                        const SizedBox(height: 12),
+                        NexaryxGradientButton(
+                          key: const ValueKey('settings-account-cta-btn'),
+                          label: isSignedIn ? s.accountManageCta : s.accountSignInCta,
+                          icon: isSignedIn
+                              ? Icons.manage_accounts_rounded
+                              : Icons.login_rounded,
+                          expanded: true,
+                          onPressed: () {
+                            if (isSignedIn) {
+                              accountCoordinator!.openAccountCenter(context);
+                            } else {
+                              accountCoordinator!.openAuthFlow(context);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // Language, Theme & Typography Studio card
           Card(

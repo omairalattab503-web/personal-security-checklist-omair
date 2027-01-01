@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/security/screen_security_service.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/widgets/animated_ui.dart';
+import 'features/account/account_coordinator.dart';
 import 'features/basirah/basirah_controller.dart';
 import 'features/basirah/basirah_intelligence_controller.dart';
 import 'features/biometric/app_security_gate.dart';
@@ -30,6 +31,7 @@ class NexaryxApp extends StatelessWidget {
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
+    this.accountCoordinator,
     this.animateAmbient = true,
     this.skipIntro = false,
     this.relockGraceDuration = const Duration(seconds: 30),
@@ -47,6 +49,7 @@ class NexaryxApp extends StatelessWidget {
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
+  final AccountCoordinator? accountCoordinator;
   final bool animateAmbient;
   final bool skipIntro;
   final Duration relockGraceDuration;
@@ -80,9 +83,8 @@ class NexaryxApp extends StatelessWidget {
           darkTheme: theme,
           themeAnimationDuration: const Duration(milliseconds: 280),
           themeAnimationCurve: Curves.easeOutCubic,
-          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: overlayStyle,
-            child: AmbientMotionScope(
+          builder: (context, child) {
+            Widget content = AmbientMotionScope(
               enabled: animateAmbient,
               child: AppSecurityGate(
                 controller: controller,
@@ -98,8 +100,18 @@ class NexaryxApp extends StatelessWidget {
                 autoPromptOnLock: autoPromptOnRelock,
                 child: child ?? const SizedBox.shrink(),
               ),
-            ),
-          ),
+            );
+            if (accountCoordinator != null) {
+              content = AccountScopeProvider(
+                coordinator: accountCoordinator!,
+                child: content,
+              );
+            }
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlayStyle,
+              child: content,
+            );
+          },
           home: skipIntro
               ? AppShell(
                   controller: controller,

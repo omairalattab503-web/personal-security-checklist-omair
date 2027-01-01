@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/firebase/firebase_bootstrap.dart';
 import 'core/security/keychain_install_guard.dart';
 import 'core/security/screen_security_service.dart';
 import 'core/theme/cyberelle_theme_registry.dart';
@@ -10,10 +11,21 @@ import 'core/theme/theme_repository.dart';
 import 'data/models/bundle_models.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/repositories/progress_repository.dart';
+import 'features/account/account_coordinator.dart';
+import 'features/account/account_scope_manager.dart';
+import 'features/auth/auth_controller.dart';
+import 'features/auth/auth_gateway.dart';
+import 'features/auth/firebase_auth_gateway.dart';
 import 'features/basirah/basirah_controller.dart';
 import 'features/basirah/basirah_intelligence_controller.dart';
 import 'features/gamification/gamification_controller.dart';
+import 'features/gamification/gamification_repository.dart';
 import 'features/protection/protection_controller.dart';
+import 'features/sync/cloud_sync_gateway.dart';
+import 'features/sync/firestore_user_repository.dart';
+import 'features/sync/sync_controller.dart';
+import 'features/threat_intel/threat_content_cache.dart';
+import 'features/threat_intel/threat_intelligence_repository.dart';
 import 'features/threat_intel/threat_radar_controller.dart';
 import 'state/app_controller.dart';
 import 'state/update_controller.dart';
@@ -25,14 +37,38 @@ Future<void> main() async {
   // (never wipes upgraded/restored installs or unrelated Keychain entries).
   await KeychainInstallGuard().ensureInitialized();
 
+  // Initialize Firebase safely; falls back to full offline Guest Mode if unavailable.
+  final firebaseReady = await FirebaseBootstrap.initialize();
+  final AuthGateway authGateway = firebaseReady
+      ? FirebaseAuthGateway(googleConfigured: false)
+      : const UnconfiguredAuthGateway();
+  final CloudSyncGateway syncGateway = firebaseReady
+      ? FirestoreUserRepository()
+      : const NoopCloudSyncGateway();
+
+  final authController = AuthController(gateway: authGateway);
+  final syncController = SyncController(gateway: syncGateway);
+  final scopeManager = AccountScopeManager();
+
+  // Determine active Tier 2 storage scope (Guest stays unprefixed for v1.0.53 upgrades).
+  final activeUser = authController.currentUser;
+  final activeScopePrefix = activeUser != null
+      ? AccountScopeManager.prefixForUid(activeUser.uid)
+      : '';
+  await scopeManager.setActiveScope(
+    activeUser != null
+        ? AccountScopeManager.scopeIdForUid(activeUser.uid)
+        : AccountScopeManager.guestScope,
+  );
+
   final contentRepo = ContentRepository();
-  final progressRepo = ProgressRepository();
+  final progressRepo = ProgressRepository(scopePrefix: activeScopePrefix);
 
   final NexaryxBundle bundle = await contentRepo.loadBundle();
   final stories = await contentRepo.loadStories();
   final ProgressSnapshot initialState = await progressRepo.load();
 
-  final themeRepo = ThemeRepository();
+  final themeRepo = ThemeRepository(scopePrefix: activeScopePrefix);
   final themeSnap = await themeRepo.load();
   final themeController = ThemeController(
     repository: themeRepo,
@@ -66,14 +102,37 @@ Future<void> main() async {
   );
   await basirahIntelligenceController.init();
 
-  final gamificationController = GamificationController(appController: controller);
+  final gamificationController = GamificationController(
+    appController: controller,
+    repository: GamificationRepository(scopePrefix: activeScopePrefix),
+  );
   await gamificationController.init();
 
   final protectionController = ProtectionController(appController: controller);
   await protectionController.init();
 
-  final threatRadarController = ThreatRadarController();
+  final threatRadarController = ThreatRadarController(
+    repository: ThreatIntelligenceRepository(
+      cache: ThreatContentCache(scopePrefix: activeScopePrefix),
+    ),
+  );
   await threatRadarController.init();
+
+  final accountCoordinator = AccountCoordinator(
+    authController: authController,
+    syncController: syncController,
+    appController: controller,
+    scopeManager: scopeManager,
+    gamificationController: gamificationController,
+    threatRadarController: threatRadarController,
+    onWipeTier1Local: () async {
+      await basirahController.clearAllConversations();
+      await basirahController.removeApiKey();
+      await basirahIntelligenceController.clearHistory();
+      await protectionController.deleteTrustedContact();
+      await protectionController.deleteAllIncidentData();
+    },
+  );
 
   final updateController = UpdateController(
     appController: controller,
@@ -90,6 +149,7 @@ Future<void> main() async {
     gamificationController: gamificationController,
     protectionController: protectionController,
     threatRadarController: threatRadarController,
+    accountCoordinator: accountCoordinator,
   ));
 
   // Automatically checks for content & (on direct builds) signed APK updates.
