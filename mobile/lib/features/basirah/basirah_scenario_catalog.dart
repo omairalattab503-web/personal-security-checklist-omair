@@ -144,7 +144,7 @@ class BasirahScenarioCatalog {
       titleAr: 'دفع رسوم شحنة مزيفة',
       titleEn: 'Fake delivery payment',
       sampleTextAr: 'شحنتك معلقة بسبب رسوم 12 ريال. سدد الآن: https://parcel-pay.example.net',
-      sampleTextEn: 'Your parcel is held for a $3 fee. Pay now: https://parcel-pay.example.net',
+      sampleTextEn: 'Your parcel is held for a \$3 fee. Pay now: https://parcel-pay.example.net',
       category: ThreatCategory.deliveryScam,
       verdict: AnalysisVerdict.likelySuspicious,
       riskLevel: AnalysisRiskLevel.high,
