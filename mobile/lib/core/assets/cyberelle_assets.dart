@@ -170,4 +170,16 @@ class CyberelleAssets {
     emptyNoSearchResults,
     emptyPathwayNotStarted,
   ];
+
+  // Phase 03 Youth Personalization Portraits (2 optimized, metadata-stripped WebP assets)
+  // Original brand heritage (`allCuratedAssets`) remains untouched above.
+  static const String youthPortraitHero =
+      'assets/images/personalization/youth/youth_portrait_hero.webp';
+  static const String youthWideHero =
+      'assets/images/personalization/youth/youth_wide_hero.webp';
+
+  static const List<String> personalizationAssets = [
+    youthPortraitHero,
+    youthWideHero,
+  ];
 }

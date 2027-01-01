@@ -50,6 +50,7 @@ flutter:
     - assets/images/cyberelle/cyber_sos/
     - assets/images/cyberelle/achievements/
     - assets/images/cyberelle/empty_states/
+    - assets/images/personalization/youth/
   fonts:
     - family: Alexandria
       fonts:
