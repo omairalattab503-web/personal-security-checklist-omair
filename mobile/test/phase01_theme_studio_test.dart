@@ -10,7 +10,6 @@ import 'package:nexaryx_security/app.dart';
 import 'package:nexaryx_security/core/assets/cyberelle_assets.dart';
 import 'package:nexaryx_security/core/theme/cyberelle_theme_models.dart';
 import 'package:nexaryx_security/core/theme/cyberelle_theme_registry.dart';
-import 'package:nexaryx_security/core/theme/nexaryx_colors.dart';
 import 'package:nexaryx_security/core/theme/theme_controller.dart';
 import 'package:nexaryx_security/core/theme/theme_repository.dart';
 import 'package:nexaryx_security/core/widgets/animated_ui.dart';
