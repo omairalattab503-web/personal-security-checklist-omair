@@ -519,16 +519,25 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Achievements Showcase
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Expanded(
-                child: Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
-              ),
+              Text(s.achievementsTitle, style: Theme.of(context).textTheme.titleMedium),
               if (onOpenAchievementsXp != null)
                 TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: onOpenAchievementsXp,
                   child: Text(
                     s.viewAllAchievements,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: p.gold, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),

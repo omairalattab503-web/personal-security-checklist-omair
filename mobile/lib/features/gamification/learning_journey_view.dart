@@ -563,9 +563,13 @@ class PathwayDetailScreen extends StatelessWidget {
                                         color: p.sub,
                                       ),
                                       const SizedBox(width: 3),
-                                      Text(
-                                        lp.section.copy(isAr).title,
-                                        style: TextStyle(color: p.sub, fontSize: 11),
+                                      Flexible(
+                                        child: Text(
+                                          lp.section.copy(isAr).title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: p.sub, fontSize: 11),
+                                        ),
                                       ),
                                     ],
                                   ),
