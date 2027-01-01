@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               eyebrow: s.adaptiveHomeEyebrow,
                               title: s.adaptiveHomeYouthTitle,
                               subtitle: s.adaptiveHomeYouthSubtitle,
-                              height: 126,
+                              height: 146,
                               borderRadius: 21,
                               compactBottomCorners: true,
                             );

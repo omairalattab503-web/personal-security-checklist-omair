@@ -122,7 +122,7 @@ class YouthWideHeroBanner extends StatelessWidget {
     required this.eyebrow,
     required this.title,
     required this.subtitle,
-    this.height = 136,
+    this.height = 148,
     this.borderRadius = 20,
     this.compactBottomCorners = false,
   });
@@ -145,14 +145,16 @@ class YouthWideHeroBanner extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final canOverlayLeft =
-            constraints.maxWidth >= 340 && ts <= 1.25 && artwork.preferPhysicalLeftTextZone;
+        final canOverlayLeft = constraints.maxWidth >= 340 &&
+            ts <= 1.25 &&
+            height >= 132 &&
+            artwork.preferPhysicalLeftTextZone;
         final textContent = Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(999),
@@ -165,12 +167,12 @@ class YouthWideHeroBanner extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: NexaryxTheme.labelFontOf(context),
                   color: Colors.white,
-                  fontSize: 10.2,
+                  fontSize: 10.0,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               title,
               maxLines: 2,
@@ -178,12 +180,12 @@ class YouthWideHeroBanner extends StatelessWidget {
               style: TextStyle(
                 fontFamily: NexaryxTheme.displayFontOf(context),
                 color: Colors.white,
-                fontSize: 15,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w800,
-                height: 1.25,
+                height: 1.22,
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               subtitle,
               maxLines: 2,
@@ -191,8 +193,8 @@ class YouthWideHeroBanner extends StatelessWidget {
               style: TextStyle(
                 fontFamily: NexaryxTheme.bodyFontOf(context),
                 color: Colors.white.withValues(alpha: 0.84),
-                fontSize: 11.4,
-                height: 1.32,
+                fontSize: 11.0,
+                height: 1.28,
               ),
             ),
           ],

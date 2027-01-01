@@ -68,7 +68,7 @@ class LearningJourneyView extends StatelessWidget {
                             eyebrow: s.adaptiveLearningCoverEyebrow,
                             title: s.adaptiveLearningCoverTitle,
                             subtitle: s.adaptiveLearningCoverSubtitle,
-                            height: 116,
+                            height: 142,
                             borderRadius: 21,
                             compactBottomCorners: true,
                           );
