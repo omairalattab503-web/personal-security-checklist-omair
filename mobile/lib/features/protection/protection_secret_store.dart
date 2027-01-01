@@ -22,7 +22,7 @@ class FlutterProtectionSecretStore implements ProtectionSecretStore {
             const FlutterSecureStorage(
               aOptions: AndroidOptions(encryptedSharedPreferences: true),
               iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
+                accessibility: KeychainAccessibility.unlocked_this_device,
               ),
             );
 

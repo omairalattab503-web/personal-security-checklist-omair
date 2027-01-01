@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../state/app_controller.dart';
 import 'basirah_models.dart';
+import 'basirah_privacy_guard.dart';
 import 'basirah_secret_store.dart';
 import 'basirah_storage.dart';
 import 'basirah_system_prompt.dart';
@@ -36,6 +37,7 @@ class BasirahController extends ChangeNotifier {
   List<GeminiModelInfo> _discoveredModels = const [];
   bool _connectionVerified = false;
   bool _cardEnabled = true;
+  bool _saveConversationsEnabled = true;
   BasirahConnectionState _connectionState = BasirahConnectionState.idle;
   String? _lastErrorDetail;
   bool _isSending = false;
@@ -50,6 +52,8 @@ class BasirahController extends ChangeNotifier {
   List<GeminiModelInfo> get discoveredModels => List.unmodifiable(_discoveredModels);
   bool get connectionVerified => _connectionVerified;
   bool get cardEnabled => _cardEnabled;
+  bool get saveConversationsEnabled => _saveConversationsEnabled;
+  GeminiApiClient get apiClient => _apiClient;
   BasirahConnectionState get connectionState => _connectionState;
   String? get lastErrorDetail => _lastErrorDetail;
   bool get isSending => _isSending;
@@ -94,6 +98,7 @@ class BasirahController extends ChangeNotifier {
     _discoveredModels = meta.discoveredModels;
     _selectedModel = meta.selectedModel;
     _cardEnabled = meta.cardEnabled;
+    _saveConversationsEnabled = meta.saveConversationsEnabled;
     _conversations = meta.conversations;
     _activeConversationId = meta.activeConversationId;
 
@@ -343,6 +348,17 @@ class BasirahController extends ChangeNotifier {
     await _storage.saveCardEnabled(enabled);
   }
 
+  Future<void> setSaveConversationsEnabled(bool enabled) async {
+    if (_saveConversationsEnabled == enabled) return;
+    _saveConversationsEnabled = enabled;
+    if (!enabled) {
+      _conversations = const [];
+      _activeConversationId = null;
+    }
+    notifyListeners();
+    await _storage.saveSaveConversationsEnabled(enabled);
+  }
+
   Future<void> startNewConversation() async {
     _activeConversationId = null;
     notifyListeners();
@@ -378,8 +394,20 @@ class BasirahController extends ChangeNotifier {
     await _persistConversations();
   }
 
+  String _scrubOutgoingMessage(String rawText) {
+    var text = BasirahPrivacyGuard.clampLength(
+      rawText,
+      BasirahPrivacyGuard.maxMessageChars,
+    );
+    final key = (_cachedApiKey ?? '').trim();
+    if (key.isNotEmpty && text.contains(key)) {
+      text = text.replaceAll(key, '[REDACTED_API_KEY]');
+    }
+    return text;
+  }
+
   Future<void> sendMessage(String rawText) async {
-    final text = rawText.trim();
+    final text = _scrubOutgoingMessage(rawText);
     if (text.isEmpty || _isSending || !isReady) return;
 
     final now = DateTime.now();
@@ -554,10 +582,17 @@ class BasirahController extends ChangeNotifier {
     ];
   }
 
-  Future<void> _persistConversations() => _storage.saveConversations(
+  Future<void> _persistConversations() async {
+    if (!_saveConversationsEnabled) return;
+    try {
+      await _storage.saveConversations(
         conversations: _conversations,
         activeConversationId: _activeConversationId,
       );
+    } catch (_) {
+      // Fail closed without writing plaintext or crashing the active chat turn.
+    }
+  }
 
   @override
   void dispose() {

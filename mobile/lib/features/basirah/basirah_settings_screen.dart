@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/security/screen_security_service.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
@@ -112,7 +113,9 @@ class _BasirahSettingsScreenState extends State<BasirahSettingsScreen> {
         final models = c.discoveredModels;
         final selected = c.selectedModel;
 
-        return Scaffold(
+        return ScreenSecurityScope(
+          token: 'basirah_settings_screen',
+          child: Scaffold(
           appBar: AppBar(title: Text(s.basirahSettingsTitle)),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
@@ -481,6 +484,32 @@ class _BasirahSettingsScreenState extends State<BasirahSettingsScreen> {
                   onChanged: c.setCardEnabled,
                 ),
               ),
+              const SizedBox(height: 12),
+
+              // Encrypted local conversation retention control (Phase 00.1 — F-04)
+              NexaryxCard(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                borderColor: p.stroke,
+                child: SwitchListTile(
+                  secondary: GradientMedallion(
+                    icon: Icons.enhanced_encryption_outlined,
+                    colors: [p.essential, p.info],
+                    size: 36,
+                    iconSize: 18,
+                    radius: 12,
+                  ),
+                  title: Text(
+                    s.basirahSaveConvsTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    s.basirahSaveConvsSubtitle,
+                    style: TextStyle(color: p.sub, fontSize: 12),
+                  ),
+                  value: c.saveConversationsEnabled,
+                  onChanged: c.setSaveConversationsEnabled,
+                ),
+              ),
               const SizedBox(height: 16),
 
               // Open chat CTA (active only after verified connection)
@@ -546,6 +575,7 @@ class _BasirahSettingsScreenState extends State<BasirahSettingsScreen> {
               ),
             ],
           ),
+        ),
         );
       },
     );

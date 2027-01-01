@@ -21,7 +21,7 @@ class FlutterBasirahSecretStore implements BasirahSecretStore {
                 encryptedSharedPreferences: true,
               ),
               iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
+                accessibility: KeychainAccessibility.unlocked_this_device,
               ),
             );
 
