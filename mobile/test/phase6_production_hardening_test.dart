@@ -18,7 +18,7 @@ import 'package:nexaryx_security/data/models/bundle_models.dart';
 import 'package:nexaryx_security/data/models/story_models.dart';
 import 'package:nexaryx_security/data/repositories/content_repository.dart';
 import 'package:nexaryx_security/data/repositories/progress_repository.dart';
-import 'package:nexaryx_security/features/basirah/basirah_analysis_models.dart';
+import 'package:nexaryx_security/features/basirah/basirah_analysis_models.dart' show AnalysisType;
 import 'package:nexaryx_security/features/basirah/basirah_analysis_repository.dart';
 import 'package:nexaryx_security/features/basirah/basirah_analyzer_screen.dart';
 import 'package:nexaryx_security/features/basirah/basirah_controller.dart';
@@ -339,7 +339,7 @@ void main() {
       final appCtrl = await makeApp();
       final firstId = bundle.sections.first.checklist.first.id;
       await appCtrl.toggleCompleted(firstId);
-      await appCtrl.toggleBookmark(firstId);
+      await appCtrl.toggleItemBookmark(firstId);
       await appCtrl.setDisplayName('نور');
       final exported = appCtrl.exportBackupJson();
 
@@ -349,7 +349,7 @@ void main() {
       final ok = await appCtrl.importBackupJson(exported);
       expect(ok, isTrue);
       expect(appCtrl.isCompleted(firstId), isTrue);
-      expect(appCtrl.isBookmarked(firstId), isTrue);
+      expect(appCtrl.isItemBookmarked(firstId), isTrue);
       expect(await appCtrl.importBackupJson('invalid json'), isFalse);
     });
   });
