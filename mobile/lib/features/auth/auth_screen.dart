@@ -372,16 +372,19 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        CheckboxListTile(
-          key: const ValueKey('auth-birthday-passed-checkbox'),
-          contentPadding: EdgeInsets.zero,
-          value: _birthdayPassed,
-          onChanged: (v) => setState(() => _birthdayPassed = v ?? false),
-          title: Text(
-            s.authBirthdayPassedLabel,
-            style: TextStyle(color: p.text, fontSize: 12.5),
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            key: const ValueKey('auth-birthday-passed-checkbox'),
+            contentPadding: EdgeInsets.zero,
+            value: _birthdayPassed,
+            onChanged: (v) => setState(() => _birthdayPassed = v ?? false),
+            title: Text(
+              s.authBirthdayPassedLabel,
+              style: TextStyle(color: p.text, fontSize: 12.5),
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
           ),
-          controlAffinity: ListTileControlAffinity.leading,
         ),
         const SizedBox(height: 12),
         NexaryxGradientButton(

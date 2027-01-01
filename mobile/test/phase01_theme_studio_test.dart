@@ -269,8 +269,9 @@ void main() {
       final exported = appCtrl.exportBackupJson();
       final decodedMap = jsonDecode(exported) as Map<String, dynamic>;
 
-      // Legacy-safe `skin` matches brightness for older app versions!
-      expect(decodedMap['version'], 1);
+      // Legacy-safe `skin` matches brightness for older app versions;
+      // Phase 02 upgraded BackupCodec emission to version 2 (backward compatible with v1).
+      expect(decodedMap['version'], 2);
       expect(decodedMap['skin'], 'instaDark');
       expect(decodedMap['themeId'], 'ramadanSerenity');
 

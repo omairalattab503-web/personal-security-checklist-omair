@@ -414,8 +414,15 @@ void main() {
 
       // Simulate Auth user.delete() failure AFTER cloud docs were deleted
       gw.failNextDeleteWith = AuthErrorCode.offline;
-      await tester.ensureVisible(find.byKey(const ValueKey('account-delete-btn')));
-      await tester.tap(find.byKey(const ValueKey('account-delete-btn')));
+      final deleteBtn = find.byKey(const ValueKey('account-delete-btn'));
+      await tester.scrollUntilVisible(
+        deleteBtn,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(deleteBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(deleteBtn);
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const ValueKey('delete-reauth-password-field')), 'Password!1');
