@@ -7,7 +7,7 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../state/app_controller.dart';
-import '../basirah/basirah_analysis_models.dart';
+import '../basirah/basirah_analysis_models.dart' show AnalysisType;
 import 'platform_safety_screen.dart';
 import 'scam_watch_screen.dart';
 import 'security_notification_center_screen.dart';

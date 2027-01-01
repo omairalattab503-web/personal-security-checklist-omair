@@ -256,7 +256,7 @@ class _ScamEntryDetailScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(entry.summary(isAr), style: TextStyle(color: p.text, fontSize: 13.5, height: 1.55)),
                 const SizedBox(height: 8),
-                Text('${s.p5VerifiedLabel(entry.lastReviewedDate)}', style: TextStyle(color: p.sub, fontSize: 11.4)),
+                Text(s.p5VerifiedLabel(entry.lastReviewedDate), style: TextStyle(color: p.sub, fontSize: 11.4)),
               ],
             ),
           ),

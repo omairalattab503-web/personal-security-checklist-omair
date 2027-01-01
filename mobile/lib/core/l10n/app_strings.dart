@@ -1082,7 +1082,7 @@ class AppStrings {
   String p5LastSyncedLabel(String date) => t('آخر تحديث ناجح: $date', 'Last updated: $date');
   String p5PublishedLabel(String date) => t('تاريخ النشر: $date', 'Published: $date');
   String p5VerifiedLabel(String date) => t('آخر تحقق: $date', 'Last verified: $date');
-  String p5ExpiredBadge => t('يحتاج مراجعة', 'Needs review');
+  String get p5ExpiredBadge => t('يحتاج مراجعة', 'Needs review');
   String get p5UnreadBadge => t('غير مقروء', 'Unread');
   String get p5SavedBadge => t('محفوظ', 'Saved');
   String get p5MarkRead => t('تحديد كمقروء', 'Mark as read');

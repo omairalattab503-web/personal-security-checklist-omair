@@ -6,7 +6,7 @@ import '../../core/utils/link_launcher.dart';
 import '../../core/widgets/cyberelle_art.dart';
 import '../../core/widgets/design_system.dart';
 import '../../state/app_controller.dart';
-import '../basirah/basirah_analysis_models.dart';
+import '../basirah/basirah_analysis_models.dart' show AnalysisType;
 import 'threat_intel_models.dart';
 import 'threat_personalization_service.dart';
 import 'threat_radar_controller.dart';
