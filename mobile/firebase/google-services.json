@@ -12,7 +12,20 @@
           "package_name": "com.nexaryx.nexaryx_security"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "573531028027-9bg2p80l1ulrf6jaik6q4ae9huahq4o8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nexaryx.nexaryx_security",
+            "certificate_hash": "58f0e692e72fdd7425fb2840b383e77162c0e9f2"
+          }
+        },
+        {
+          "client_id": "573531028027-7a70b1qidaha0hin694oj4a2kha4g3hr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCCaXLwEakURlF4vMnv5jWTi54BuFiSbBI"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "573531028027-7a70b1qidaha0hin694oj4a2kha4g3hr.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "573531028027-vr5dlakmstqe4d6iaii03qtm8c97mebf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nexaryx.nexaryxSecurity"
+              }
+            }
+          ]
         }
       }
     }

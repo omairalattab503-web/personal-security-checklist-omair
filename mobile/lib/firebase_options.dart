@@ -51,6 +51,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '573531028027',
     projectId: 'cyberelle-security',
     storageBucket: 'cyberelle-security.firebasestorage.app',
+    iosClientId:
+        '573531028027-vr5dlakmstqe4d6iaii03qtm8c97mebf.apps.googleusercontent.com',
     iosBundleId: 'com.nexaryx.nexaryxSecurity',
   );
 }

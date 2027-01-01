@@ -40,7 +40,7 @@ Future<void> main() async {
   // Initialize Firebase safely; falls back to full offline Guest Mode if unavailable.
   final firebaseReady = await FirebaseBootstrap.initialize();
   final AuthGateway authGateway = firebaseReady
-      ? FirebaseAuthGateway(googleConfigured: false)
+      ? FirebaseAuthGateway(googleConfigured: true)
       : const UnconfiguredAuthGateway();
   final CloudSyncGateway syncGateway = firebaseReady
       ? FirestoreUserRepository()
