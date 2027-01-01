@@ -5,7 +5,6 @@ import '../../core/theme/cyberelle_theme_registry.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../state/app_controller.dart';
 import '../auth/auth_controller.dart';
-import '../auth/auth_models.dart';
 import '../auth/auth_screen.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/gamification_models.dart';
@@ -136,7 +135,7 @@ class AccountCoordinator {
     final gc = gamificationController;
     final snap = gc?.exportSnapshot();
     return GuestMigrationSummary(
-      completedLessons: appController.completedCount,
+      completedLessons: appController.overallStats.done,
       bookmarks: appController.bookmarks.length,
       readStories: appController.readStories.length,
       totalXp: snap?.totalXp ?? 0,

@@ -5,7 +5,6 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/cyberelle_theme_models.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
-import '../../core/widgets/design_system.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_models.dart';
 import '../sync/cloud_sync_models.dart';
@@ -139,7 +138,7 @@ class _AccountCenterScreenState extends State<AccountCenterScreen> {
               if (ctx.mounted) Navigator.pop(ctx);
             },
             icon: const Icon(Icons.copy_rounded, size: 16),
-            label: Text(s.copy),
+            label: Text(s.copyJson),
           ),
         ],
       ),
