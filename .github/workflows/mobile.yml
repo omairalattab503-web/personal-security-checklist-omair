@@ -368,7 +368,8 @@ jobs:
   ios:
     name: Build iOS (unsigned verification)
     if: inputs.build_ios == true || startsWith(github.ref, 'refs/tags/mobile-v')
-    runs-on: macos-latest
+    # Intel macOS 15 avoids GitHub Actions macOS arm64 runner capacity queues
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout repository
