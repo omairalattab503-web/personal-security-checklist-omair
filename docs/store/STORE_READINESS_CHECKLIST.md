@@ -12,7 +12,7 @@
 
 ## Apple App Store
 - [x] `CFBundleDisplayName = CYBERELLE`, `NSFaceIDUsageDescription`, `NSPhotoLibraryUsageDescription`, and `ITSAppUsesNonExemptEncryption = false` configured in CI iOS step
-- [ ] Unsigned macOS CI build verification (`CYBERELLE-iOS-unsigned.zip` — updated workflow pending CI confirmation)
+- [x] Unsigned macOS CI build verified on `macos-15-intel` (Run `53155379389`, job `164603784108`, `Runner.app` 30.0 MB, `CYBERELLE-iOS-unsigned.zip` 15,396,937 B, artifact `NEXARYX-Security-iOS-Unsigned` #18408641105)
 - [ ] Add `PrivacyInfo.xcprivacy` declaring UserDefaults / Keychain / file-timestamp APIs if required by Xcode review
 - [ ] Apple Developer Program membership, signing certificates & provisioning profile
 - [ ] Actual iOS physical-device verification (biometrics, photo picker, SafeArea, fonts)
