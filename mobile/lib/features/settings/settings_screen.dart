@@ -61,6 +61,42 @@ class SettingsScreen extends StatelessWidget {
     final bio = BiometricAuthenticationController(gateway: biometricGateway);
     try {
       if (!enable) {
+        final availability = await bio.checkAvailability();
+        if (!context.mounted) return;
+        if (availability.isReady) {
+          final verified = await bio.authenticate(reason: s.cgDisableAuthReason);
+          if (!context.mounted) return;
+          if (!verified) {
+            final msg = switch (bio.state) {
+              BiometricAuthState.lockedOut => s.cgLockedOutBody,
+              BiometricAuthState.permanentlyLockedOut => s.cgPermLockedBody,
+              BiometricAuthState.notEnrolled => s.cgNotEnrolledBody,
+              BiometricAuthState.unavailable => s.cgUnavailableBody,
+              _ => s.cgFailedBody,
+            };
+            messenger.showSnackBar(SnackBar(content: Text(msg)));
+            return;
+          }
+        } else {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(s.cgRecoveryDisableTitle),
+              content: Text(s.cgRecoveryDisableBody),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(s.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(s.confirm),
+                ),
+              ],
+            ),
+          );
+          if (confirmed != true || !context.mounted) return;
+        }
         await controller.setBiometricLockEnabled(false);
         if (context.mounted) {
           messenger.showSnackBar(SnackBar(content: Text(s.cgDisabledSnack)));
@@ -910,30 +946,37 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(),
-                SwitchListTile(
-                  secondary: Icon(Icons.autorenew_rounded, color: p.gold),
-                  title: Text(s.autoUpdateTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(s.autoUpdateSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
-                  value: controller.autoUpdateEnabled,
-                  onChanged: controller.setAutoUpdateEnabled,
-                ),
-                const Divider(),
-                _UpdateCheckTile(
-                  controller: controller,
-                  updateController: updateController,
-                  latestReleaseUrl: _latestReleaseUrl,
-                ),
-                const Divider(),
-                ListTile(
-                  leading: Icon(Icons.open_in_new_rounded, color: p.sub, size: 20),
-                  title: Text(s.openReleasesPage, style: const TextStyle(fontWeight: FontWeight.w500)),
-                  onTap: () async {
-                    final ok = await LinkLauncher.openExternal(_latestReleaseUrl);
-                    if (!ok && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.openLinkFailed)));
-                    }
-                  },
-                ),
+                if (!(updateController?.isPlayDistribution ?? UpdateController.isPlayChannel)) ...[
+                  SwitchListTile(
+                    secondary: Icon(Icons.autorenew_rounded, color: p.gold),
+                    title: Text(s.autoUpdateTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(s.autoUpdateSubtitle, style: TextStyle(color: p.sub, fontSize: 12.5)),
+                    value: controller.autoUpdateEnabled,
+                    onChanged: controller.setAutoUpdateEnabled,
+                  ),
+                  const Divider(),
+                  _UpdateCheckTile(
+                    controller: controller,
+                    updateController: updateController,
+                    latestReleaseUrl: _latestReleaseUrl,
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: Icon(Icons.open_in_new_rounded, color: p.sub, size: 20),
+                    title: Text(s.openReleasesPage, style: const TextStyle(fontWeight: FontWeight.w500)),
+                    onTap: () async {
+                      final ok = await LinkLauncher.openExternal(_latestReleaseUrl);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.openLinkFailed)));
+                      }
+                    },
+                  ),
+                ] else
+                  ListTile(
+                    leading: Icon(Icons.verified_rounded, color: p.essential),
+                    title: Text(s.checkUpdates, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(s.playUpdatesManagedNotice, style: TextStyle(color: p.sub, fontSize: 12.5)),
+                  ),
                 const Divider(),
                 ListTile(
                   leading: const CircleAvatar(

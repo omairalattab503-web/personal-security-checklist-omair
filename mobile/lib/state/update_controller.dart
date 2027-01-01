@@ -27,16 +27,23 @@ class UpdateController extends ChangeNotifier {
     required this.contentRepository,
     NativeUpdaterBridge? bridge,
     UpdateHttpService? httpService,
+    bool? isPlayDistribution,
   })  : _bridge = bridge ?? NativeUpdaterBridge(),
-        _http = httpService ?? UpdateHttpService();
+        _http = httpService ?? UpdateHttpService(),
+        _isPlayDistribution = isPlayDistribution ?? isPlayChannel;
 
   static const currentVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
   static const currentBuildNumber = int.fromEnvironment('APP_BUILD_NUMBER', defaultValue: 1);
+  static const distributionChannel = String.fromEnvironment('DISTRIBUTION_CHANNEL', defaultValue: 'direct');
+  static bool get isPlayChannel => distributionChannel.toLowerCase() == 'play';
 
   final AppController appController;
   final ContentRepository contentRepository;
   final NativeUpdaterBridge _bridge;
   final UpdateHttpService _http;
+  final bool _isPlayDistribution;
+
+  bool get isPlayDistribution => _isPlayDistribution;
 
   StreamSubscription<bool>? _connectivitySub;
   DateTime? _lastCheckAt;
@@ -56,7 +63,7 @@ class UpdateController extends ChangeNotifier {
   String? get downloadedApkPath => _downloadedApkPath;
   bool get contentJustUpdated => _contentJustUpdated;
   bool get showBanner {
-    if (_dismissedBanner) return false;
+    if (_isPlayDistribution || _dismissedBanner) return false;
     return switch (_status) {
       UpdateStatus.downloading ||
       UpdateStatus.readyToInstall ||
@@ -77,6 +84,12 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> start() async {
+    if (_isPlayDistribution) {
+      // Play distribution builds never download or install external APKs.
+      // Only run silent content bundle sync when enabled.
+      unawaited(checkForUpdates(automatic: true));
+      return;
+    }
     await _cleanupOldApks();
     _connectivitySub ??= _bridge.connectivityStream.listen((connected) {
       if (connected && appController.autoUpdateEnabled) {
@@ -134,7 +147,13 @@ class UpdateController extends ChangeNotifier {
         await _syncContentSilently(contentArtifact);
       }
 
-      // 2) Signed APK self-update check
+      // 2) Signed APK self-update check (DIRECT distribution only; disabled on Google Play)
+      if (_isPlayDistribution) {
+        _status = automatic ? UpdateStatus.idle : UpdateStatus.upToDate;
+        notifyListeners();
+        return;
+      }
+
       if (manifest.buildNumber > currentBuildNumber) {
         _dismissedBanner = false;
         final existingPath = await _findVerifiedLocalApk(manifest);
@@ -174,7 +193,7 @@ class UpdateController extends ChangeNotifier {
     UpdateManifest manifest, {
     bool autoLaunchInstaller = true,
   }) async {
-    if (_status == UpdateStatus.downloading) return;
+    if (_isPlayDistribution || _status == UpdateStatus.downloading) return;
 
     final deviceInfo = await _bridge.getDeviceInfo();
     final apkArtifact = manifest.selectApk(deviceInfo?.abis ?? const ['arm64-v8a']);
@@ -221,6 +240,7 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> installDownloadedApk() async {
+    if (_isPlayDistribution) return;
     final path = _downloadedApkPath;
     if (path == null) return;
 
@@ -238,6 +258,7 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> openInstallPermissionSettings() async {
+    if (_isPlayDistribution) return;
     await _bridge.openInstallPermissionSettings();
   }
 

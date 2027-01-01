@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/security/screen_security_service.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
@@ -93,10 +94,20 @@ class _BasirahAnalyzerScreenState extends State<BasirahAnalyzerScreen> {
       if (_screenshot == null || !_consentChecked || !ic.modelSupportsImages) {
         return;
       }
-      report = await ic.analyzeScreenshot(
-        screenshot: _screenshot!,
-        optionalNote: _contextCtrl.text.trim(),
-      );
+      final picked = _screenshot!;
+      try {
+        report = await ic.analyzeScreenshot(
+          screenshot: picked,
+          optionalNote: _contextCtrl.text.trim(),
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            _screenshot = null;
+            _consentChecked = false;
+          });
+        }
+      }
     }
 
     if (report != null && mounted) {
@@ -145,7 +156,9 @@ class _BasirahAnalyzerScreenState extends State<BasirahAnalyzerScreen> {
           AnalysisType.screenshot => s.p4ScreenshotTitle,
         };
 
-        return Scaffold(
+        return ScreenSecurityScope(
+          token: 'basirah_analyzer_screen',
+          child: Scaffold(
           appBar: AppBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -475,6 +488,7 @@ class _BasirahAnalyzerScreenState extends State<BasirahAnalyzerScreen> {
                 ),
             ],
           ),
+        ),
         );
       },
     );

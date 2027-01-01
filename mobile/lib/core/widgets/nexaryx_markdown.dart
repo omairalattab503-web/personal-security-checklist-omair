@@ -17,6 +17,7 @@ class NexaryxMarkdown extends StatefulWidget {
     required this.data,
     this.onInternalRoute,
     this.onExternalFailed,
+    this.onExternalLinkTap,
     this.textDirection,
     this.fontSize = 15,
   });
@@ -24,6 +25,7 @@ class NexaryxMarkdown extends StatefulWidget {
   final String data;
   final void Function(String route)? onInternalRoute;
   final VoidCallback? onExternalFailed;
+  final Future<void> Function(String url)? onExternalLinkTap;
   final TextDirection? textDirection;
   final double fontSize;
 
@@ -386,6 +388,10 @@ class _NexaryxMarkdownState extends State<NexaryxMarkdown> {
   void _handleLink(String href) async {
     if (href.startsWith('/checklist') || href.startsWith('/article')) {
       widget.onInternalRoute?.call(href);
+      return;
+    }
+    if (widget.onExternalLinkTap != null) {
+      await widget.onExternalLinkTap!(href);
       return;
     }
     final ok = await LinkLauncher.openExternal(href);

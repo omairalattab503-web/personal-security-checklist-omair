@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -34,6 +36,29 @@ class DeviceScreenshotPicker implements ScreenshotPicker {
 
   final ImagePicker _picker;
 
+  /// Returns `true` ONLY when [path] resides inside an app-owned temporary /
+  /// cache directory, guaranteeing original user gallery photos are NEVER
+  /// deleted.
+  @visibleForTesting
+  static bool isAppOwnedTempPath(String path) {
+    final normalized = path.replaceAll('\\', '/').toLowerCase();
+    // Never touch user media directories under any circumstance.
+    if (normalized.contains('/dcim/') ||
+        normalized.contains('/pictures/') ||
+        normalized.contains('/photos/') ||
+        normalized.contains('/download/') ||
+        normalized.contains('/downloads/')) {
+      return false;
+    }
+    final tempRoot = Directory.systemTemp.path
+        .replaceAll('\\', '/')
+        .toLowerCase();
+    return normalized.startsWith(tempRoot) ||
+        normalized.contains('/cache/') ||
+        normalized.contains('/tmp/') ||
+        normalized.contains('/scaled_');
+  }
+
   @override
   Future<PickedScreenshot?> pickFromGallery() async {
     final file = await _picker.pickImage(
@@ -43,10 +68,21 @@ class DeviceScreenshotPicker implements ScreenshotPicker {
       imageQuality: 75,
     );
     if (file == null) return null;
-    final bytes = await file.readAsBytes();
-    final lower = file.name.toLowerCase();
-    final mime = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
-    return PickedScreenshot(bytes: bytes, mimeType: mime, name: file.name);
+    try {
+      final bytes = await file.readAsBytes();
+      final lower = file.name.toLowerCase();
+      final mime = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      return PickedScreenshot(bytes: bytes, mimeType: mime, name: file.name);
+    } finally {
+      if (isAppOwnedTempPath(file.path)) {
+        try {
+          final tempFile = File(file.path);
+          if (tempFile.existsSync()) tempFile.deleteSync();
+        } catch (_) {
+          // Non-fatal cleanup error.
+        }
+      }
+    }
   }
 }
 
@@ -75,7 +111,7 @@ class BasirahIntelligenceController extends ChangeNotifier {
         _messageService = messageService ?? const MessageAnalysisService(),
         _linkService = linkService ?? const LinkAnalysisService(),
         _situationService = situationService ?? const SituationAnalysisService(),
-        _apiClient = apiClient ?? GeminiApiClient(),
+        _apiClient = apiClient ?? basirahController.apiClient,
         _screenshotPicker = screenshotPicker ?? DeviceScreenshotPicker();
 
   final BasirahController basirahController;
@@ -119,6 +155,12 @@ class BasirahIntelligenceController extends ChangeNotifier {
     _activeCancelToken?.cancel();
   }
 
+  @override
+  void dispose() {
+    _activeCancelToken?.cancel();
+    super.dispose();
+  }
+
   Future<void> setSaveHistoryEnabled(bool enabled) async {
     _saveHistoryEnabled = enabled;
     notifyListeners();
@@ -140,17 +182,15 @@ class BasirahIntelligenceController extends ChangeNotifier {
   Future<PickedScreenshot?> pickScreenshot() async {
     final picked = await _screenshotPicker.pickFromGallery();
     if (picked == null) return null;
-    if (picked.bytes.length > BasirahPrivacyGuard.maxImageBytes) {
-      _lastErrorMessage = basirahController.appController.isAr
-          ? 'حجم الصورة يتجاوز الحد المسموح (2 ميجابايت).'
-          : 'Image exceeds the 2 MB size limit.';
+    final sanitized = BasirahPrivacyGuard.validateAndSanitizeImage(picked.bytes);
+    if (!sanitized.ok || sanitized.sanitizedBytes == null) {
+      _lastErrorMessage = basirahController.appController.strings.basirahInvalidImageError;
       notifyListeners();
       return null;
     }
-    final stripped = BasirahPrivacyGuard.stripJpegExif(picked.bytes);
     return PickedScreenshot(
-      bytes: stripped,
-      mimeType: picked.mimeType,
+      bytes: sanitized.sanitizedBytes!,
+      mimeType: sanitized.mimeType ?? 'image/jpeg',
       name: picked.name,
     );
   }

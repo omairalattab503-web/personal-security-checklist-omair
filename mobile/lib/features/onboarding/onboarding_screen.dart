@@ -9,6 +9,8 @@ import '../../core/widgets/nexaryx_logo.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_intelligence_controller.dart';
+import '../biometric/biometric_auth_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../protection/protection_controller.dart';
 import '../shell/app_shell.dart';
@@ -19,7 +21,9 @@ class OnboardingScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.biometricGateway,
     this.basirahController,
+    this.basirahIntelligenceController,
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
@@ -28,7 +32,9 @@ class OnboardingScreen extends StatefulWidget {
 
   final AppController controller;
   final UpdateController? updateController;
+  final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final BasirahIntelligenceController? basirahIntelligenceController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
@@ -74,7 +80,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         builder: (_) => AppShell(
           controller: widget.controller,
           updateController: widget.updateController,
+          biometricGateway: widget.biometricGateway,
           basirahController: widget.basirahController,
+          basirahIntelligenceController: widget.basirahIntelligenceController,
           gamificationController: widget.gamificationController,
           protectionController: widget.protectionController,
           threatRadarController: widget.threatRadarController,

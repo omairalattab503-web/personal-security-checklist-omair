@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/security/screen_security_service.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
 import '../../core/widgets/cyberelle_art.dart';
@@ -195,7 +196,9 @@ class _IncidentWorkflowScreenState extends State<IncidentWorkflowScreen> {
           );
         }
 
-        return Scaffold(
+        return ScreenSecurityScope(
+          token: 'incident_workflow_screen',
+          child: Scaffold(
           appBar: AppBar(
             title: Text(
               cat.title(isAr),
@@ -548,6 +551,7 @@ class _IncidentWorkflowScreenState extends State<IncidentWorkflowScreen> {
                     ],
                   ],
                 ),
+        ),
         );
       },
     );

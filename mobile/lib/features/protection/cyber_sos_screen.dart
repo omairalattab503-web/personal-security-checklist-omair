@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/cyberelle_assets.dart';
+import '../../core/security/screen_security_service.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/utils/link_launcher.dart';
 import '../../core/widgets/cyberelle_art.dart';
@@ -191,7 +192,9 @@ class CyberSosScreen extends StatelessWidget {
         final isAr = pc.appController.isAr;
         final contact = pc.trustedContact;
 
-        return Scaffold(
+        return ScreenSecurityScope(
+          token: 'cyber_sos_screen',
+          child: Scaffold(
           appBar: AppBar(
             title: Text(
               s.p3SosTitle,
@@ -502,6 +505,7 @@ class CyberSosScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
         );
       },
     );

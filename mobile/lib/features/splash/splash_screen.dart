@@ -10,6 +10,7 @@ import '../../core/widgets/nexaryx_logo.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_intelligence_controller.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
 import '../gamification/gamification_controller.dart';
@@ -26,6 +27,7 @@ class SplashScreen extends StatefulWidget {
     this.updateController,
     this.biometricGateway,
     this.basirahController,
+    this.basirahIntelligenceController,
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
@@ -35,6 +37,7 @@ class SplashScreen extends StatefulWidget {
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final BasirahIntelligenceController? basirahIntelligenceController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
@@ -65,7 +68,9 @@ class _SplashScreenState extends State<SplashScreen>
       next = OnboardingScreen(
         controller: widget.controller,
         updateController: widget.updateController,
+        biometricGateway: widget.biometricGateway,
         basirahController: widget.basirahController,
+        basirahIntelligenceController: widget.basirahIntelligenceController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
         threatRadarController: widget.threatRadarController,
@@ -76,6 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
         updateController: widget.updateController,
         gateway: widget.biometricGateway,
         basirahController: widget.basirahController,
+        basirahIntelligenceController: widget.basirahIntelligenceController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
         threatRadarController: widget.threatRadarController,
@@ -86,6 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
         updateController: widget.updateController,
         biometricGateway: widget.biometricGateway,
         basirahController: widget.basirahController,
+        basirahIntelligenceController: widget.basirahIntelligenceController,
         gamificationController: widget.gamificationController,
         protectionController: widget.protectionController,
         threatRadarController: widget.threatRadarController,

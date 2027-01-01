@@ -18,6 +18,7 @@ import '../basirah/basirah_controller.dart';
 import '../basirah/basirah_intelligence_controller.dart';
 import '../basirah/basirah_secret_store.dart';
 import '../basirah/basirah_settings_screen.dart';
+import '../biometric/app_security_gate.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../biometric/cyber_guardian_screen.dart';
 import '../checklists/lesson_detail_screen.dart';
@@ -53,6 +54,7 @@ class AppShell extends StatefulWidget {
     this.updateController,
     this.biometricGateway,
     this.basirahController,
+    this.basirahIntelligenceController,
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
@@ -63,6 +65,7 @@ class AppShell extends StatefulWidget {
   final UpdateController? updateController;
   final BiometricGateway? biometricGateway;
   final BasirahController? basirahController;
+  final BasirahIntelligenceController? basirahIntelligenceController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
@@ -88,11 +91,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (widget.basirahController != null) return widget.basirahController!;
     return _ownedBasirahController ??= BasirahController(
       appController: widget.controller,
-      secretStore: InMemoryBasirahSecretStore(),
+      secretStore: FlutterBasirahSecretStore(),
     );
   }
 
   BasirahIntelligenceController get _effectiveIntelController {
+    if (widget.basirahIntelligenceController != null) {
+      return widget.basirahIntelligenceController!;
+    }
     return _ownedIntelController ??= BasirahIntelligenceController(
       basirahController: _effectiveBasirahController,
     );
@@ -109,7 +115,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (widget.protectionController != null) return widget.protectionController!;
     return _ownedProtectionController ??= ProtectionController(
       appController: widget.controller,
-      repository: ProtectionRepository(secretStore: InMemoryProtectionSecretStore()),
+      repository: ProtectionRepository(secretStore: FlutterProtectionSecretStore()),
     );
   }
 
@@ -129,7 +135,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.updateController?.addListener(_onUpdateChanged);
     _effectiveGamificationController.addListener(_onGamificationChanged);
-    _effectiveIntelController.init();
+    if (widget.basirahIntelligenceController == null) {
+      _effectiveIntelController.init();
+    }
   }
 
   @override
@@ -177,10 +185,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final hasGlobalGate = AppSecurityGateScope.maybeOf(context)?.active == true;
     if (state == AppLifecycleState.paused) {
-      _pausedAt = DateTime.now();
+      if (!hasGlobalGate) _pausedAt = DateTime.now();
     } else if (state == AppLifecycleState.resumed) {
       widget.updateController?.onAppResumed();
+      if (hasGlobalGate) return;
       final paused = _pausedAt;
       _pausedAt = null;
       if (widget.controller.biometricLockEnabled &&
@@ -611,12 +621,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            if (_locked && widget.controller.biometricLockEnabled)
+            if (_locked &&
+                widget.controller.biometricLockEnabled &&
+                AppSecurityGateScope.maybeOf(context)?.active != true)
               Positioned.fill(
                 child: CyberGuardianScreen(
                   controller: widget.controller,
                   updateController: uc,
                   basirahController: bc,
+                  basirahIntelligenceController: _effectiveIntelController,
                   gamificationController: _effectiveGamificationController,
                   protectionController: _effectiveProtectionController,
                   threatRadarController: _effectiveThreatRadarController,

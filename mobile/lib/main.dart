@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/security/keychain_install_guard.dart';
+import 'core/security/screen_security_service.dart';
 import 'data/models/bundle_models.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/repositories/progress_repository.dart';
 import 'features/basirah/basirah_controller.dart';
+import 'features/basirah/basirah_intelligence_controller.dart';
 import 'features/gamification/gamification_controller.dart';
 import 'features/protection/protection_controller.dart';
 import 'features/threat_intel/threat_radar_controller.dart';
@@ -13,6 +16,10 @@ import 'state/update_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Remove orphaned app-owned iOS Keychain items on fresh install only
+  // (never wipes upgraded/restored installs or unrelated Keychain entries).
+  await KeychainInstallGuard().ensureInitialized();
 
   final contentRepo = ContentRepository();
   final progressRepo = ProgressRepository();
@@ -28,8 +35,15 @@ Future<void> main() async {
     stories: stories,
   );
 
+  final screenSecurityController = ScreenSecurityController();
+
   final basirahController = BasirahController(appController: controller);
   await basirahController.init();
+
+  final basirahIntelligenceController = BasirahIntelligenceController(
+    basirahController: basirahController,
+  );
+  await basirahIntelligenceController.init();
 
   final gamificationController = GamificationController(appController: controller);
   await gamificationController.init();
@@ -48,13 +62,14 @@ Future<void> main() async {
   runApp(NexaryxApp(
     controller: controller,
     updateController: updateController,
+    screenSecurityController: screenSecurityController,
     basirahController: basirahController,
+    basirahIntelligenceController: basirahIntelligenceController,
     gamificationController: gamificationController,
     protectionController: protectionController,
     threatRadarController: threatRadarController,
   ));
 
-  // Automatically checks for content & signed APK updates immediately on launch
-  // and whenever internet connectivity returns.
+  // Automatically checks for content & (on direct builds) signed APK updates.
   updateController.start();
 }

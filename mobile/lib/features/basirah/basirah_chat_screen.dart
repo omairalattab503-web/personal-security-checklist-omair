@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/assets/cyberelle_assets.dart';
 import '../../core/theme/nexaryx_colors.dart';
 import '../../core/theme/nexaryx_theme.dart';
+import '../../core/utils/link_launcher.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_markdown.dart';
@@ -13,6 +14,7 @@ import 'basirah_analyzer_screen.dart';
 import 'basirah_controller.dart';
 import 'basirah_intelligence_controller.dart';
 import 'basirah_models.dart';
+import 'basirah_privacy_guard.dart';
 import 'basirah_scenarios_screen.dart';
 import 'basirah_settings_screen.dart';
 import 'basirah_status_helper.dart';
@@ -45,11 +47,19 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
   BasirahIntelligenceController? _ownedIntel;
   int _lastMsgCount = 0;
 
-  BasirahIntelligenceController get _intel =>
-      widget.intelligenceController ??
-      (_ownedIntel ??= BasirahIntelligenceController(
+  BasirahIntelligenceController get _intel {
+    if (widget.intelligenceController != null) {
+      return widget.intelligenceController!;
+    }
+    if (_ownedIntel == null) {
+      final ctrl = BasirahIntelligenceController(
         basirahController: widget.basirahController,
-      ));
+      );
+      ctrl.init();
+      _ownedIntel = ctrl;
+    }
+    return _ownedIntel!;
+  }
 
   @override
   void dispose() {
@@ -110,9 +120,112 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
   Future<void> _send([String? preset]) async {
     final text = (preset ?? _inputController.text).trim();
     if (text.isEmpty || widget.basirahController.isSending) return;
+
+    final s = widget.basirahController.appController.strings;
+    final redaction = BasirahPrivacyGuard.redactSensitiveData(text);
+    final apiKey = widget.basirahController.apiKeyForInput?.trim() ?? '';
+    final leaksKey = apiKey.isNotEmpty && text.contains(apiKey);
+    var outgoing = text;
+
+    if (redaction.redactionsCount > 0 || leaksKey) {
+      var preview = redaction.sanitizedText;
+      if (leaksKey) preview = preview.replaceAll(apiKey, '[REDACTED_API_KEY]');
+      final kinds = {
+        ...redaction.redactedKinds,
+        if (leaksKey) 'api_key',
+      }.join(', ');
+      final sendRedacted = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(s.basirahRedactDialogTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  s.basirahRedactDialogBody(
+                    redaction.redactionsCount + (leaksKey ? 1 : 0),
+                    kinds,
+                  ),
+                  style: const TextStyle(height: 1.5),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: NexaryxPalette.of(ctx).stroke),
+                  ),
+                  child: Text(
+                    preview,
+                    style: const TextStyle(fontSize: 12.2, height: 1.45),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.basirahSendRedactedBtn),
+            ),
+          ],
+        ),
+      );
+      if (sendRedacted != true || !mounted) return;
+      outgoing = preview;
+    }
+
     if (preset == null) _inputController.clear();
-    await widget.basirahController.sendMessage(text);
+    await widget.basirahController.sendMessage(outgoing);
     _scrollToBottom();
+  }
+
+  Future<void> _confirmExternalLink(String rawUrl) async {
+    final s = widget.basirahController.appController.strings;
+    if (!LinkLauncher.isSafeExternalUrl(rawUrl)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(s.openLinkFailed)));
+      }
+      return;
+    }
+    final host = LinkLauncher.hostLabel(rawUrl);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.basirahExternalLinkTitle),
+        content: Text(
+          s.basirahExternalLinkBody(host),
+          style: const TextStyle(height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s.basirahOpenLinkBtn),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      final launched = await LinkLauncher.openExternal(rawUrl);
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(s.openLinkFailed)));
+      }
+    }
   }
 
   void _openSettings() {
@@ -546,9 +659,29 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                             },
                             onRegenerate: c.regenerateLastResponse,
                             onRetry: c.retryLastFailedMessage,
+                            onExternalLinkTap: _confirmExternalLink,
                           );
                         },
                       ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.lock_outline_rounded, size: 12.5, color: p.sub),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        s.basirahChatDisclosure,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.sub, fontSize: 10.6),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               _ComposerBar(
                 controller: _inputController,
@@ -759,6 +892,7 @@ class _MessageBubble extends StatelessWidget {
     required this.onCopy,
     required this.onRegenerate,
     required this.onRetry,
+    this.onExternalLinkTap,
   });
 
   final BasirahMessage message;
@@ -769,6 +903,7 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onRegenerate;
   final VoidCallback onRetry;
+  final Future<void> Function(String url)? onExternalLinkTap;
 
   @override
   Widget build(BuildContext context) {
@@ -901,6 +1036,7 @@ class _MessageBubble extends StatelessWidget {
                   NexaryxMarkdown(
                     data: message.text,
                     fontSize: 14,
+                    onExternalLinkTap: onExternalLinkTap,
                   ),
                   const SizedBox(height: 6),
                   Row(

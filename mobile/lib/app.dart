@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/security/screen_security_service.dart';
 import 'core/theme/nexaryx_theme.dart';
 import 'core/widgets/animated_ui.dart';
 import 'features/basirah/basirah_controller.dart';
+import 'features/basirah/basirah_intelligence_controller.dart';
+import 'features/biometric/app_security_gate.dart';
+import 'features/biometric/biometric_auth_controller.dart';
 import 'features/gamification/gamification_controller.dart';
 import 'features/protection/protection_controller.dart';
 import 'features/shell/app_shell.dart';
@@ -17,22 +21,32 @@ class NexaryxApp extends StatelessWidget {
     super.key,
     required this.controller,
     this.updateController,
+    this.biometricGateway,
+    this.screenSecurityController,
     this.basirahController,
+    this.basirahIntelligenceController,
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
     this.animateAmbient = true,
     this.skipIntro = false,
+    this.relockGraceDuration = const Duration(seconds: 30),
+    this.autoPromptOnRelock = true,
   });
 
   final AppController controller;
   final UpdateController? updateController;
+  final BiometricGateway? biometricGateway;
+  final ScreenSecurityController? screenSecurityController;
   final BasirahController? basirahController;
+  final BasirahIntelligenceController? basirahIntelligenceController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
   final bool animateAmbient;
   final bool skipIntro;
+  final Duration relockGraceDuration;
+  final bool autoPromptOnRelock;
 
   @override
   Widget build(BuildContext context) {
@@ -61,13 +75,28 @@ class NexaryxApp extends StatelessWidget {
           themeAnimationCurve: Curves.easeOutCubic,
           builder: (context, child) => AmbientMotionScope(
             enabled: animateAmbient,
-            child: child ?? const SizedBox.shrink(),
+            child: AppSecurityGate(
+              controller: controller,
+              screenSecurityController: screenSecurityController,
+              biometricGateway: biometricGateway,
+              updateController: updateController,
+              basirahController: basirahController,
+              basirahIntelligenceController: basirahIntelligenceController,
+              gamificationController: gamificationController,
+              protectionController: protectionController,
+              threatRadarController: threatRadarController,
+              relockGraceDuration: relockGraceDuration,
+              autoPromptOnLock: autoPromptOnRelock,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           home: skipIntro
               ? AppShell(
                   controller: controller,
                   updateController: updateController,
+                  biometricGateway: biometricGateway,
                   basirahController: basirahController,
+                  basirahIntelligenceController: basirahIntelligenceController,
                   gamificationController: gamificationController,
                   protectionController: protectionController,
                   threatRadarController: threatRadarController,
@@ -75,7 +104,9 @@ class NexaryxApp extends StatelessWidget {
               : SplashScreen(
                   controller: controller,
                   updateController: updateController,
+                  biometricGateway: biometricGateway,
                   basirahController: basirahController,
+                  basirahIntelligenceController: basirahIntelligenceController,
                   gamificationController: gamificationController,
                   protectionController: protectionController,
                   threatRadarController: threatRadarController,

@@ -1229,4 +1229,63 @@ class AppStrings {
         'corrected_advisory' => t('تنبيه محدّث ومصحّح', 'Corrected advisory'),
         _ => t('إرشاد توعوي', 'Awareness guidance'),
       };
+
+  // Phase 00.1 — Security Remediation & Privacy Controls
+  String get cgDisableAuthReason => t(
+        'تحقّقي من هويتك لتعطيل قفل CYBER GUARDIAN الحيوي.',
+        'Verify your identity to disable CYBER GUARDIAN biometric lock.',
+      );
+  String get cgRecoveryDisableTitle => t(
+        'تعطيل القفل الحيوي للاسترداد؟',
+        'Disable biometric lock for recovery?',
+      );
+  String get cgRecoveryDisableBody => t(
+        'البصمة غير متوفرة أو غير مسجلة حالياً على هذا الجهاز. هل تريدين تعطيل القفل الحيوي؟ ستبقى جميع بياناتك وتقدمك محفوظة محلياً بأمان.',
+        'Biometrics are currently unavailable or not enrolled on this device. Disable the biometric lock? All local progress and data remain preserved.',
+      );
+  String get cgPrivacyVeilLabel => t(
+        'المحتوى محمي بواسطة CYBER GUARDIAN',
+        'Content protected by CYBER GUARDIAN',
+      );
+  String get basirahSaveConvsTitle => t(
+        'حفظ المحادثات محلياً (مشفّر)',
+        'Save conversations locally (encrypted)',
+      );
+  String get basirahSaveConvsSubtitle => t(
+        'تُحفظ المحادثات مشفرة بـ AES-256-GCM على جهازك فقط ولا تُرفع لأي سحابة. تعطيل هذا الخيار يمسح المحادثات المحفوظة.',
+        'Chats are encrypted with AES-256-GCM on this device only and never synced to the cloud. Turning this off erases saved chats.',
+      );
+  String get basirahChatDisclosure => t(
+        'تُرسل رسالتك عبر HTTPS إلى Google Gemini باستخدام مفتاحك الشخصي.',
+        'Messages are sent over HTTPS to Google Gemini using your personal API key.',
+      );
+  String get basirahRedactDialogTitle => t(
+        'تم اكتشاف بيانات حساسة',
+        'Sensitive data detected',
+      );
+  String basirahRedactDialogBody(int count, String kinds) => t(
+        'اكتشفنا $count عنصر/عناصر قد تكون حساسة ($kinds) قبل إرسال رسالتك إلى Gemini. يُوصى بإرسال النسخة المنقّحة دون كشف بياناتك الحقيقية:',
+        'We detected $count potentially sensitive item(s) ($kinds) before sending to Gemini. We recommend sending the redacted preview instead:',
+      );
+  String get basirahSendRedactedBtn => t(
+        'إرسال النسخة المنقّحة',
+        'Send redacted',
+      );
+  String get basirahExternalLinkTitle => t(
+        'فتح رابط خارجي؟',
+        'Open external link?',
+      );
+  String basirahExternalLinkBody(String host) => t(
+        'أنتِ على وشك مغادرة CYBERELLE لفتح النطاق التالي:\n$host\nتأكدي من أنه موثوق قبل المتابعة.',
+        'You are about to leave CYBERELLE to open:\n$host\nVerify this domain is trustworthy before continuing.',
+      );
+  String get basirahOpenLinkBtn => t('فتح الرابط', 'Open link');
+  String get basirahInvalidImageError => t(
+        'تعذّر قبول الصورة: يُسمح فقط بصور JPEG أو PNG سليمة بأبعاد حتى 4096×4096 وحجم لا يتجاوز 2 ميجابايت.',
+        'Image rejected: only valid JPEG or PNG images up to 4096×4096 px and 2 MB are allowed.',
+      );
+  String get playUpdatesManagedNotice => t(
+        'يُدار تحديث التطبيق تلقائياً عبر متجر Google Play.',
+        'App updates are managed directly through Google Play.',
+      );
 }

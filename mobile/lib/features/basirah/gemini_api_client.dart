@@ -31,24 +31,31 @@ class GeminiApiException implements Exception {
   final int? statusCode;
 
   @override
-  String toString() => 'GeminiApiException($errorState, status=$statusCode): $safeMessage';
+  String toString() =>
+      'GeminiApiException($errorState, status=$statusCode): $safeMessage';
 }
 
-/// HTTPS REST client for the official Google Gemini API (`v1beta`).
+/// Hardened HTTPS REST client for the official Google Gemini API (`v1beta`).
 ///
-/// Security practices:
+/// Security guarantees (Phase 00.1 — F-09):
+/// - Enforces HTTPS and exact allowed host (`generativelanguage.googleapis.com`)
+///   with no userInfo and no non-default port.
+/// - Disables automatic redirects (`followRedirects = false`) and rejects ALL
+///   `3xx` responses so the `x-goog-api-key` custom header can NEVER be
+///   forwarded to an unexpected host.
+/// - Streams every response with a strict `maxResponseBytes` (`2 MB`) cap and
+///   clean stream cancellation on oversize or cooperative cancellation.
 /// - Transmits the API key exclusively via the `x-goog-api-key` HTTP header
-///   (never in URL query parameters).
-/// - Never logs the API key and strips any accidental echo of the key from
-///   server error messages before exposing exceptions.
-/// - Discovers models dynamically via `GET /v1beta/models` and filters strictly
-///   to models advertising `generateContent`.
+///   (never in URL query parameters or logs) and scrubs echoes from errors.
 class GeminiApiClient {
   GeminiApiClient({http.Client? client})
       : _client = client ?? http.Client(),
         _ownsClient = client == null;
 
-  static const String baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
+  static const String baseUrl =
+      'https://generativelanguage.googleapis.com/v1beta';
+  static const String allowedHost = 'generativelanguage.googleapis.com';
+  static const int maxResponseBytes = 2 * 1024 * 1024; // 2 MB
   static const Duration discoveryTimeout = Duration(seconds: 20);
   static const Duration generationTimeout = Duration(seconds: 30);
   static const int maxModelPages = 5;
@@ -58,6 +65,15 @@ class GeminiApiClient {
 
   void dispose() {
     if (_ownsClient) _client.close();
+  }
+
+  /// Validates that [uri] strictly targets the official HTTPS Gemini endpoint.
+  static bool isTrustedGeminiUri(Uri uri) {
+    return uri.scheme.toLowerCase() == 'https' &&
+        uri.hasAuthority &&
+        uri.host.toLowerCase() == allowedHost &&
+        uri.userInfo.isEmpty &&
+        !uri.hasPort;
   }
 
   /// Strips any occurrence of [apiKey] from [raw] so secrets never leak in UI
@@ -74,8 +90,152 @@ class GeminiApiClient {
     return safe;
   }
 
+  Future<(int, Uint8List)> _sendHardenedRequest({
+    required String method,
+    required Uri uri,
+    required String apiKey,
+    Map<String, String> headers = const {},
+    List<int>? bodyBytes,
+    required Duration timeout,
+    AnalysisCancelToken? cancelToken,
+  }) async {
+    if (!isTrustedGeminiUri(uri)) {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Blocked untrusted Gemini endpoint URL.',
+      );
+    }
+    if (cancelToken?.isCancelled == true) {
+      throw const AnalysisCancelledException();
+    }
+
+    final request = http.Request(method, uri)
+      ..followRedirects = false
+      ..maxRedirects = 0
+      ..headers.addAll({
+        'x-goog-api-key': apiKey,
+        'Accept': 'application/json',
+        ...headers,
+      });
+    if (bodyBytes != null) {
+      request.bodyBytes = bodyBytes;
+    }
+
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _client.send(request).timeout(timeout);
+    } on TimeoutException {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Connection timed out while contacting Gemini API.',
+      );
+    } on SocketException {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'No internet connection or unable to reach Gemini API.',
+      );
+    } on http.ClientException {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'HTTP client error while contacting Gemini API.',
+      );
+    }
+
+    final statusCode = streamed.statusCode;
+
+    // Never follow redirects on requests carrying x-goog-api-key.
+    if (statusCode >= 300 && statusCode < 400) {
+      await _cancelStreamSafely(streamed.stream);
+      throw GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Unexpected redirect from Gemini API was blocked.',
+        statusCode: statusCode,
+      );
+    }
+
+    final declaredLength = streamed.contentLength;
+    if (declaredLength != null && declaredLength > maxResponseBytes) {
+      await _cancelStreamSafely(streamed.stream);
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Gemini API response exceeded allowed size limit.',
+      );
+    }
+
+    final builder = BytesBuilder(copy: false);
+    final completer = Completer<Uint8List>();
+    late final StreamSubscription<List<int>> sub;
+
+    sub = streamed.stream.timeout(timeout).listen(
+      (chunk) {
+        if (cancelToken?.isCancelled == true) {
+          sub.cancel();
+          if (!completer.isCompleted) {
+            completer.completeError(const AnalysisCancelledException());
+          }
+          return;
+        }
+        if (builder.length + chunk.length > maxResponseBytes) {
+          sub.cancel();
+          if (!completer.isCompleted) {
+            completer.completeError(
+              const GeminiApiException(
+                errorState: BasirahConnectionState.networkError,
+                safeMessage:
+                    'Gemini API response exceeded allowed size limit.',
+              ),
+            );
+          }
+          return;
+        }
+        builder.add(chunk);
+      },
+      onError: (Object error) {
+        if (completer.isCompleted) return;
+        if (error is TimeoutException) {
+          completer.completeError(
+            const GeminiApiException(
+              errorState: BasirahConnectionState.networkError,
+              safeMessage: 'Connection timed out while reading response.',
+            ),
+          );
+        } else if (error is SocketException || error is http.ClientException) {
+          completer.completeError(
+            const GeminiApiException(
+              errorState: BasirahConnectionState.networkError,
+              safeMessage: 'Network error while reading Gemini API response.',
+            ),
+          );
+        } else {
+          completer.completeError(error);
+        }
+      },
+      onDone: () {
+        if (!completer.isCompleted) {
+          completer.complete(builder.toBytes());
+        }
+      },
+      cancelOnError: true,
+    );
+
+    final bytes = await completer.future;
+    return (statusCode, bytes);
+  }
+
+  Future<void> _cancelStreamSafely(http.ByteStream stream) async {
+    try {
+      final sub = stream.listen((_) {});
+      await sub.cancel();
+    } catch (_) {
+      // Ignore cancellation errors.
+    }
+  }
+
   /// Fetches all models available to [apiKey] that support `generateContent`.
-  Future<List<GeminiModelInfo>> listConversationalModels(String apiKey) async {
+  Future<List<GeminiModelInfo>> listConversationalModels(
+    String apiKey, {
+    AnalysisCancelToken? cancelToken,
+  }) async {
     final trimmedKey = apiKey.trim();
     if (trimmedKey.isEmpty) {
       throw const GeminiApiException(
@@ -94,41 +254,21 @@ class GeminiApiClient {
       };
       final uri = Uri.parse('$baseUrl/models').replace(queryParameters: query);
 
-      final http.Response response;
-      try {
-        response = await _client
-            .get(
-              uri,
-              headers: {
-                'x-goog-api-key': trimmedKey,
-                'Accept': 'application/json',
-              },
-            )
-            .timeout(discoveryTimeout);
-      } on TimeoutException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'Connection timed out while fetching models.',
-        );
-      } on SocketException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'No internet connection or unable to reach Gemini API.',
-        );
-      } on http.ClientException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'HTTP client error while contacting Gemini API.',
-        );
-      }
+      final (statusCode, bodyBytes) = await _sendHardenedRequest(
+        method: 'GET',
+        uri: uri,
+        apiKey: trimmedKey,
+        timeout: discoveryTimeout,
+        cancelToken: cancelToken,
+      );
 
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw _mapErrorResponse(response, trimmedKey);
+      if (statusCode < 200 || statusCode >= 300) {
+        throw _mapErrorResponse(statusCode, bodyBytes, trimmedKey);
       }
 
       Map<String, dynamic> decoded;
       try {
-        final raw = jsonDecode(utf8.decode(response.bodyBytes));
+        final raw = jsonDecode(utf8.decode(bodyBytes));
         if (raw is! Map<String, dynamic>) {
           throw const FormatException('Unexpected response payload.');
         }
@@ -161,7 +301,8 @@ class GeminiApiClient {
 
     final list = discovered.values.toList()
       ..sort((a, b) {
-        final byName = a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
+        final byName =
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
         if (byName != 0) return byName;
         return a.name.compareTo(b.name);
       });
@@ -177,6 +318,7 @@ class GeminiApiClient {
     required List<BasirahMessage> history,
     int maxOutputTokens = 2048,
     Duration timeout = generationTimeout,
+    AnalysisCancelToken? cancelToken,
   }) async {
     final trimmedKey = apiKey.trim();
     if (trimmedKey.isEmpty) {
@@ -186,8 +328,9 @@ class GeminiApiClient {
       );
     }
 
-    final normalizedModel =
-        modelName.startsWith('models/') ? modelName.trim() : 'models/${modelName.trim()}';
+    final normalizedModel = modelName.startsWith('models/')
+        ? modelName.trim()
+        : 'models/${modelName.trim()}';
     if (!GeminiModelInfo.validModelNamePattern.hasMatch(normalizedModel)) {
       throw const GeminiApiException(
         errorState: BasirahConnectionState.modelUnavailable,
@@ -225,87 +368,25 @@ class GeminiApiClient {
       },
     });
 
-    final http.Response response;
-    try {
-      response = await _client
-          .post(
-            uri,
-            headers: {
-              'x-goog-api-key': trimmedKey,
-              'Content-Type': 'application/json; charset=utf-8',
-              'Accept': 'application/json',
-            },
-            body: utf8.encode(body),
-          )
-          .timeout(timeout);
-    } on TimeoutException {
-      throw const GeminiApiException(
-        errorState: BasirahConnectionState.networkError,
-        safeMessage: 'Connection timed out while generating response.',
-      );
-    } on SocketException {
-      throw const GeminiApiException(
-        errorState: BasirahConnectionState.networkError,
-        safeMessage: 'No internet connection or unable to reach Gemini API.',
-      );
-    } on http.ClientException {
-      throw const GeminiApiException(
-        errorState: BasirahConnectionState.networkError,
-        safeMessage: 'HTTP client error while contacting Gemini API.',
-      );
-    }
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw _mapErrorResponse(response, trimmedKey);
-    }
-
-    Map<String, dynamic> decoded;
-    try {
-      final raw = jsonDecode(utf8.decode(response.bodyBytes));
-      if (raw is! Map<String, dynamic>) {
-        throw const FormatException('Unexpected response payload.');
-      }
-      decoded = raw;
-    } catch (_) {
-      throw const GeminiApiException(
-        errorState: BasirahConnectionState.networkError,
-        safeMessage: 'Received an unexpected response from Gemini API.',
-      );
-    }
-
-    final candidates = decoded['candidates'];
-    if (candidates is List && candidates.isNotEmpty) {
-      final first = candidates.first;
-      if (first is Map<String, dynamic>) {
-        final content = first['content'];
-        if (content is Map<String, dynamic>) {
-          final parts = content['parts'];
-          if (parts is List) {
-            final buffer = StringBuffer();
-            for (final part in parts) {
-              if (part is Map<String, dynamic> && part['text'] is String) {
-                buffer.write(part['text'] as String);
-              }
-            }
-            final text = buffer.toString().trim();
-            if (text.isNotEmpty) return text;
-          }
-        }
-      }
-    }
-
-    throw const GeminiApiException(
-      errorState: BasirahConnectionState.blockedResponse,
-      safeMessage: 'No text candidate returned by the model.',
+    final (statusCode, bodyBytes) = await _sendHardenedRequest(
+      method: 'POST',
+      uri: uri,
+      apiKey: trimmedKey,
+      headers: const {'Content-Type': 'application/json; charset=utf-8'},
+      bodyBytes: utf8.encode(body),
+      timeout: timeout,
+      cancelToken: cancelToken,
     );
+
+    if (statusCode < 200 || statusCode >= 300) {
+      throw _mapErrorResponse(statusCode, bodyBytes, trimmedKey);
+    }
+
+    return _extractCandidateText(bodyBytes);
   }
 
   /// Calls `POST /v1beta/{modelName}:generateContent` with structured JSON
   /// output (and optional inline image bytes for multimodal models).
-  ///
-  /// If a model rejects `responseSchema` with HTTP 400 (`INVALID_ARGUMENT`),
-  /// performs one controlled fallback retry without `responseSchema` while
-  /// retaining strict JSON instructions.
   Future<String> generateStructuredAnalysis({
     required String apiKey,
     required String modelName,
@@ -351,7 +432,7 @@ class GeminiApiClient {
         },
     ];
 
-    Future<http.Response> send(bool includeSchema) async {
+    Future<(int, Uint8List)> send(bool includeSchema) async {
       final uri = Uri.parse('$baseUrl/$normalizedModel:generateContent');
       final genConfig = <String, dynamic>{
         'maxOutputTokens': maxOutputTokens,
@@ -371,60 +452,46 @@ class GeminiApiClient {
         'generationConfig': genConfig,
       });
 
-      try {
-        return await _client
-            .post(
-              uri,
-              headers: {
-                'x-goog-api-key': trimmedKey,
-                'Content-Type': 'application/json; charset=utf-8',
-                'Accept': 'application/json',
-              },
-              body: utf8.encode(payload),
-            )
-            .timeout(timeout);
-      } on TimeoutException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'Connection timed out while analyzing submission.',
-        );
-      } on SocketException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'No internet connection or unable to reach Gemini API.',
-        );
-      } on http.ClientException {
-        throw const GeminiApiException(
-          errorState: BasirahConnectionState.networkError,
-          safeMessage: 'HTTP client error while contacting Gemini API.',
-        );
-      }
+      return _sendHardenedRequest(
+        method: 'POST',
+        uri: uri,
+        apiKey: trimmedKey,
+        headers: const {'Content-Type': 'application/json; charset=utf-8'},
+        bodyBytes: utf8.encode(payload),
+        timeout: timeout,
+        cancelToken: cancelToken,
+      );
     }
 
-    var response = await send(responseSchema != null);
+    var (statusCode, bodyBytes) = await send(responseSchema != null);
     if (cancelToken?.isCancelled == true) {
       throw const AnalysisCancelledException();
     }
 
     // Controlled single fallback if the selected model rejects responseSchema.
-    if (responseSchema != null && response.statusCode == 400) {
-      final errBody = utf8.decode(response.bodyBytes, allowMalformed: true).toUpperCase();
+    if (responseSchema != null && statusCode == 400) {
+      final errBody =
+          utf8.decode(bodyBytes, allowMalformed: true).toUpperCase();
       if (!errBody.contains('API_KEY_INVALID') &&
           !errBody.contains('API KEY NOT VALID')) {
-        response = await send(false);
+        (statusCode, bodyBytes) = await send(false);
         if (cancelToken?.isCancelled == true) {
           throw const AnalysisCancelledException();
         }
       }
     }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw _mapErrorResponse(response, trimmedKey);
+    if (statusCode < 200 || statusCode >= 300) {
+      throw _mapErrorResponse(statusCode, bodyBytes, trimmedKey);
     }
 
+    return _extractCandidateText(bodyBytes);
+  }
+
+  String _extractCandidateText(Uint8List bodyBytes) {
     Map<String, dynamic> decoded;
     try {
-      final raw = jsonDecode(utf8.decode(response.bodyBytes));
+      final raw = jsonDecode(utf8.decode(bodyBytes));
       if (raw is! Map<String, dynamic>) {
         throw const FormatException('Unexpected response payload.');
       }
@@ -463,13 +530,17 @@ class GeminiApiClient {
     );
   }
 
-  GeminiApiException _mapErrorResponse(http.Response response, String apiKey) {
+  GeminiApiException _mapErrorResponse(
+    int statusCode,
+    Uint8List bodyBytes,
+    String apiKey,
+  ) {
     var apiMessage = '';
     var apiStatus = '';
     final detailsReasons = <String>[];
 
     try {
-      final raw = jsonDecode(utf8.decode(response.bodyBytes));
+      final raw = jsonDecode(utf8.decode(bodyBytes));
       if (raw is Map<String, dynamic>) {
         final err = raw['error'];
         if (err is Map<String, dynamic>) {
@@ -490,35 +561,36 @@ class GeminiApiClient {
     }
 
     final safeMsg = sanitizeErrorMessage(
-      apiMessage.isNotEmpty ? apiMessage : 'HTTP ${response.statusCode}',
+      apiMessage.isNotEmpty ? apiMessage : 'HTTP $statusCode',
       apiKey,
     );
-    final upper = '${apiMessage.toUpperCase()} ${apiStatus.toUpperCase()} ${detailsReasons.join(' ')}';
+    final upper =
+        '${apiMessage.toUpperCase()} ${apiStatus.toUpperCase()} ${detailsReasons.join(' ')}';
 
-    if (response.statusCode == 401 ||
-        response.statusCode == 403 ||
+    if (statusCode == 401 ||
+        statusCode == 403 ||
         upper.contains('API_KEY_INVALID') ||
         upper.contains('API KEY NOT VALID') ||
         upper.contains('UNAUTHENTICATED')) {
       return GeminiApiException(
         errorState: BasirahConnectionState.invalidApiKey,
         safeMessage: safeMsg,
-        statusCode: response.statusCode,
+        statusCode: statusCode,
       );
     }
 
-    if (response.statusCode == 429 || upper.contains('RESOURCE_EXHAUSTED')) {
+    if (statusCode == 429 || upper.contains('RESOURCE_EXHAUSTED')) {
       final isQuota = upper.contains('QUOTA') || upper.contains('BILLING');
       return GeminiApiException(
         errorState: isQuota
             ? BasirahConnectionState.quotaExceeded
             : BasirahConnectionState.rateLimited,
         safeMessage: safeMsg,
-        statusCode: response.statusCode,
+        statusCode: statusCode,
       );
     }
 
-    if (response.statusCode == 404 ||
+    if (statusCode == 404 ||
         upper.contains('NOT_FOUND') ||
         upper.contains('NOT SUPPORTED FOR GENERATECONTENT') ||
         upper.contains('MODEL IS NOT FOUND') ||
@@ -526,22 +598,14 @@ class GeminiApiClient {
       return GeminiApiException(
         errorState: BasirahConnectionState.modelUnavailable,
         safeMessage: safeMsg,
-        statusCode: response.statusCode,
-      );
-    }
-
-    if (response.statusCode >= 500) {
-      return GeminiApiException(
-        errorState: BasirahConnectionState.networkError,
-        safeMessage: safeMsg,
-        statusCode: response.statusCode,
+        statusCode: statusCode,
       );
     }
 
     return GeminiApiException(
       errorState: BasirahConnectionState.networkError,
       safeMessage: safeMsg,
-      statusCode: response.statusCode,
+      statusCode: statusCode,
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../core/widgets/animated_ui.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_intelligence_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../protection/protection_controller.dart';
 import '../shell/app_shell.dart';
@@ -29,10 +30,12 @@ class CyberGuardianScreen extends StatefulWidget {
     this.updateController,
     this.gateway,
     this.basirahController,
+    this.basirahIntelligenceController,
     this.gamificationController,
     this.protectionController,
     this.threatRadarController,
     this.onUnlocked,
+    this.onPromptStateChanged,
     this.autoPrompt = true,
   });
 
@@ -40,10 +43,12 @@ class CyberGuardianScreen extends StatefulWidget {
   final UpdateController? updateController;
   final BiometricGateway? gateway;
   final BasirahController? basirahController;
+  final BasirahIntelligenceController? basirahIntelligenceController;
   final GamificationController? gamificationController;
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
   final VoidCallback? onUnlocked;
+  final ValueChanged<bool>? onPromptStateChanged;
   final bool autoPrompt;
 
   @override
@@ -76,9 +81,15 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
   }
 
   Future<void> _triggerAuth() async {
-    final ok = await _authController.authenticate(
-      reason: widget.controller.strings.cgAuthReason,
-    );
+    widget.onPromptStateChanged?.call(true);
+    final bool ok;
+    try {
+      ok = await _authController.authenticate(
+        reason: widget.controller.strings.cgAuthReason,
+      );
+    } finally {
+      widget.onPromptStateChanged?.call(false);
+    }
     if (!ok || !mounted) return;
 
     final delay = AmbientMotionScope.isEnabled(context)
@@ -102,7 +113,9 @@ class _CyberGuardianScreenState extends State<CyberGuardianScreen> {
         builder: (_) => AppShell(
           controller: widget.controller,
           updateController: widget.updateController,
+          biometricGateway: widget.gateway,
           basirahController: widget.basirahController,
+          basirahIntelligenceController: widget.basirahIntelligenceController,
           gamificationController: widget.gamificationController,
           protectionController: widget.protectionController,
           threatRadarController: widget.threatRadarController,
