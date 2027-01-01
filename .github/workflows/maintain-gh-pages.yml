@@ -7,11 +7,14 @@ on:
     paths: ['CHECKLIST.md']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update-readme:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository

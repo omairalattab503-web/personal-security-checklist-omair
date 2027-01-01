@@ -42,9 +42,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: write
-    outputs:
-      digest: ${{ steps.publish.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -85,12 +82,27 @@ jobs:
           path: studio.tar.gz
           retention-days: 7
           compression-level: 0
-      - name: Publish the tested image
+
+  publish:
+    needs: image
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'omairalattab503-web/personal-security-checklist-omair'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: studio-linux-amd64-${{ github.sha }}
+      - name: Load and publish the tested image
         id: publish
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && github.repository == 'omairalattab503-web/personal-security-checklist-omair'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          docker load -i studio.tar.gz
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
           docker tag nexaryx-studio:ci "$IMAGE:sha-$GITHUB_SHA"
@@ -101,8 +113,8 @@ jobs:
           echo "Published $IMAGE@$digest" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: image
-    if: vars.DEPLOY_ENABLED == 'true' && needs.image.outputs.digest != '' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: publish
+    if: vars.DEPLOY_ENABLED == 'true' && needs.publish.outputs.digest != '' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -112,7 +124,7 @@ jobs:
       - name: Deploy current master by digest
         env:
           GH_TOKEN: ${{ github.token }}
-          DIGEST: ${{ needs.image.outputs.digest }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
           VPS_HOST: ${{ vars.VPS_HOST }}
           VPS_USER: ${{ vars.VPS_USER }}
           VPS_PORT: ${{ vars.VPS_PORT || '22' }}

@@ -59,8 +59,8 @@ def patch_manifest() -> pathlib.Path:
         else:
             manifest = manifest.replace("<application", f'<application\n        {attr}="{val}"', 1)
 
-    # Register FileProvider for secure content:// APK installation URIs
-    if "androidx.core.content.FileProvider" not in manifest:
+    # Register FileProvider for secure content:// APK installation URIs (DIRECT builds only).
+    if not is_play_build and "androidx.core.content.FileProvider" not in manifest:
         provider_xml = textwrap.dedent("""\
                 <provider
                     android:name="androidx.core.content.FileProvider"
@@ -73,6 +73,12 @@ def patch_manifest() -> pathlib.Path:
                 </provider>
             </application>""")
         manifest = manifest.replace("</application>", provider_xml, 1)
+    elif is_play_build and "androidx.core.content.FileProvider" in manifest:
+        manifest = re.sub(
+            r'\s*<provider\s+android:name="androidx\.core\.content\.FileProvider"[\s\S]*?</provider>',
+            "",
+            manifest,
+        )
 
     if 'android:scheme="https"' not in manifest:
         queries_intents = textwrap.dedent("""\
@@ -116,16 +122,22 @@ def patch_manifest() -> pathlib.Path:
 def write_file_paths() -> list[pathlib.Path]:
     xml_dir = pathlib.Path("android/app/src/main/res/xml")
     xml_dir.mkdir(parents=True, exist_ok=True)
+    is_play_build = os.environ.get("CYBERELLE_PLAY_BUILD", "false").lower() == "true"
     fp_path = xml_dir / "file_paths.xml"
-    fp_path.write_text(
-        textwrap.dedent("""\
-        <?xml version="1.0" encoding="utf-8"?>
-        <paths xmlns:android="http://schemas.android.com/apk/res/android">
-            <cache-path name="updates" path="updates/" />
-        </paths>
-        """),
-        encoding="utf-8",
-    )
+    written: list[pathlib.Path] = []
+    if not is_play_build:
+        fp_path.write_text(
+            textwrap.dedent("""\
+            <?xml version="1.0" encoding="utf-8"?>
+            <paths xmlns:android="http://schemas.android.com/apk/res/android">
+                <cache-path name="updates" path="updates/" />
+            </paths>
+            """),
+            encoding="utf-8",
+        )
+        written.append(fp_path)
+    elif fp_path.exists():
+        fp_path.unlink()
     nsc_path = xml_dir / "network_security_config.xml"
     nsc_path.write_text(
         textwrap.dedent("""\
@@ -165,7 +177,7 @@ def write_file_paths() -> list[pathlib.Path]:
         """),
         encoding="utf-8",
     )
-    return [fp_path, nsc_path, der_path, br_path]
+    return written + [nsc_path, der_path, br_path]
 
 
 def write_proguard() -> pathlib.Path:
@@ -350,6 +362,7 @@ def patch_main_activity() -> pathlib.Path:
     if not pkg_line.startswith("package "):
         raise SystemExit(f"Unexpected MainActivity.kt package line: {pkg_line}")
 
+    is_play_build_kt = "true" if os.environ.get("CYBERELLE_PLAY_BUILD", "false").lower() == "true" else "false"
     kt_path.write_text(
         textwrap.dedent(f"""\
         {pkg_line}
@@ -366,6 +379,7 @@ def patch_main_activity() -> pathlib.Path:
         import android.os.Handler
         import android.os.Looper
         import android.provider.Settings
+        import android.view.WindowManager
         import androidx.core.content.FileProvider
         import io.flutter.embedding.android.FlutterFragmentActivity
         import io.flutter.embedding.engine.FlutterEngine
@@ -375,33 +389,64 @@ def patch_main_activity() -> pathlib.Path:
         import java.security.MessageDigest
 
         class MainActivity : FlutterFragmentActivity() {{
+            companion object {{
+                private const val IS_PLAY_BUILD = {is_play_build_kt}
+            }}
+
             private val updaterChannel = "com.nexaryx.security/updater"
             private val connectivityChannel = "com.nexaryx.security/connectivity"
+            private val screenSecurityChannel = "com.nexaryx.security/screen_security"
             private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
             override fun configureFlutterEngine(flutterEngine: FlutterEngine) {{
                 super.configureFlutterEngine(flutterEngine)
                 val messenger = flutterEngine.dartExecutor.binaryMessenger
 
+                MethodChannel(messenger, screenSecurityChannel).setMethodCallHandler {{ call, result ->
+                    when (call.method) {{
+                        "setSecureFlag" -> {{
+                            val enabled = call.argument<Boolean>("enabled") ?: false
+                            runOnUiThread {{
+                                if (enabled) {{
+                                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                                }} else {{
+                                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                                }}
+                            }}
+                            result.success(true)
+                        }}
+                        else -> result.notImplemented()
+                    }}
+                }}
+
                 MethodChannel(messenger, updaterChannel).setMethodCallHandler {{ call, result ->
                     when (call.method) {{
                         "getDeviceInfo" -> {{
                             val updatesDir = File(cacheDir, "updates")
-                            if (!updatesDir.exists()) updatesDir.mkdirs()
+                            if (!IS_PLAY_BUILD && !updatesDir.exists()) updatesDir.mkdirs()
                             result.success(
                                 mapOf(
                                     "abis" to Build.SUPPORTED_ABIS.toList(),
                                     "cacheDir" to updatesDir.absolutePath,
-                                    "sdkInt" to Build.VERSION.SDK_INT
+                                    "sdkInt" to Build.VERSION.SDK_INT,
+                                    "isPlayBuild" to IS_PLAY_BUILD
                                 )
                             )
                         }}
                         "canRequestPackageInstalls" -> {{
+                            if (IS_PLAY_BUILD) {{
+                                result.success(false)
+                                return@setMethodCallHandler
+                            }}
                             val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                                 packageManager.canRequestPackageInstalls()
                             result.success(allowed)
                         }}
                         "openInstallPermissionSettings" -> {{
+                            if (IS_PLAY_BUILD) {{
+                                result.error("PLAY_BUILD_DISABLED", "Self-update is disabled in Google Play builds", null)
+                                return@setMethodCallHandler
+                            }}
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
                                 val intent = Intent(
                                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -412,6 +457,10 @@ def patch_main_activity() -> pathlib.Path:
                             result.success(true)
                         }}
                         "installApk" -> {{
+                            if (IS_PLAY_BUILD) {{
+                                result.error("PLAY_BUILD_DISABLED", "Self-update is disabled in Google Play builds", null)
+                                return@setMethodCallHandler
+                            }}
                             val path = call.argument<String>("path")
                             if (path.isNullOrBlank()) {{
                                 result.error("INVALID_PATH", "APK path is empty", null)
@@ -497,16 +546,13 @@ def patch_main_activity() -> pathlib.Path:
                 )
             }}
 
-            private fun getSigningSha256Set(info: PackageInfo): Set<String> {{
+            private fun getActiveSigningSha256Set(info: PackageInfo): Set<String> {{
                 val digests = mutableSetOf<String>()
                 val md = MessageDigest.getInstance("SHA-256")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {{
                     val signingInfo = info.signingInfo ?: return emptySet()
-                    val sigs = if (signingInfo.hasMultipleSigners()) {{
-                        signingInfo.apkContentsSigners
-                    }} else {{
-                        signingInfo.signingCertificateHistory
-                    }}
+                    // F-13: Require active APK content signers (reject rotated-out historical keys).
+                    val sigs = signingInfo.apkContentsSigners
                     if (sigs != null) {{
                         for (sig in sigs) {{
                             digests.add(md.digest(sig.toByteArray()).joinToString("") {{ "%02x".format(it) }})
@@ -550,9 +596,10 @@ def patch_main_activity() -> pathlib.Path:
                 val archiveVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archive.longVersionCode else @Suppress("DEPRECATION") archive.versionCode.toLong()
                 if (archiveVersion <= installedVersion) return false
 
-                val installedSigners = getSigningSha256Set(installed)
-                val archiveSigners = getSigningSha256Set(archive)
-                return installedSigners.isNotEmpty() && archiveSigners.isNotEmpty() && installedSigners.intersect(archiveSigners).isNotEmpty()
+                val installedSigners = getActiveSigningSha256Set(installed)
+                val archiveSigners = getActiveSigningSha256Set(archive)
+                // F-13: Require exact active signer set equality.
+                return installedSigners.isNotEmpty() && installedSigners == archiveSigners
             }}
 
             private fun unregisterNetworkCallback() {{
