@@ -901,4 +901,151 @@ class AppStrings {
         'This permanently deletes all saved incident sessions and notes inside the app. Your lessons and XP are unaffected.',
       );
   String get p3SosDeletedAllSnack => t('تم حذف جميع بيانات الطوارئ المحلية.', 'All local SOS data deleted.');
+
+  // Phase 4 — BASIRAH AI Intelligence & Advanced Analysis
+  String get p4HubTitle => t('مركز ذكاء بصيرة AI', 'BASIRAH Intelligence Center');
+  String get p4AnalyzeMessageTitle => t('حللي رسالة', 'Analyze a Message');
+  String get p4AnalyzeMessageSubtitle => t(
+        'افحصي رسائل SMS أو واتساب أو البريد للكشف عن التصيّد والاحتيال.',
+        'Inspect SMS, WhatsApp, or email text for phishing and scam signs.',
+      );
+  String get p4AnalyzeLinkTitle => t('افحصي رابطاً', 'Check a Link');
+  String get p4AnalyzeLinkSubtitle => t(
+        'فحص بنيوي محلي دون فتح الرابط مع تحليل سياقي اختياري.',
+        'Safe local structural check without opening the URL, plus optional AI context.',
+      );
+  String get p4AnalyzeSituationTitle => t('ساعديني في فهم موقف', 'Understand a Situation');
+  String get p4AnalyzeSituationSubtitle => t(
+        'صِفي ما حدث رقمياً واحصلي على تقييم هادئ وخطوات حماية فورية.',
+        'Describe what happened online and get calm, prioritized next steps.',
+      );
+  String get p4ScreenshotTitle => t('تحليل لقطة شاشة', 'Analyze Screenshot');
+  String get p4ScreenshotSubtitle => t(
+        'اختياري عند دعم النموذج للصور — تُزال بيانات EXIF محلياً قبل الإرسال.',
+        'Optional when model supports images — EXIF metadata stripped locally.',
+      );
+  String get p4ScenariosTitle => t('مكتبة السيناريوهات (20)', 'Scenario Library (20)');
+  String get p4ScenariosSubtitle => t(
+        'أمثلة تعليمية اصطناعية تعمل دون إنترنت.',
+        'Synthetic educational examples that work offline.',
+      );
+  String get p4HistoryTitle => t('سجل التحليلات', 'Analysis History');
+  String get p4HistoryOptInLabel => t(
+        'حفظ ملخصات التحليل محلياً (اختياري)',
+        'Save analysis summaries locally (opt-in)',
+      );
+  String get p4HistoryPrivacyNote => t(
+        'معطّل افتراضياً لحماية خصوصيتكِ. عند تفعيله تُحفظ ملخصات التقييم فقط دون حفظ نص الرسائل الأصلية أو لقطات الشاشة أو مفتاح API.',
+        'Off by default for your privacy. When enabled, only assessment summaries are stored — never raw messages, screenshots, or API keys.',
+      );
+  String get p4HistoryEmpty => t(
+        'لا توجد تحليلات محفوظة حالياً.',
+        'No saved analyses yet.',
+      );
+  String get p4HistoryClearAll => t('مسح السجل بالكامل', 'Clear all history');
+  String get p4InputMessageHint => t(
+        'الصقي نص الرسالة المشبوهة هنا (لا تُدخلي كلمات مرور أو صور خاصة)…',
+        'Paste the suspicious message text here (do not include passwords or private photos)…',
+      );
+  String get p4InputLinkHint => t(
+        'الصقي الرابط للفحص البنيوي الآمن (لن يُفتح الرابط أبداً)…',
+        'Paste URL for safe local inspection (the link is never opened)…',
+      );
+  String get p4InputLinkContextHint => t(
+        'سياق اختياري (مثلاً: وصلني من رقم مجهول يدّعي أنه بنك)…',
+        'Optional context (e.g., sent by an unknown number claiming to be my bank)…',
+      );
+  String get p4InputSituationHint => t(
+        'صِفي الموقف الذي حدث لكِ بهدوء (تجنّبي ذكر كلمات مرور أو أرقام بطاقات)…',
+        'Describe what happened calmly (avoid passwords or card numbers)…',
+      );
+  String get p4ConsentCheckbox => t(
+        'أوافق على إرسال هذا النص (بعد إخفاء البيانات الحساسة الظاهرة) إلى مزوّد Google Gemini عبر مفتاحي الخاص.',
+        'I consent to sending this content (after local secret redaction) to Google Gemini using my own API key.',
+      );
+  String get p4ConsentImageCheckbox => t(
+        'أوافق على إرسال لقطة الشاشة (بعد إزالة بيانات EXIF محلياً) إلى مزوّد Google Gemini، وأؤكد أنها لا تحتوي صوراً خاصة أو وثائق هوية.',
+        'I consent to sending this screenshot (EXIF stripped locally) to Google Gemini, and confirm it has no intimate images or ID documents.',
+      );
+  String get p4AiContextToggle => t(
+        'إضافة تحليل سياقي عبر بصيرة AI (يتطلب إنترنت وموافقة)',
+        'Add AI contextual analysis (requires internet & consent)',
+      );
+  String get p4RunAnalysisBtn => t('بدء التحليل', 'Start analysis');
+  String get p4RunLocalLinkBtn => t('فحص محلي آمن دون إنترنت', 'Safe local check (offline)');
+  String get p4CancelAnalysisBtn => t('إلغاء التحليل', 'Cancel analysis');
+  String get p4AnalyzingLabel => t('جارٍ التحليل بأمان…', 'Analyzing safely…');
+  String get p4PickImageBtn => t('اختيار لقطة شاشة من المعرض', 'Pick screenshot from gallery');
+  String get p4ModelNoImagesNotice => t(
+        'النموذج المحدد حالياً لا يعلن دعماً لتحليل الصور. يمكنكِ استخدام تحليل الرسائل النصي أو اختيار نموذج يدعم الوسائط المتعددة من الإعدادات.',
+        'Your currently selected model does not advertise image support. Use text analysis instead or choose a multimodal model in Settings.',
+      );
+  String get p4OfflineFallbackNotice => t(
+        'تحليل الذكاء الاصطناعي يحتاج اتصالاً وإعداد مفتاح Gemini في بصيرة AI. يمكنكِ الآن استخدام الفحص البنيوي المحلي للروابط أو استعراض مكتبة السيناريوهات الـ 20 دون إنترنت.',
+        'AI analysis requires internet and a verified Gemini key. You can still use the local offline URL check or browse the 20 educational scenarios.',
+      );
+  String p4RedactionBadge(int count) => isAr
+      ? 'تم إخفاء $count بيانات حساسة تلقائياً'
+      : 'Auto-redacted $count sensitive item(s)';
+  String get p4PromptInjectionBadge => t(
+        'تم رصد وتجاهل محاولة تلاعب بالتعليمات',
+        'Prompt-injection attempt detected & ignored',
+      );
+  String get p4OfflineExampleBadge => t('مثال تعليمي (دون إنترنت)', 'Educational Example (Offline)');
+  String get p4AiEnhancedBadge => t('تحليل بصيرة AI المنظّم', 'BASIRAH AI Structured Report');
+  String get p4LocalOnlyBadge => t('فحص بنيوي محلي فقط', 'Local Structural Check Only');
+  String get p4ReportTitle => t('تقرير التقييم الأمني', 'Security Assessment Report');
+  String get p4SectionEvidence => t('الأدلة والعبارات المثيرة للقلق', 'Evidence');
+  String get p4SectionIndicators => t('مؤشرات الخطر (Red Flags)', 'Red Flags');
+  String get p4SectionWhy => t('لماذا يُعد مشبوهاً؟', 'Why It Is Suspicious');
+  String get p4SectionImmediate => t('إجراءات فورية ذات أولوية', 'Immediate Actions');
+  String get p4SectionAvoid => t('ما يجب تجنّبه تماماً', 'What Not To Do');
+  String get p4SectionVerify => t('كيف تتحققين بأمان؟', 'Safe Verification');
+  String get p4SectionNextStep => t('الخطوة التالية المقترحة', 'Recommended Next Step');
+  String get p4SectionResources => t('موارد CYBERELLE المرتبطة', 'Related CYBERELLE Resources');
+  String get p4SectionLimitations => t('القيود والشفافية', 'Limitations');
+  String get p4SectionUrlInspection => t('تفاصيل الفحص البنيوي للرابط', 'Local URL Inspection Details');
+  String get p4OpenCyberSosAction => t('الانتقال إلى الطوارئ (Cyber SOS)', 'Open Cyber SOS Workflow');
+  String get p4SearchScenariosHint => t('ابحثي في السيناريوهات التعليمية…', 'Search educational scenarios…');
+  String p4VerdictLabel(String verdict) => switch (verdict) {
+        'knownMalicious' => t('ضار معروف (تطابق موثّق)', 'Known malicious (verified match)'),
+        'highRiskIndicators' => t('مؤشرات خطورة عالية', 'High-risk indicators'),
+        'likelySuspicious' => t('مشبوه على الأرجح', 'Likely suspicious'),
+        'needsVerification' => t('يحتاج تحققاً إضافياً', 'Needs further verification'),
+        'noObviousIndicators' => t('لا توجد مؤشرات واضحة (غير مضمون)', 'No obvious indicators (not guaranteed)'),
+        'reputationUnavailable' => t('خدمة السمعة غير متاحة', 'Reputation service unavailable'),
+        _ => t('معلومات غير كافية / غير حاسم', 'Insufficient information / inconclusive'),
+      };
+  String p4RiskLabel(String risk) => switch (risk) {
+        'critical' => t('خطر حرج', 'Critical risk'),
+        'high' => t('خطر مرتفع', 'High risk'),
+        'medium' => t('خطر متوسط', 'Medium risk'),
+        'low' => t('خطر منخفض', 'Low risk'),
+        _ => t('غير محدد', 'Unknown risk'),
+      };
+  String p4ThreatCategoryLabel(String cat) => switch (cat) {
+        'phishing' => t('تصيّد إلكتروني', 'Phishing'),
+        'credentialTheft' => t('سرقة بيانات الدخول', 'Credential Theft'),
+        'financialFraud' => t('احتيال مالي', 'Financial Fraud'),
+        'socialEngineering' => t('هندسة اجتماعية', 'Social Engineering'),
+        'fakeAccountWarning' => t('تحذير حساب مزيف', 'Fake Account Warning'),
+        'impersonation' => t('انتحال شخصية', 'Impersonation'),
+        'suspiciousPayment' => t('طلب دفع مشبوه', 'Suspicious Payment'),
+        'fakeJobOffer' => t('عرض عمل وهمي', 'Fake Job Offer'),
+        'prizeScam' => t('احتيال الجوائز', 'Prize Scam'),
+        'deliveryScam' => t('احتيال الشحن', 'Delivery Scam'),
+        'otpTheft' => t('سرقة رمز التحقق', 'OTP Theft'),
+        'romanceScam' => t('احتيال عاطفي', 'Romance Scam'),
+        'digitalExtortion' => t('ابتزاز رقمي', 'Digital Extortion'),
+        'suspiciousAttachment' => t('مرفق مشبوه', 'Suspicious Attachment'),
+        'maliciousLink' => t('رابط مشبوه', 'Suspicious Link'),
+        'accountTakeover' => t('اختراق حساب', 'Account Takeover'),
+        'digitalHarassment' => t('مضايقة أو تتبع رقمي', 'Digital Harassment'),
+        'privacyRisk' => t('خطر خصوصية', 'Privacy Risk'),
+        _ => t('غير واضح', 'Unclear'),
+      };
+  String get p4LinkCheckActiveSubtitle => t(
+        'فحص بنيوي محلي آمن للروابط دون فتحها، مع تحليل سياقي اختياري عبر بصيرة AI.',
+        'Safe local structural URL inspection without opening links, plus optional AI context.',
+      );
 }

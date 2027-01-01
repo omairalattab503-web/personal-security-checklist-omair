@@ -40,6 +40,7 @@ class ProtectionCenterScreen extends StatefulWidget {
     this.onOpenCyberSos,
     this.onOpenSafetyChecklist,
     this.onOpenSecurityScore,
+    this.onOpenLinkCheck,
   });
 
   final AppController controller;
@@ -54,6 +55,7 @@ class ProtectionCenterScreen extends StatefulWidget {
   final void Function({ProtectionCategoryId? initialCategory})?
       onOpenSafetyChecklist;
   final VoidCallback? onOpenSecurityScore;
+  final VoidCallback? onOpenLinkCheck;
 
   @override
   State<ProtectionCenterScreen> createState() => _ProtectionCenterScreenState();
@@ -148,12 +150,6 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
         final bioOn = widget.controller.biometricLockEnabled;
         final score = pc.securityScore;
         final checklistStats = score.overallStats;
-
-        void showComingSoon() {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(s.protectionComingSoonSnack)));
-        }
 
         return Scaffold(
           appBar: AppBar(title: Text(s.protectionTitle)),
@@ -296,6 +292,21 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                   trailingBadge: '${score.overall}/100',
                   badgeColor: p.info,
                   onTap: _openScore,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Phase 4 activated Link Safety Intelligence tool (no longer Coming Soon!)
+              StaggeredEntrance(
+                index: 2,
+                child: _ProtectionToolTile(
+                  icon: Icons.link_rounded,
+                  gradient: [p.goldDeep, p.info],
+                  title: s.protectionLinkCheckTitle,
+                  subtitle: s.p4LinkCheckActiveSubtitle,
+                  trailingBadge: s.p3SosOfflineBadge,
+                  badgeColor: p.essential,
+                  onTap: widget.onOpenLinkCheck ?? widget.onOpenBasirahTab,
                 ),
               ),
 
@@ -597,23 +608,8 @@ class _ProtectionCenterScreenState extends State<ProtectionCenterScreen> {
                 ),
               ],
 
-              // 8. Future Phase 4 Module (honestly disabled — NOT started)
+              // 8. Honest Transparency Note (All scheduled Phase 3/4 core tools are now active)
               const SizedBox(height: 22),
-              Text(
-                s.protectionComingSoonTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 10),
-              _ComingSoonTile(
-                icon: Icons.link_rounded,
-                title: s.protectionLinkCheckTitle,
-                subtitle: s.protectionLinkCheckSubtitle,
-                badge: s.protectionComingSoonBadge,
-                onTap: showComingSoon,
-              ),
-
-              // 9. Honest Transparency Note
-              const SizedBox(height: 18),
               NexaryxCard(
                 gradient: LinearGradient(colors: p.softGradient),
                 borderColor: p.stroke,
@@ -782,91 +778,4 @@ class _ProtectionToolTile extends StatelessWidget {
   }
 }
 
-class _ComingSoonTile extends StatelessWidget {
-  const _ComingSoonTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.badge,
-    required this.onTap,
-  });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String badge;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = NexaryxPalette.of(context);
-    return Opacity(
-      opacity: 0.72,
-      child: ScaleTap(
-        onTap: onTap,
-        child: NexaryxCard(
-          padding: const EdgeInsets.all(14),
-          borderColor: p.line,
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: p.track,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: p.sub, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.track,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            badge,
-                            style: TextStyle(
-                              fontFamily: NexaryxTheme.labelFontOf(context),
-                              color: p.sub,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.sub, fontSize: 12, height: 1.4),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

@@ -31,6 +31,39 @@ class GeminiModelInfo {
   bool get supportsGenerateContent =>
       supportedGenerationMethods.contains('generateContent');
 
+  /// Whether the model explicitly advertises `streamGenerateContent`.
+  bool get supportsStreaming =>
+      supportedGenerationMethods.contains('streamGenerateContent');
+
+  /// Structured JSON output support requires `generateContent`.
+  bool get supportsStructuredOutput => supportsGenerateContent;
+
+  /// Conservative dynamic capability check for multimodal image input using
+  /// discovered metadata only (no hardcoded deprecated model IDs).
+  bool get supportsImageInput {
+    if (!supportsGenerateContent) return false;
+    final meta = '${name.toLowerCase()} ${displayName.toLowerCase()} ${description.toLowerCase()}';
+    const textOnlyMarkers = [
+      'embedding',
+      'aqa',
+      'imagen',
+      'veo',
+      'tts',
+      'whisper',
+      'text-only',
+      'text only',
+      'gemma-3-1b',
+      'gemma-2',
+    ];
+    for (final marker in textOnlyMarkers) {
+      if (meta.contains(marker)) return false;
+    }
+    return meta.contains('vision') ||
+        meta.contains('multimodal') ||
+        meta.contains('image') ||
+        name.toLowerCase().contains('gemini');
+  }
+
   /// Validates resource name format before interpolating into a request path.
   static final RegExp validModelNamePattern =
       RegExp(r'^models/[A-Za-z0-9._-]+$');

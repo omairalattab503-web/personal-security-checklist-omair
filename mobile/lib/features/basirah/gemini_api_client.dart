@@ -1,10 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import 'basirah_models.dart';
+
+class AnalysisCancelToken {
+  bool _cancelled = false;
+  bool get isCancelled => _cancelled;
+  void cancel() {
+    _cancelled = true;
+  }
+}
+
+class AnalysisCancelledException implements Exception {
+  const AnalysisCancelledException();
+}
 
 class GeminiApiException implements Exception {
   const GeminiApiException({
@@ -270,6 +283,169 @@ class GeminiApiClient {
           if (parts is List) {
             final buffer = StringBuffer();
             for (final part in parts) {
+              if (part is Map<String, dynamic> && part['text'] is String) {
+                buffer.write(part['text'] as String);
+              }
+            }
+            final text = buffer.toString().trim();
+            if (text.isNotEmpty) return text;
+          }
+        }
+      }
+    }
+
+    throw const GeminiApiException(
+      errorState: BasirahConnectionState.blockedResponse,
+      safeMessage: 'No text candidate returned by the model.',
+    );
+  }
+
+  /// Calls `POST /v1beta/{modelName}:generateContent` with structured JSON
+  /// output (and optional inline image bytes for multimodal models).
+  ///
+  /// If a model rejects `responseSchema` with HTTP 400 (`INVALID_ARGUMENT`),
+  /// performs one controlled fallback retry without `responseSchema` while
+  /// retaining strict JSON instructions.
+  Future<String> generateStructuredAnalysis({
+    required String apiKey,
+    required String modelName,
+    required String systemInstruction,
+    required String userPrompt,
+    Uint8List? inlineImageBytes,
+    String? inlineImageMimeType,
+    Map<String, dynamic>? responseSchema,
+    int maxOutputTokens = 2048,
+    Duration timeout = const Duration(seconds: 35),
+    AnalysisCancelToken? cancelToken,
+  }) async {
+    final trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.emptyKey,
+        safeMessage: 'API key is empty.',
+      );
+    }
+
+    final normalizedModel = modelName.startsWith('models/')
+        ? modelName.trim()
+        : 'models/${modelName.trim()}';
+    if (!GeminiModelInfo.validModelNamePattern.hasMatch(normalizedModel)) {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.modelUnavailable,
+        safeMessage: 'Invalid model identifier.',
+      );
+    }
+
+    if (cancelToken?.isCancelled == true) {
+      throw const AnalysisCancelledException();
+    }
+
+    final parts = <Map<String, dynamic>>[
+      {'text': userPrompt},
+      if (inlineImageBytes != null && inlineImageBytes.isNotEmpty)
+        {
+          'inlineData': {
+            'mimeType': inlineImageMimeType ?? 'image/jpeg',
+            'data': base64Encode(inlineImageBytes),
+          },
+        },
+    ];
+
+    Future<http.Response> send(bool includeSchema) async {
+      final uri = Uri.parse('$baseUrl/$normalizedModel:generateContent');
+      final genConfig = <String, dynamic>{
+        'maxOutputTokens': maxOutputTokens,
+        if (includeSchema) 'responseMimeType': 'application/json',
+        if (includeSchema && responseSchema != null)
+          'responseSchema': responseSchema,
+      };
+      final payload = jsonEncode({
+        'systemInstruction': {
+          'parts': [
+            {'text': systemInstruction},
+          ],
+        },
+        'contents': [
+          {'role': 'user', 'parts': parts},
+        ],
+        'generationConfig': genConfig,
+      });
+
+      try {
+        return await _client
+            .post(
+              uri,
+              headers: {
+                'x-goog-api-key': trimmedKey,
+                'Content-Type': 'application/json; charset=utf-8',
+                'Accept': 'application/json',
+              },
+              body: utf8.encode(payload),
+            )
+            .timeout(timeout);
+      } on TimeoutException {
+        throw const GeminiApiException(
+          errorState: BasirahConnectionState.networkError,
+          safeMessage: 'Connection timed out while analyzing submission.',
+        );
+      } on SocketException {
+        throw const GeminiApiException(
+          errorState: BasirahConnectionState.networkError,
+          safeMessage: 'No internet connection or unable to reach Gemini API.',
+        );
+      } on http.ClientException {
+        throw const GeminiApiException(
+          errorState: BasirahConnectionState.networkError,
+          safeMessage: 'HTTP client error while contacting Gemini API.',
+        );
+      }
+    }
+
+    var response = await send(responseSchema != null);
+    if (cancelToken?.isCancelled == true) {
+      throw const AnalysisCancelledException();
+    }
+
+    // Controlled single fallback if the selected model rejects responseSchema.
+    if (responseSchema != null && response.statusCode == 400) {
+      final errBody = utf8.decode(response.bodyBytes, allowMalformed: true).toUpperCase();
+      if (!errBody.contains('API_KEY_INVALID') &&
+          !errBody.contains('API KEY NOT VALID')) {
+        response = await send(false);
+        if (cancelToken?.isCancelled == true) {
+          throw const AnalysisCancelledException();
+        }
+      }
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _mapErrorResponse(response, trimmedKey);
+    }
+
+    Map<String, dynamic> decoded;
+    try {
+      final raw = jsonDecode(utf8.decode(response.bodyBytes));
+      if (raw is! Map<String, dynamic>) {
+        throw const FormatException('Unexpected response payload.');
+      }
+      decoded = raw;
+    } catch (_) {
+      throw const GeminiApiException(
+        errorState: BasirahConnectionState.networkError,
+        safeMessage: 'Received an unexpected response from Gemini API.',
+      );
+    }
+
+    final candidates = decoded['candidates'];
+    if (candidates is List && candidates.isNotEmpty) {
+      final first = candidates.first;
+      if (first is Map<String, dynamic>) {
+        final content = first['content'];
+        if (content is Map<String, dynamic>) {
+          final respParts = content['parts'];
+          if (respParts is List) {
+            final buffer = StringBuffer();
+            for (final part in respParts) {
               if (part is Map<String, dynamic> && part['text'] is String) {
                 buffer.write(part['text'] as String);
               }

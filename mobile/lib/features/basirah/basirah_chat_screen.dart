@@ -6,8 +6,13 @@ import '../../core/theme/nexaryx_theme.dart';
 import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../core/widgets/nexaryx_markdown.dart';
+import 'basirah_analysis_history_screen.dart';
+import 'basirah_analysis_models.dart';
+import 'basirah_analyzer_screen.dart';
 import 'basirah_controller.dart';
+import 'basirah_intelligence_controller.dart';
 import 'basirah_models.dart';
+import 'basirah_scenarios_screen.dart';
 import 'basirah_settings_screen.dart';
 import 'basirah_status_helper.dart';
 import 'basirah_system_prompt.dart';
@@ -17,10 +22,16 @@ class BasirahChatScreen extends StatefulWidget {
   const BasirahChatScreen({
     super.key,
     required this.basirahController,
+    this.intelligenceController,
+    this.onOpenSectionSlug,
+    this.onOpenCyberSosId,
     this.embedded = false,
   });
 
   final BasirahController basirahController;
+  final BasirahIntelligenceController? intelligenceController;
+  final ValueChanged<String>? onOpenSectionSlug;
+  final ValueChanged<String>? onOpenCyberSosId;
   final bool embedded;
 
   @override
@@ -30,13 +41,58 @@ class BasirahChatScreen extends StatefulWidget {
 class _BasirahChatScreenState extends State<BasirahChatScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  BasirahIntelligenceController? _ownedIntel;
   int _lastMsgCount = 0;
+
+  BasirahIntelligenceController get _intel =>
+      widget.intelligenceController ??
+      (_ownedIntel ??= BasirahIntelligenceController(
+        basirahController: widget.basirahController,
+      ));
 
   @override
   void dispose() {
     _inputController.dispose();
     _scrollController.dispose();
+    _ownedIntel?.dispose();
     super.dispose();
+  }
+
+  void _openAnalyzer(AnalysisType mode) {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahAnalyzerScreen(
+          intelligenceController: _intel,
+          initialMode: mode,
+          onOpenSectionSlug: widget.onOpenSectionSlug,
+          onOpenCyberSosId: widget.onOpenCyberSosId,
+        ),
+      ),
+    );
+  }
+
+  void _openScenarios() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahScenariosScreen(
+          intelligenceController: _intel,
+          onOpenSectionSlug: widget.onOpenSectionSlug,
+          onOpenCyberSosId: widget.onOpenCyberSosId,
+        ),
+      ),
+    );
+  }
+
+  void _openHistory() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahAnalysisHistoryScreen(
+          intelligenceController: _intel,
+          onOpenSectionSlug: widget.onOpenSectionSlug,
+          onOpenCyberSosId: widget.onOpenCyberSosId,
+        ),
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -302,6 +358,30 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                         icon: const Icon(Icons.tune_rounded, size: 18),
                         label: Text(s.basirahSetupCta),
                       ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => _openAnalyzer(AnalysisType.link),
+                            icon: const Icon(Icons.link_rounded, size: 16),
+                            label: Text(
+                              s.p4AnalyzeLinkTitle,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _openScenarios,
+                            icon: const Icon(Icons.school_outlined, size: 16),
+                            label: Text(
+                              s.p4ScenariosTitle,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -434,6 +514,9 @@ class _BasirahChatScreenState extends State<BasirahChatScreen> {
                         displayName: c.currentUserDisplayName,
                         onPickQuestion: _send,
                         basirahController: c,
+                        onOpenAnalyzer: _openAnalyzer,
+                        onOpenScenarios: _openScenarios,
+                        onOpenHistory: _openHistory,
                       )
                     : ListView.builder(
                         controller: _scrollController,
@@ -485,11 +568,17 @@ class _WelcomeView extends StatelessWidget {
     required this.displayName,
     required this.onPickQuestion,
     required this.basirahController,
+    required this.onOpenAnalyzer,
+    required this.onOpenScenarios,
+    required this.onOpenHistory,
   });
 
   final String displayName;
   final ValueChanged<String> onPickQuestion;
   final BasirahController basirahController;
+  final ValueChanged<AnalysisType> onOpenAnalyzer;
+  final VoidCallback onOpenScenarios;
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -527,7 +616,104 @@ class _WelcomeView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(color: p.sub, fontSize: 13.5, height: 1.5),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 18),
+        // Phase 4 Intelligence Center entry actions
+        Text(
+          s.p4HubTitle,
+          style: TextStyle(
+            fontFamily: NexaryxTheme.labelFontOf(context),
+            color: p.gold,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final entry in [
+          (
+            AnalysisType.message,
+            Icons.sms_outlined,
+            s.p4AnalyzeMessageTitle,
+            s.p4AnalyzeMessageSubtitle,
+            p.heroGradient,
+          ),
+          (
+            AnalysisType.link,
+            Icons.link_rounded,
+            s.p4AnalyzeLinkTitle,
+            s.p4AnalyzeLinkSubtitle,
+            [p.info, p.goldDeep],
+          ),
+          (
+            AnalysisType.situation,
+            Icons.psychology_outlined,
+            s.p4AnalyzeSituationTitle,
+            s.p4AnalyzeSituationSubtitle,
+            [p.goldDeep, p.gold],
+          ),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ScaleTap(
+              onTap: () => onOpenAnalyzer(entry.$1),
+              child: NexaryxCard(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    GradientMedallion(
+                      icon: entry.$2,
+                      colors: entry.$5,
+                      size: 38,
+                      iconSize: 19,
+                      radius: 12,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.$4,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: p.sub, fontSize: 11.4, height: 1.35),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ActionChip(
+              avatar: Icon(Icons.image_outlined, size: 15, color: p.gold),
+              label: Text(s.p4ScreenshotTitle, style: const TextStyle(fontSize: 11.5)),
+              onPressed: () => onOpenAnalyzer(AnalysisType.screenshot),
+            ),
+            ActionChip(
+              avatar: Icon(Icons.school_outlined, size: 15, color: p.gold),
+              label: Text(s.p4ScenariosTitle, style: const TextStyle(fontSize: 11.5)),
+              onPressed: onOpenScenarios,
+            ),
+            ActionChip(
+              avatar: Icon(Icons.history_rounded, size: 15, color: p.gold),
+              label: Text(s.p4HistoryTitle, style: const TextStyle(fontSize: 11.5)),
+              onPressed: onOpenHistory,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
         Text(
           s.basirahSuggestedTitle,
           style: TextStyle(

@@ -184,22 +184,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('أهلاً ملاك! كيف أقدر أساعدك اليوم في رحلتك نحو الأمان الرقمي؟'), findsOneWidget);
 
-      // TAB 04: Protection Center shows real awareness + active Cyber SOS + honest coming-soon link check
+      // TAB 04: Protection Center shows real awareness + active Cyber SOS + active Link Check
       await tester.tap(find.text('الحماية'));
       await tester.pumpAndSettle();
       expect(find.byType(ProtectionCenterScreen), findsOneWidget);
       expect(find.text('مؤشر الوعي الرقمي الشخصي'), findsOneWidget);
       expect(find.text('الطوارئ السيبرانية (Cyber SOS)'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('فحص أمان الروابط'),
-        220,
-        scrollable: find.descendant(
-          of: find.byType(ProtectionCenterScreen),
-          matching: find.byType(Scrollable),
-        ).first,
-      );
       expect(find.text('فحص أمان الروابط'), findsOneWidget);
-      expect(find.text('قريباً'), findsOneWidget);
+      expect(find.text('قريباً'), findsNothing);
 
       // TAB 05: Profile & Settings keeps Developer & Cyber Guardian accessible
       await tester.tap(find.text('حسابي'));

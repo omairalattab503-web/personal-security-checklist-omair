@@ -11,8 +11,11 @@ import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
 import '../../state/update_controller.dart';
 import '../articles/article_detail_screen.dart';
+import '../basirah/basirah_analysis_models.dart';
+import '../basirah/basirah_analyzer_screen.dart';
 import '../basirah/basirah_chat_screen.dart';
 import '../basirah/basirah_controller.dart';
+import '../basirah/basirah_intelligence_controller.dart';
 import '../basirah/basirah_secret_store.dart';
 import '../basirah/basirah_settings_screen.dart';
 import '../biometric/biometric_auth_controller.dart';
@@ -25,8 +28,10 @@ import '../gamification/gamification_celebration_dialog.dart';
 import '../gamification/gamification_controller.dart';
 import '../home/home_screen.dart';
 import '../learning/learning_hub_screen.dart';
+import '../protection/cyber_sos_catalog.dart';
 import '../protection/cyber_sos_screen.dart';
 import '../protection/digital_safety_checklist_screen.dart';
+import '../protection/incident_workflow_screen.dart';
 import '../protection/protection_center_screen.dart';
 import '../protection/protection_controller.dart';
 import '../protection/protection_models.dart';
@@ -67,6 +72,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   DateTime? _pausedAt;
   bool _locked = false;
   BasirahController? _ownedBasirahController;
+  BasirahIntelligenceController? _ownedIntelController;
   GamificationController? _ownedGamificationController;
   ProtectionController? _ownedProtectionController;
 
@@ -75,6 +81,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     return _ownedBasirahController ??= BasirahController(
       appController: widget.controller,
       secretStore: InMemoryBasirahSecretStore(),
+    );
+  }
+
+  BasirahIntelligenceController get _effectiveIntelController {
+    return _ownedIntelController ??= BasirahIntelligenceController(
+      basirahController: _effectiveBasirahController,
     );
   }
 
@@ -99,6 +111,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.updateController?.addListener(_onUpdateChanged);
     _effectiveGamificationController.addListener(_onGamificationChanged);
+    _effectiveIntelController.init();
   }
 
   @override
@@ -121,6 +134,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _effectiveGamificationController.removeListener(_onGamificationChanged);
     WidgetsBinding.instance.removeObserver(this);
     _ownedBasirahController?.dispose();
+    _ownedIntelController?.dispose();
     _ownedGamificationController?.dispose();
     _ownedProtectionController?.dispose();
     _learningSubTab.dispose();
@@ -212,6 +226,40 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         builder: (_) => AchievementsXpScreen(
           appController: widget.controller,
           gamificationController: _effectiveGamificationController,
+        ),
+      ),
+    );
+  }
+
+  void _openSectionBySlug(String slug) {
+    final sec = widget.controller.bundle.sectionBySlug(slug);
+    if (sec != null) _openSection(sec);
+  }
+
+  void _openCyberSosById(String sosId) {
+    final cat = CyberSosCatalog.byId(sosId);
+    if (cat == null) {
+      _openCyberSos();
+      return;
+    }
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => IncidentWorkflowScreen(
+          category: cat,
+          protectionController: _effectiveProtectionController,
+        ),
+      ),
+    );
+  }
+
+  void _openLinkCheck() {
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => BasirahAnalyzerScreen(
+          intelligenceController: _effectiveIntelController,
+          initialMode: AnalysisType.link,
+          onOpenSectionSlug: _openSectionBySlug,
+          onOpenCyberSosId: _openCyberSosById,
         ),
       ),
     );
@@ -428,6 +476,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                           ),
                           BasirahChatScreen(
                             basirahController: bc,
+                            intelligenceController: _effectiveIntelController,
+                            onOpenSectionSlug: _openSectionBySlug,
+                            onOpenCyberSosId: _openCyberSosById,
                             embedded: true,
                           ),
                           ProtectionCenterScreen(
@@ -441,6 +492,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             onOpenCyberSos: _openCyberSos,
                             onOpenSafetyChecklist: _openSafetyChecklist,
                             onOpenSecurityScore: _openSecurityScore,
+                            onOpenLinkCheck: _openLinkCheck,
                           ),
                           SettingsScreen(
                             controller: widget.controller,
