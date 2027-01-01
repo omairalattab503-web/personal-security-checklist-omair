@@ -38,6 +38,9 @@ class ThreatIntelligenceRepository {
   final ThreatContentCache _cache;
   final AssetStringLoader _assetLoader;
 
+  void setScopePrefix(String prefix) => _cache.setScopePrefix(prefix);
+  Future<ThreatCacheSnapshot> loadCachedSnapshot() => _cache.load();
+
   Future<(ThreatManifest, ThreatCacheSnapshot)> loadInitial({DateTime? now}) async {
     final snapshot = await _cache.load();
     final bundledRaw = await _assetLoader(bundledAssetPath);

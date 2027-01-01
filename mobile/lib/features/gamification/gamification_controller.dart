@@ -399,16 +399,79 @@ class GamificationController extends ChangeNotifier {
     return unlockedNow;
   }
 
-  Future<void> _persist() => _repository.save(
-        GamificationSnapshot(
-          totalXp: _totalXp,
-          awardedEventIds: _awardedEventIds,
-          transactions: _transactions,
-          achievements: _achievements,
-          dailyResults: _dailyResults,
-          lastLessonId: _lastLessonId,
-        ),
+  Future<void> _persist() async {
+    await _repository.save(
+      GamificationSnapshot(
+        totalXp: _totalXp,
+        awardedEventIds: _awardedEventIds,
+        transactions: _transactions,
+        achievements: _achievements,
+        dailyResults: _dailyResults,
+        lastLessonId: _lastLessonId,
+      ),
+    );
+    onGamificationChanged?.call();
+  }
+
+  VoidCallback? onGamificationChanged;
+
+  GamificationSnapshot exportSnapshot() => GamificationSnapshot(
+        totalXp: _totalXp,
+        awardedEventIds: Set<String>.from(_awardedEventIds),
+        transactions: List<XpTransaction>.from(_transactions),
+        achievements: Map<String, UserAchievement>.from(_achievements),
+        dailyResults: Map<String, DailyChallengeResult>.from(_dailyResults),
+        lastLessonId: _lastLessonId,
       );
+
+  Map<String, dynamic> exportBackupMap() => {
+        'totalXp': _totalXp,
+        'awardedEventIds': _awardedEventIds.toList()..sort(),
+        'transactions': [
+          for (final t in _transactions.take(GamificationRepository.maxStoredTransactions))
+            t.toJson(),
+        ],
+        'achievements': {
+          for (final e in _achievements.entries) e.key: e.value.toJson(),
+        },
+        'dailyResults': {
+          for (final e in _dailyResults.entries) e.key: e.value.toJson(),
+        },
+        if (_lastLessonId != null) 'lastLessonId': _lastLessonId,
+      };
+
+  Future<void> reloadFromScope(String scopePrefix) async {
+    _repository.setScopePrefix(scopePrefix);
+    final snap = await _repository.load();
+    _totalXp = snap.totalXp;
+    _awardedEventIds
+      ..clear()
+      ..addAll(snap.awardedEventIds);
+    _transactions = List<XpTransaction>.from(snap.transactions);
+    _achievements = Map<String, UserAchievement>.from(snap.achievements);
+    _dailyResults = Map<String, DailyChallengeResult>.from(snap.dailyResults);
+    _lastLessonId = snap.lastLessonId;
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> applySyncedSnapshot(
+    GamificationSnapshot snapshot, {
+    String? scopePrefix,
+    bool triggerSyncCallback = false,
+  }) async {
+    if (scopePrefix != null) _repository.setScopePrefix(scopePrefix);
+    _totalXp = snapshot.totalXp;
+    _awardedEventIds
+      ..clear()
+      ..addAll(snapshot.awardedEventIds);
+    _transactions = List<XpTransaction>.from(snapshot.transactions);
+    _achievements = Map<String, UserAchievement>.from(snapshot.achievements);
+    _dailyResults = Map<String, DailyChallengeResult>.from(snapshot.dailyResults);
+    _lastLessonId = snapshot.lastLessonId;
+    await _persist();
+    if (!_disposed) notifyListeners();
+    if (triggerSyncCallback) onGamificationChanged?.call();
+  }
 
   @override
   void dispose() {

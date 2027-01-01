@@ -39,6 +39,43 @@ class ThemeController extends ChangeNotifier {
 
   final ThemeRepository _repository;
   final Map<String, ThemeData> _themeCache = {};
+  VoidCallback? onPreferencesChanged;
+
+  void setScopePrefix(String prefix) => _repository.setScopePrefix(prefix);
+
+  /// Reloads appearance preferences from the active account scope.
+  Future<void> reloadFromScope(String scopePrefix) async {
+    _repository.setScopePrefix(scopePrefix);
+    final snap = await _repository.load();
+    final nextId = CyberelleThemeRegistry.resolveId(
+      snap.themeIdRaw,
+      fallbackThemeMode: snap.themeModeRaw,
+    );
+    final nextLight = CyberelleThemeRegistry.tryParseId(snap.lastLightThemeIdRaw);
+    final nextDark = CyberelleThemeRegistry.tryParseId(snap.lastDarkThemeIdRaw);
+    final nextFont = NexaryxFontStyle.fromName(snap.fontStyleRaw);
+    final nextIsAr = snap.languageRaw != 'en';
+
+    final changed = _themeId != nextId ||
+        _fontStyle != nextFont ||
+        _isAr != nextIsAr;
+    _themeId = nextId;
+    _fontStyle = nextFont;
+    _isAr = nextIsAr;
+    _lastLightThemeId = (nextLight != null &&
+            CyberelleThemeRegistry.byId(nextLight).isLight)
+        ? nextLight
+        : (CyberelleThemeRegistry.byId(nextId).isLight
+            ? nextId
+            : CyberelleThemeId.instaLight);
+    _lastDarkThemeId = (nextDark != null &&
+            CyberelleThemeRegistry.byId(nextDark).isDark)
+        ? nextDark
+        : (CyberelleThemeRegistry.byId(nextId).isDark
+            ? nextId
+            : CyberelleThemeId.instaDark);
+    if (changed) notifyListeners();
+  }
 
   CyberelleThemeId _themeId;
   CyberelleThemeId _lastLightThemeId;
@@ -100,6 +137,7 @@ class ThemeController extends ChangeNotifier {
       else
         _repository.saveLastDarkThemeId(next.name),
     ]);
+    onPreferencesChanged?.call();
   }
 
   Future<void> setSkin(NexaryxSkin next) =>
@@ -110,6 +148,7 @@ class ThemeController extends ChangeNotifier {
     _fontStyle = next;
     notifyListeners();
     await _repository.saveFontStyle(next.name);
+    onPreferencesChanged?.call();
   }
 
   Future<void> setLanguage(bool arabic) async {
@@ -117,6 +156,7 @@ class ThemeController extends ChangeNotifier {
     _isAr = arabic;
     notifyListeners();
     await _repository.saveLanguage(arabic ? 'ar' : 'en');
+    onPreferencesChanged?.call();
   }
 
   Future<void> toggleQuickTheme() {

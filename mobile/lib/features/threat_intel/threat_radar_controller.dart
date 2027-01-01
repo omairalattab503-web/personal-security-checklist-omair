@@ -263,6 +263,7 @@ class ThreatRadarController extends ChangeNotifier {
     );
     notifyListeners();
     await _repository.saveBookmarks(next);
+    onUserThreatStateChanged?.call();
   }
 
   Future<void> setRead(String alertId, {bool read = true}) async {
@@ -285,6 +286,7 @@ class ThreatRadarController extends ChangeNotifier {
     );
     notifyListeners();
     await _repository.saveReadIds(next);
+    onUserThreatStateChanged?.call();
   }
 
   Future<void> markAllInboxRead() async {
@@ -305,6 +307,7 @@ class ThreatRadarController extends ChangeNotifier {
     );
     notifyListeners();
     await _repository.saveReadIds(next);
+    onUserThreatStateChanged?.call();
   }
 
   Future<void> updatePersonalization(ThreatPersonalizationPrefs nextPrefs) async {
@@ -337,6 +340,39 @@ class ThreatRadarController extends ChangeNotifier {
     );
     notifyListeners();
     await _repository.saveNotificationPrefs(nextPrefs);
+  }
+
+  VoidCallback? onUserThreatStateChanged;
+
+  Future<void> reloadFromScope(String scopePrefix) async {
+    _repository.setScopePrefix(scopePrefix);
+    final fresh = await _repository.loadCachedSnapshot();
+    _snapshot = fresh;
+    notifyListeners();
+  }
+
+  Future<void> applySyncedUserState({
+    required Set<String> bookmarkedIds,
+    required Set<String> readIds,
+    String? scopePrefix,
+  }) async {
+    if (scopePrefix != null) _repository.setScopePrefix(scopePrefix);
+    _snapshot = ThreatCacheSnapshot(
+      cachedManifestJson: _snapshot.cachedManifestJson,
+      manifestVersion: _snapshot.manifestVersion,
+      etag: _snapshot.etag,
+      lastModified: _snapshot.lastModified,
+      lastSyncedAt: _snapshot.lastSyncedAt,
+      bookmarkedIds: Set<String>.from(bookmarkedIds),
+      readIds: Set<String>.from(readIds),
+      personalization: _snapshot.personalization,
+      notificationPrefs: _snapshot.notificationPrefs,
+    );
+    await Future.wait([
+      _repository.saveBookmarks(bookmarkedIds),
+      _repository.saveReadIds(readIds),
+    ]);
+    notifyListeners();
   }
 
   @override

@@ -41,7 +41,19 @@ class ProgressSnapshot {
 }
 
 /// Local-only persistence using SharedPreferences (no tracking or cloud sync).
+///
+/// Tier 2 keys respect [scopePrefix] (`''` for Guest legacy keys, or
+/// `'acct_<sha256_12(uid)>_'` for signed-in accounts). Device-level flags
+/// (`onboardingCompleted`, `autoUpdateEnabled`, `biometricLockEnabled`) remain
+/// unprefixed device-scoped preferences.
 class ProgressRepository {
+  ProgressRepository({String scopePrefix = ''}) : _scopePrefix = scopePrefix;
+
+  String _scopePrefix;
+  String get scopePrefix => _scopePrefix;
+  void setScopePrefix(String prefix) => _scopePrefix = prefix;
+  String _k(String base) => _scopePrefix.isEmpty ? base : '$_scopePrefix$base';
+
   static const _kCompleted = 'nx_completed_v1';
   static const _kIgnored = 'nx_ignored_v1';
   static const _kBookmarks = 'nx_bookmarks_v1';
@@ -55,27 +67,28 @@ class ProgressRepository {
   static const _kLastDarkSkin = 'nx_last_dark_skin_v1';
   static const _kFont = 'nx_font_v2';
   static const _kDisplayName = 'nx_display_name_v1';
+  // Device-scoped flags (never account-prefixed, never uploaded):
   static const _kOnboarding = 'nx_onboarding_done_v1';
   static const _kAutoUpdate = 'nx_auto_update_v1';
   static const _kBiometricLock = 'nx_biometric_lock_v1';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final themeMode = prefs.getString(_kTheme) ?? 'light';
+    final themeMode = prefs.getString(_k(_kTheme)) ?? 'light';
     return ProgressSnapshot(
-      completed: _readBoolMap(prefs.getString(_kCompleted)),
-      ignored: _readBoolMap(prefs.getString(_kIgnored)),
-      bookmarks: (prefs.getStringList(_kBookmarks) ?? const []).toSet(),
-      viewedItems: (prefs.getStringList(_kViewed) ?? const []).toSet(),
-      recentItemIds: prefs.getStringList(_kRecent) ?? const [],
-      readStories: (prefs.getStringList(_kReadStories) ?? const []).toSet(),
-      language: prefs.getString(_kLanguage) == 'en' ? 'en' : 'ar',
+      completed: _readBoolMap(prefs.getString(_k(_kCompleted))),
+      ignored: _readBoolMap(prefs.getString(_k(_kIgnored))),
+      bookmarks: (prefs.getStringList(_k(_kBookmarks)) ?? const []).toSet(),
+      viewedItems: (prefs.getStringList(_k(_kViewed)) ?? const []).toSet(),
+      recentItemIds: prefs.getStringList(_k(_kRecent)) ?? const [],
+      readStories: (prefs.getStringList(_k(_kReadStories)) ?? const []).toSet(),
+      language: prefs.getString(_k(_kLanguage)) == 'en' ? 'en' : 'ar',
       themeMode: themeMode,
-      skin: prefs.getString(_kSkin) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
-      lastLightSkin: prefs.getString(_kLastLightSkin),
-      lastDarkSkin: prefs.getString(_kLastDarkSkin),
-      fontStyle: prefs.getString(_kFont) ?? 'editorial',
-      displayName: prefs.getString(_kDisplayName) ?? '',
+      skin: prefs.getString(_k(_kSkin)) ?? (themeMode == 'dark' ? 'instaDark' : 'instaLight'),
+      lastLightSkin: prefs.getString(_k(_kLastLightSkin)),
+      lastDarkSkin: prefs.getString(_k(_kLastDarkSkin)),
+      fontStyle: prefs.getString(_k(_kFont)) ?? 'editorial',
+      displayName: prefs.getString(_k(_kDisplayName)) ?? '',
       onboardingCompleted: prefs.getBool(_kOnboarding) ?? false,
       autoUpdateEnabled: prefs.getBool(_kAutoUpdate) ?? true,
       biometricLockEnabled: prefs.getBool(_kBiometricLock) ?? false,
@@ -87,7 +100,7 @@ class ProgressRepository {
     final filtered = Map<String, bool>.fromEntries(
       completed.entries.where((e) => e.value),
     );
-    await prefs.setString(_kCompleted, jsonEncode(filtered));
+    await prefs.setString(_k(_kCompleted), jsonEncode(filtered));
   }
 
   Future<void> saveIgnored(Map<String, bool> ignored) async {
@@ -95,62 +108,62 @@ class ProgressRepository {
     final filtered = Map<String, bool>.fromEntries(
       ignored.entries.where((e) => e.value),
     );
-    await prefs.setString(_kIgnored, jsonEncode(filtered));
+    await prefs.setString(_k(_kIgnored), jsonEncode(filtered));
   }
 
   Future<void> saveBookmarks(Set<String> bookmarks) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kBookmarks, bookmarks.toList()..sort());
+    await prefs.setStringList(_k(_kBookmarks), bookmarks.toList()..sort());
   }
 
   Future<void> saveViewed(Set<String> viewed) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kViewed, viewed.toList()..sort());
+    await prefs.setStringList(_k(_kViewed), viewed.toList()..sort());
   }
 
   Future<void> saveRecent(List<String> recentIds) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kRecent, recentIds);
+    await prefs.setStringList(_k(_kRecent), recentIds);
   }
 
   Future<void> saveReadStories(Set<String> readStories) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kReadStories, readStories.toList()..sort());
+    await prefs.setStringList(_k(_kReadStories), readStories.toList()..sort());
   }
 
   Future<void> saveLanguage(String language) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kLanguage, language);
+    await prefs.setString(_k(_kLanguage), language);
   }
 
   Future<void> saveThemeMode(String themeMode) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kTheme, themeMode);
+    await prefs.setString(_k(_kTheme), themeMode);
   }
 
   Future<void> saveSkin(String skin) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kSkin, skin);
+    await prefs.setString(_k(_kSkin), skin);
   }
 
   Future<void> saveLastLightSkin(String skin) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kLastLightSkin, skin);
+    await prefs.setString(_k(_kLastLightSkin), skin);
   }
 
   Future<void> saveLastDarkSkin(String skin) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kLastDarkSkin, skin);
+    await prefs.setString(_k(_kLastDarkSkin), skin);
   }
 
   Future<void> saveFontStyle(String fontStyle) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kFont, fontStyle);
+    await prefs.setString(_k(_kFont), fontStyle);
   }
 
   Future<void> saveDisplayName(String name) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kDisplayName, name.trim());
+    await prefs.setString(_k(_kDisplayName), name.trim());
   }
 
   Future<void> saveOnboardingCompleted(bool done) async {

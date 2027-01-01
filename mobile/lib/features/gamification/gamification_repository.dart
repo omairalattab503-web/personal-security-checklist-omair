@@ -27,6 +27,13 @@ class GamificationSnapshot {
 /// Uses `SharedPreferences` cleanly with strict bounds and safe JSON parsing so
 /// upgrades preserve existing Phase 1 user data without risk of crashes.
 class GamificationRepository {
+  GamificationRepository({String scopePrefix = ''}) : _scopePrefix = scopePrefix;
+
+  String _scopePrefix;
+  String get scopePrefix => _scopePrefix;
+  void setScopePrefix(String prefix) => _scopePrefix = prefix;
+  String _k(String base) => _scopePrefix.isEmpty ? base : '$_scopePrefix$base';
+
   static const int maxStoredTransactions = 200;
 
   static const _kSchemaVersion = 'nx_gamification_schema_v1';
@@ -39,11 +46,11 @@ class GamificationRepository {
 
   Future<GamificationSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
-    final totalXp = prefs.getInt(_kTotalXp) ?? 0;
-    final awardedEvents = (prefs.getStringList(_kAwardedEvents) ?? const []).toSet();
+    final totalXp = prefs.getInt(_k(_kTotalXp)) ?? 0;
+    final awardedEvents = (prefs.getStringList(_k(_kAwardedEvents)) ?? const []).toSet();
 
     final transactions = <XpTransaction>[];
-    final rawTx = prefs.getString(_kTransactions);
+    final rawTx = prefs.getString(_k(_kTransactions));
     if (rawTx != null && rawTx.isNotEmpty) {
       try {
         final decoded = jsonDecode(rawTx);
@@ -61,7 +68,7 @@ class GamificationRepository {
     }
 
     final achievements = <String, UserAchievement>{};
-    final rawAch = prefs.getString(_kAchievements);
+    final rawAch = prefs.getString(_k(_kAchievements));
     if (rawAch != null && rawAch.isNotEmpty) {
       try {
         final decoded = jsonDecode(rawAch);
@@ -81,7 +88,7 @@ class GamificationRepository {
     }
 
     final dailyResults = <String, DailyChallengeResult>{};
-    final rawDaily = prefs.getString(_kDailyResults);
+    final rawDaily = prefs.getString(_k(_kDailyResults));
     if (rawDaily != null && rawDaily.isNotEmpty) {
       try {
         final decoded = jsonDecode(rawDaily);
@@ -106,7 +113,7 @@ class GamificationRepository {
       transactions: transactions,
       achievements: achievements,
       dailyResults: dailyResults,
-      lastLessonId: prefs.getString(_kLastLessonId),
+      lastLessonId: prefs.getString(_k(_kLastLessonId)),
     );
   }
 
@@ -114,29 +121,29 @@ class GamificationRepository {
     final prefs = await SharedPreferences.getInstance();
     final boundedTx = snapshot.transactions.take(maxStoredTransactions).toList();
     await Future.wait([
-      prefs.setInt(_kSchemaVersion, 1),
-      prefs.setInt(_kTotalXp, snapshot.totalXp),
-      prefs.setStringList(_kAwardedEvents, snapshot.awardedEventIds.toList()..sort()),
+      prefs.setInt(_k(_kSchemaVersion), 1),
+      prefs.setInt(_k(_kTotalXp), snapshot.totalXp),
+      prefs.setStringList(_k(_kAwardedEvents), snapshot.awardedEventIds.toList()..sort()),
       prefs.setString(
-        _kTransactions,
+        _k(_kTransactions),
         jsonEncode([for (final t in boundedTx) t.toJson()]),
       ),
       prefs.setString(
-        _kAchievements,
+        _k(_kAchievements),
         jsonEncode({
           for (final e in snapshot.achievements.entries) e.key: e.value.toJson(),
         }),
       ),
       prefs.setString(
-        _kDailyResults,
+        _k(_kDailyResults),
         jsonEncode({
           for (final e in snapshot.dailyResults.entries) e.key: e.value.toJson(),
         }),
       ),
       if (snapshot.lastLessonId != null && snapshot.lastLessonId!.isNotEmpty)
-        prefs.setString(_kLastLessonId, snapshot.lastLessonId!)
+        prefs.setString(_k(_kLastLessonId), snapshot.lastLessonId!)
       else
-        prefs.remove(_kLastLessonId),
+        prefs.remove(_k(_kLastLessonId)),
     ]);
   }
 }

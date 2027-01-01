@@ -36,6 +36,13 @@ class ThreatCacheSnapshot {
 /// Persists non-sensitive Threat Radar cache, bookmarks, read states,
 /// and user-selected personalization/notification preferences locally.
 class ThreatContentCache {
+  ThreatContentCache({String scopePrefix = ''}) : _scopePrefix = scopePrefix;
+
+  String _scopePrefix;
+  String get scopePrefix => _scopePrefix;
+  void setScopePrefix(String prefix) => _scopePrefix = prefix;
+  String _k(String base) => _scopePrefix.isEmpty ? base : '$_scopePrefix$base';
+
   static const _kManifestJson = 'p5_threat_manifest_json';
   static const _kManifestVersion = 'p5_threat_manifest_version';
   static const _kEtag = 'p5_threat_etag';
@@ -76,8 +83,8 @@ class ThreatContentCache {
       etag: prefs.getString(_kEtag),
       lastModified: prefs.getString(_kLastModified),
       lastSyncedAt: syncedRaw == null ? null : DateTime.tryParse(syncedRaw)?.toUtc(),
-      bookmarkedIds: (prefs.getStringList(_kBookmarks) ?? const []).toSet(),
-      readIds: (prefs.getStringList(_kReadIds) ?? const []).toSet(),
+      bookmarkedIds: (prefs.getStringList(_k(_kBookmarks)) ?? const []).toSet(),
+      readIds: (prefs.getStringList(_k(_kReadIds)) ?? const []).toSet(),
       personalization: personalization,
       notificationPrefs: notificationPrefs,
     );
@@ -109,12 +116,12 @@ class ThreatContentCache {
 
   Future<void> saveBookmarks(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kBookmarks, ids.toList()..sort());
+    await prefs.setStringList(_k(_kBookmarks), ids.toList()..sort());
   }
 
   Future<void> saveReadIds(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_kReadIds, ids.toList()..sort());
+    await prefs.setStringList(_k(_kReadIds), ids.toList()..sort());
   }
 
   Future<void> savePersonalization(ThreatPersonalizationPrefs value) async {

@@ -132,6 +132,80 @@ class AppController extends ChangeNotifier {
   bool _autoUpdateEnabled;
   bool _biometricLockEnabled;
 
+  /// Optional callback invoked after Tier 2 learning/bookmark/story mutations.
+  VoidCallback? onLearningChanged;
+
+  Set<String> get readStories => Set.unmodifiable(_readStories);
+  Map<String, bool> get completedMap => Map.unmodifiable(_completed);
+  Map<String, bool> get ignoredMap => Map.unmodifiable(_ignored);
+
+  Future<void> reloadFromScope(String scopePrefix) async {
+    _repository.setScopePrefix(scopePrefix);
+    final snap = await _repository.load();
+    _completed
+      ..clear()
+      ..addAll(snap.completed);
+    _ignored
+      ..clear()
+      ..addAll(snap.ignored);
+    _bookmarks
+      ..clear()
+      ..addAll(snap.bookmarks);
+    _viewedItems
+      ..clear()
+      ..addAll(snap.viewedItems);
+    _readStories
+      ..clear()
+      ..addAll(snap.readStories);
+    _recentItemIds
+      ..clear()
+      ..addAll(snap.recentItemIds);
+    _displayName = snap.displayName;
+    await _themeController.reloadFromScope(scopePrefix);
+    notifyListeners();
+  }
+
+  Future<void> applySyncedLearning({
+    required Iterable<String> completedLessonIds,
+    required Iterable<String> ignoredLessonIds,
+    required Iterable<String> viewedLessonIds,
+    required Iterable<String> bookmarkedIds,
+    required Iterable<String> readStoryIds,
+    String? displayName,
+    String? scopePrefix,
+  }) async {
+    if (scopePrefix != null) _repository.setScopePrefix(scopePrefix);
+    _ignored
+      ..clear()
+      ..addEntries(ignoredLessonIds.map((id) => MapEntry(id, true)));
+    _completed
+      ..clear()
+      ..addEntries(
+        completedLessonIds
+            .where((id) => _ignored[id] != true)
+            .map((id) => MapEntry(id, true)),
+      );
+    _viewedItems
+      ..clear()
+      ..addAll(viewedLessonIds);
+    _bookmarks
+      ..clear()
+      ..addAll(bookmarkedIds);
+    _readStories
+      ..clear()
+      ..addAll(readStoryIds);
+    if (displayName != null) _displayName = displayName;
+    notifyListeners();
+    await Future.wait([
+      _repository.saveCompleted(_completed),
+      _repository.saveIgnored(_ignored),
+      _repository.saveViewed(_viewedItems),
+      _repository.saveBookmarks(_bookmarks),
+      _repository.saveReadStories(_readStories),
+      if (displayName != null) _repository.saveDisplayName(displayName),
+    ]);
+  }
+
   NexaryxBundle get bundle => _bundle;
   List<CyberStory> get stories => _stories;
   ThemeController get themeController => _themeController;
@@ -459,6 +533,7 @@ class AppController extends ChangeNotifier {
     }
     notifyListeners();
     await _repository.saveCompleted(_completed);
+    onLearningChanged?.call();
   }
 
   Future<void> setCompleted(String itemId, bool value) async {
@@ -470,6 +545,7 @@ class AppController extends ChangeNotifier {
     }
     notifyListeners();
     await _repository.saveCompleted(_completed);
+    onLearningChanged?.call();
   }
 
   Future<void> toggleIgnored(String itemId) async {
@@ -484,6 +560,7 @@ class AppController extends ChangeNotifier {
       _repository.saveIgnored(_ignored),
       _repository.saveCompleted(_completed),
     ]);
+    onLearningChanged?.call();
   }
 
   Future<void> toggleItemBookmark(String itemId) async {
@@ -491,6 +568,7 @@ class AppController extends ChangeNotifier {
     if (!_bookmarks.add(key)) _bookmarks.remove(key);
     notifyListeners();
     await _repository.saveBookmarks(_bookmarks);
+    onLearningChanged?.call();
   }
 
   Future<void> toggleArticleBookmark(String slug) async {
@@ -498,9 +576,14 @@ class AppController extends ChangeNotifier {
     if (!_bookmarks.add(key)) _bookmarks.remove(key);
     notifyListeners();
     await _repository.saveBookmarks(_bookmarks);
+    onLearningChanged?.call();
   }
 
-  String exportBackupJson() {
+  String exportBackupJson({
+    Map<String, dynamic>? gamification,
+    Set<String>? threatBookmarks,
+    Set<String>? threatReadIds,
+  }) {
     return BackupCodec.encode(
       BackupPayload(
         completed: _completed,
@@ -513,6 +596,12 @@ class AppController extends ChangeNotifier {
         // Emit exact 20-theme ID as an optional additive field.
         themeId: themeId.name,
         fontStyle: fontStyle.name,
+        displayName: _displayName.isNotEmpty ? _displayName : null,
+        readStories: _readStories,
+        viewedItems: _viewedItems,
+        threatBookmarks: threatBookmarks ?? const {},
+        threatReadIds: threatReadIds ?? const {},
+        gamification: gamification,
       ),
     );
   }
@@ -529,6 +618,15 @@ class AppController extends ChangeNotifier {
     _bookmarks
       ..clear()
       ..addAll(payload.bookmarks);
+    if (payload.readStories.isNotEmpty) {
+      _readStories.addAll(payload.readStories);
+    }
+    if (payload.viewedItems.isNotEmpty) {
+      _viewedItems.addAll(payload.viewedItems);
+    }
+    if (payload.displayName != null && payload.displayName!.isNotEmpty) {
+      _displayName = payload.displayName!;
+    }
 
     final resolvedTheme = CyberelleThemeRegistry.tryParseId(payload.themeId) ??
         CyberelleThemeRegistry.tryParseId(payload.skin) ??
@@ -544,12 +642,17 @@ class AppController extends ChangeNotifier {
       _repository.saveCompleted(_completed),
       _repository.saveIgnored(_ignored),
       _repository.saveBookmarks(_bookmarks),
+      if (payload.readStories.isNotEmpty) _repository.saveReadStories(_readStories),
+      if (payload.viewedItems.isNotEmpty) _repository.saveViewed(_viewedItems),
+      if (payload.displayName != null && payload.displayName!.isNotEmpty)
+        _repository.saveDisplayName(_displayName),
       _themeController.applyImportedAppearance(
         isAr: payload.language != 'en',
         themeId: resolvedTheme,
         fontStyle: resolvedFont,
       ),
     ]);
+    onLearningChanged?.call();
     return true;
   }
 
