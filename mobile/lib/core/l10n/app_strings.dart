@@ -1539,7 +1539,7 @@ class AppStrings {
   String get obChoiceFeminineTitle => t('شابة', 'Feminine');
   String get obChoiceFeminineSubtitle => t(
         'هوية CYBERELLE الأصلية بألوان متدرجة أنيقة',
-        'Classic CYBERELLE artwork & luminous gradients',
+        'Classic CYBERELLE art & soft gradients',
       );
   String get obChoiceManualTitle => t('أختار بنفسي', 'Choose Manually');
   String get obChoiceManualSubtitle => t(

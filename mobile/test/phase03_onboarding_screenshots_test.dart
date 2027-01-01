@@ -8,9 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nexaryx_security/core/assets/cyberelle_assets.dart';
 import 'package:nexaryx_security/core/presentation/visual_presentation_models.dart';
-import 'package:nexaryx_security/core/presentation/visual_presentation_resolver.dart';
 import 'package:nexaryx_security/core/theme/cyberelle_theme_models.dart';
 import 'package:nexaryx_security/core/widgets/animated_ui.dart';
 import 'package:nexaryx_security/data/models/bundle_models.dart';
@@ -75,31 +73,6 @@ Future<void> _loadFont(String family, List<String> files) async {
     }
   }
   await loader.load();
-}
-
-Future<void> _precacheAll(WidgetTester tester, BuildContext context) async {
-  const assets = [
-    CyberelleAssets.youthPortraitHero,
-    CyberelleAssets.youthWideHero,
-    CyberelleAssets.splashMobile,
-    CyberelleAssets.mascotPortrait,
-    CyberelleAssets.onboardingPrivacy,
-    CyberelleAssets.onboardingEmpowerment,
-    CyberelleAssets.learningFundamentals,
-    CyberelleAssets.protectionSmartphoneProtection,
-    CyberelleAssets.protectionIncidentResponse,
-    CyberelleAssets.emptyNoLearningProgress,
-    CyberelleAssets.achievementLearningMilestone,
-    VisualPresentationResolver.commonHeroWideAsset,
-    VisualPresentationResolver.commonIconPortraitAsset,
-  ];
-  await tester.runAsync(() async {
-    for (final path in assets) {
-      try {
-        await precacheImage(AssetImage(path), context);
-      } catch (_) {}
-    }
-  });
 }
 
 Future<void> _capture(
@@ -243,11 +216,23 @@ void main() {
         ),
       ),
     );
-    await _precacheAll(tester, boundaryKey.currentContext!);
+    await tester.pump();
+    final ctx = boundaryKey.currentContext!;
+    final mountedImages =
+        tester.widgetList<Image>(find.byType(Image, skipOffstage: false)).toList();
+    await tester.runAsync(() async {
+      for (final img in mountedImages) {
+        try {
+          await precacheImage(img.image, ctx);
+        } catch (_) {}
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    });
     if (afterPump != null) {
       await afterPump(tester);
     }
-    await tester.pumpAndSettle(const Duration(milliseconds: 120));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
     await _capture(tester, boundaryKey, filename);
   }
 

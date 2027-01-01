@@ -34,32 +34,32 @@ class OnboardingAvatarStep extends StatelessWidget {
           Center(
             child: CyberelleAvatarBadge(
               avatarPresetId: selectedAvatarId,
-              radius: 34,
+              radius: 26,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             strings.obAvatarTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: NexaryxTheme.displayFontOf(context),
-              fontSize: 22,
+              fontSize: 21,
               fontWeight: FontWeight.w800,
               color: p.text,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             strings.obAvatarSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: NexaryxTheme.bodyFontOf(context),
-              fontSize: 13.2,
+              fontSize: 12.6,
               color: p.sub,
-              height: 1.5,
+              height: 1.42,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
           LayoutBuilder(
             builder: (context, constraints) {
@@ -91,7 +91,7 @@ class OnboardingAvatarStep extends StatelessWidget {
                                   : const Duration(milliseconds: 190),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 10,
+                                vertical: 8,
                               ),
                               decoration: BoxDecoration(
                                 color: p.panel,
@@ -111,7 +111,7 @@ class OnboardingAvatarStep extends StatelessWidget {
                                     children: [
                                       CyberelleAvatarBadge(
                                         avatarPresetId: preset.id,
-                                        radius: 26,
+                                        radius: 22,
                                       ),
                                       if (selectedAvatarId == preset.id)
                                         PositionedDirectional(
@@ -137,7 +137,7 @@ class OnboardingAvatarStep extends StatelessWidget {
                                         ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 6),
                                   Text(
                                     preset.label(isAr),
                                     textAlign: TextAlign.center,

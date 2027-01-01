@@ -251,7 +251,7 @@ class YouthWideHeroBanner extends StatelessWidget {
                       left: 14,
                       top: 10,
                       bottom: 10,
-                      width: constraints.maxWidth * 0.54,
+                      width: constraints.maxWidth * 0.51,
                       child: Align(
                         alignment: Alignment.center,
                         child: Directionality(
