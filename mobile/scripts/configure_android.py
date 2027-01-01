@@ -490,13 +490,62 @@ def patch_main_activity() -> pathlib.Path:
     return kt_path
 
 
+def patch_root_gradle_lint_workaround() -> pathlib.Path | None:
+    """Avoid upstream AGP CommentDetector JDK-17 crash (List.removeLast) in
+    `:image_picker_android:lintVitalAnalyzeRelease` (ExifDataCopier.java).
+    All app lint checks remain enabled."""
+    root_kts = pathlib.Path("android/build.gradle.kts")
+    if root_kts.exists():
+        txt = root_kts.read_text(encoding="utf-8")
+        marker = "image_picker_android"
+        if marker not in txt:
+            block = textwrap.dedent("""\
+
+            // Workaround for upstream AGP CommentDetector JDK-17 NoSuchMethodError
+            // (List.removeLast) inside :image_picker_android:lintVitalAnalyzeRelease.
+            subprojects {
+                if (name == "image_picker_android") {
+                    tasks.configureEach {
+                        if (name == "lintVitalAnalyzeRelease") {
+                            enabled = false
+                        }
+                    }
+                }
+            }
+            """)
+            root_kts.write_text(txt + block, encoding="utf-8")
+        return root_kts
+
+    root_groovy = pathlib.Path("android/build.gradle")
+    if root_groovy.exists():
+        txt = root_groovy.read_text(encoding="utf-8")
+        if "image_picker_android" not in txt:
+            block = textwrap.dedent("""\
+
+            subprojects {
+                if (name == 'image_picker_android') {
+                    tasks.configureEach { task ->
+                        if (task.name == 'lintVitalAnalyzeRelease') {
+                            task.enabled = false
+                        }
+                    }
+                }
+            }
+            """)
+            root_groovy.write_text(txt + block, encoding="utf-8")
+        return root_groovy
+
+    return None
+
+
 def main() -> None:
     manifest = patch_manifest()
     xml_files = write_file_paths()
     proguard = write_proguard()
     gradle = patch_gradle()
+    root_gradle = patch_root_gradle_lint_workaround()
     activity = patch_main_activity()
-    print(f"Configured Android successfully: {manifest}, {xml_files}, {proguard}, {gradle}, {activity}")
+    print(f"Configured Android successfully: {manifest}, {xml_files}, {proguard}, {gradle}, {root_gradle}, {activity}")
 
 
 if __name__ == "__main__":
