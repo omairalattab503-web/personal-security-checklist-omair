@@ -68,10 +68,14 @@ void main() {
     expect(find.text('CYBERELLE'), findsOneWidget);
     expect(find.text('نبضك الأمني اليوم'), findsOneWidget);
 
-    // Open Theme Studio and switch to Violet Night dark mode + Tajawal
+    // Open Theme Studio and verify isolated Preview -> explicit Apply + Tajawal
     await tester.tap(find.byTooltip('الطابع والألوان'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الوضع الليلي'));
+    await tester.pumpAndSettle();
+    expect(controller.skin, NexaryxSkin.instaLight);
+    await tester.ensureVisible(find.byKey(const ValueKey('sheet-theme-apply-btn')));
+    await tester.tap(find.byKey(const ValueKey('sheet-theme-apply-btn')));
     await tester.pumpAndSettle();
     expect(controller.skin, NexaryxSkin.instaDark);
     await tester.ensureVisible(find.text('تجوّل'));
