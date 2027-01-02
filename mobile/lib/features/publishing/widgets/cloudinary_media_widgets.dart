@@ -8,6 +8,7 @@ import '../../../core/theme/nexaryx_colors.dart';
 import '../../../core/utils/link_launcher.dart';
 import '../../../core/widgets/design_system.dart';
 import '../cloudinary_media_service.dart';
+import '../publishing_models.dart';
 
 /// Optional test/screenshot scope allowing deterministic local asset providers
 /// in offline CI widget/screenshot tests without touching production code paths.

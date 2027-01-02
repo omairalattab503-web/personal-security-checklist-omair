@@ -156,10 +156,9 @@ PublishedPost _makePost({
 }
 
 class _FakeVideoSession implements CyberelleVideoSession {
-  _FakeVideoSession({this.failInit = false, this.onDispose});
+  _FakeVideoSession({this.failInit = false});
 
   final bool failInit;
-  final VoidCallback? onDispose;
   final List<VoidCallback> _listeners = [];
   bool disposed = false;
   bool _initialized = false;
@@ -194,7 +193,6 @@ class _FakeVideoSession implements CyberelleVideoSession {
   @override
   Future<void> dispose() async {
     disposed = true;
-    onDispose?.call();
   }
 
   @override
@@ -273,7 +271,6 @@ Widget _wrapTest({
   required Widget child,
   bool isAr = true,
   CyberelleThemeId themeId = CyberelleThemeId.instaLight,
-  Size? size,
   double textScale = 1.0,
 }) {
   return CyberelleMediaTestOverrides(
