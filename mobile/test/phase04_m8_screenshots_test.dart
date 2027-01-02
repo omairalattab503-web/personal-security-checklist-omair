@@ -69,59 +69,65 @@ class _ShotInboxGateway implements NotificationInboxGateway {
       items;
 }
 
-Future<void> _loadRealFonts() async {
-  const families = {
-    'Alexandria': [
-      'assets/fonts/Alexandria-Medium.ttf',
-      'assets/fonts/Alexandria-SemiBold.ttf',
-      'assets/fonts/Alexandria-Bold.ttf',
-      'assets/fonts/Alexandria-ExtraBold.ttf',
-    ],
-    'ReadexPro': [
-      'assets/fonts/ReadexPro-Regular.ttf',
-      'assets/fonts/ReadexPro-Medium.ttf',
-      'assets/fonts/ReadexPro-SemiBold.ttf',
-      'assets/fonts/ReadexPro-Bold.ttf',
-    ],
-    'Inter': [
-      'assets/fonts/Inter-Regular.ttf',
-      'assets/fonts/Inter-Medium.ttf',
-      'assets/fonts/Inter-SemiBold.ttf',
-      'assets/fonts/Inter-Bold.ttf',
-      'assets/fonts/Inter-ExtraBold.ttf',
-    ],
-    'JetBrainsMono': ['assets/fonts/JetBrainsMono-Variable.ttf'],
-  };
-  for (final entry in families.entries) {
-    final loader = FontLoader(entry.key);
-    for (final path in entry.value) {
-      if (File(path).existsSync()) {
-        final bytes = await File(path).readAsBytes();
-        loader.addFont(Future.value(ByteData.sublistView(bytes)));
-      }
+Future<void> _loadMaterialIcons() async {
+  final candidates = <String>[];
+  final envRoot = Platform.environment['FLUTTER_ROOT'];
+  if (envRoot != null && envRoot.isNotEmpty) {
+    candidates.add(
+      '$envRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+  }
+  try {
+    final exe = File(Platform.resolvedExecutable);
+    final flutterRoot = exe.parent.parent.parent.parent.parent.path;
+    candidates.add(
+      '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+  } catch (_) {}
+  for (final path in candidates) {
+    final f = File(path);
+    if (f.existsSync()) {
+      final bytes = await f.readAsBytes();
+      final loader = FontLoader('MaterialIcons');
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      await loader.load();
+      return;
     }
-    await loader.load();
   }
 }
 
-Future<void> _captureBoundary(
+Future<void> _loadFont(String family, List<String> files) async {
+  final loader = FontLoader(family);
+  for (final path in files) {
+    final file = File(path);
+    if (file.existsSync()) {
+      final bytes = await file.readAsBytes();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+  }
+  await loader.load();
+}
+
+Future<void> _capture(
   WidgetTester tester,
-  GlobalKey key,
-  String fileName,
+  GlobalKey boundaryKey,
+  String filename,
 ) async {
-  await tester.pump(const Duration(milliseconds: 250));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 260));
+  final boundary =
+      boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2.0));
+  final byteData = await tester.runAsync(
+    () => image!.toByteData(format: ui.ImageByteFormat.png),
+  );
+  final bytes = byteData!.buffer.asUint8List();
   await tester.runAsync(() async {
-    final boundary =
-        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final img = await boundary.toImage(pixelRatio: 2.0);
-    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
-    img.dispose();
-    final dir = Directory(_outDir);
-    if (!dir.existsSync()) dir.createSync(recursive: true);
-    await File('$_outDir/$fileName').writeAsBytes(
-      byteData!.buffer.asUint8List(),
-    );
+    final file = File('$_outDir/$filename');
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(bytes, flush: true);
   });
+  image?.dispose();
 }
 
 void main() {
@@ -132,7 +138,57 @@ void main() {
     return;
   }
 
-  TestWidgetsFlutterBinding.ensureInitialized();
+  late NexaryxBundle bundle;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    bundle = NexaryxBundle.fromJson(
+      jsonDecode(File(ContentRepository.bundleAsset).readAsStringSync())
+          as Map<String, dynamic>,
+    );
+
+    await _loadFont('Alexandria', [
+      'assets/fonts/Alexandria-Medium.ttf',
+      'assets/fonts/Alexandria-SemiBold.ttf',
+      'assets/fonts/Alexandria-Bold.ttf',
+      'assets/fonts/Alexandria-ExtraBold.ttf',
+    ]);
+    await _loadFont('ReadexPro', [
+      'assets/fonts/ReadexPro-Regular.ttf',
+      'assets/fonts/ReadexPro-Medium.ttf',
+      'assets/fonts/ReadexPro-SemiBold.ttf',
+      'assets/fonts/ReadexPro-Bold.ttf',
+    ]);
+    await _loadFont('Cairo', [
+      'assets/fonts/Cairo-Regular.ttf',
+      'assets/fonts/Cairo-SemiBold.ttf',
+      'assets/fonts/Cairo-Bold.ttf',
+      'assets/fonts/Cairo-ExtraBold.ttf',
+    ]);
+    await _loadFont('IBMPlexSansArabic', [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    ]);
+    await _loadFont('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+      'assets/fonts/Tajawal-ExtraBold.ttf',
+    ]);
+    await _loadFont('Inter', [
+      'assets/fonts/Inter-Regular.ttf',
+      'assets/fonts/Inter-Medium.ttf',
+      'assets/fonts/Inter-SemiBold.ttf',
+      'assets/fonts/Inter-Bold.ttf',
+      'assets/fonts/Inter-ExtraBold.ttf',
+    ]);
+    await _loadFont('JetBrainsMono', [
+      'assets/fonts/JetBrainsMono-Variable.ttf',
+    ]);
+    await _loadMaterialIcons();
+  });
 
   final sampleInbox = <PublicNotificationItem>[
     PublicNotificationItem(
@@ -214,11 +270,6 @@ void main() {
   );
 
   testWidgets('capture 8 Phase 04 M8 mobile screenshots', (tester) async {
-    await _loadRealFonts();
-    SharedPreferences.setMockInitialValues({});
-    final raw = File(ContentRepository.bundleAsset).readAsStringSync();
-    final bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-
     Future<void> shoot({
       required String file,
       required CyberelleThemeId themeId,
@@ -227,6 +278,7 @@ void main() {
       required bool pushEnabled,
       required Widget Function(AppController, NotificationController) builder,
     }) async {
+      SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390 * 2, 844 * 2);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -255,9 +307,7 @@ void main() {
       if (pushEnabled && perm.isGranted) {
         await nc.setPushEnabled(true, isAr: isAr);
       }
-      if (sampleInbox.isNotEmpty) {
-        await nc.markAsRead(sampleInbox.last.id);
-      }
+      await nc.markAsRead(sampleInbox.last.id);
 
       final key = GlobalKey();
       await tester.pumpWidget(
@@ -277,7 +327,7 @@ void main() {
           ),
         ),
       );
-      await _captureBoundary(tester, key, file);
+      await _capture(tester, key, file);
       await tester.pumpWidget(const SizedBox.shrink());
       nc.dispose();
     }
