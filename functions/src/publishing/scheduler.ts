@@ -40,7 +40,10 @@ export async function runScheduledPublishingService(
       .doc(`scheduled_publish_${docSnap.id}`);
 
     const outcome = await db.runTransaction(async (tx) => {
-      const fresh = await tx.get(postRef);
+      const [fresh, jobSnap] = await Promise.all([
+        tx.get(postRef),
+        tx.get(jobRef),
+      ]);
       if (!fresh.exists) return null;
       const d = fresh.data() ?? {};
       if (d.status !== 'scheduled') return null;
@@ -57,7 +60,6 @@ export async function runScheduledPublishingService(
         updatedByUid: 'system',
       });
 
-      const jobSnap = await tx.get(jobRef);
       if (jobSnap.exists) {
         tx.update(jobRef, {
           status: 'completed',

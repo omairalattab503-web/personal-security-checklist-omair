@@ -1151,8 +1151,8 @@ export async function transitionPostStatusService(
       patch.publishedAt = FieldValue.serverTimestamp();
     }
     await db.runTransaction(async (tx) => {
-      tx.update(postRef, patch);
       const jobSnap = await tx.get(jobRef);
+      tx.update(postRef, patch);
       if (jobSnap.exists && jobSnap.data()?.status === 'pending') {
         tx.update(jobRef, {
           status: 'cancelled',
