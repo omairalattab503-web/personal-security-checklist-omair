@@ -1,0 +1,88 @@
+name: CYBERELLE Admin Portal
+
+on:
+  push:
+    branches: [master, 'feat/phase04-*']
+    paths:
+      - 'admin-portal/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/admin-portal.yml'
+  pull_request:
+    paths:
+      - 'admin-portal/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/admin-portal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-portal-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Typecheck, Unit Tests, Build & Secret/CSP Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install locked deps, typecheck, test & build
+        working-directory: admin-portal
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Verify bundle contains zero backend secrets, src has zero XSS sinks & Hosting CSP is configured
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const distBad = ['CLOUDINARY_API_SECRET', 'BEGIN PRIVATE KEY', 'ADMIN_PASSWORD', 'service_account'];
+            const srcBad = ['dangerouslySetInnerHTML', 'innerHTML', 'outerHTML', 'document.write', 'new Function'];
+            function walk(dir, patterns, exts, skipDir) {
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, e.name);
+                if (e.isDirectory()) {
+                  if (skipDir && e.name === skipDir) continue;
+                  walk(p, patterns, exts, skipDir);
+                } else if (exts.test(e.name)) {
+                  const content = fs.readFileSync(p, 'utf8');
+                  for (const b of patterns) {
+                    if (content.includes(b)) {
+                      console.error('SECURITY FAIL: found forbidden pattern', b, 'in', p);
+                      process.exit(1);
+                    }
+                  }
+                }
+              }
+            }
+            walk('admin-portal/dist', distBad, /\.(js|css|html)$/);
+            walk('admin-portal/src', srcBad, /\.(ts|tsx|js|jsx)$/, 'test');
+            const fb = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+            const rc = JSON.parse(fs.readFileSync('.firebaserc', 'utf8'));
+            if (fb.hosting?.target !== 'admin') throw new Error('Expected hosting.target=admin');
+            if (!rc.targets?.['cyberelle-security']?.hosting?.admin?.includes('cyberelle-admin')) {
+              throw new Error('Expected cyberelle-admin hosting target');
+            }
+            const headers = fb.hosting.headers?.[0]?.headers ?? [];
+            const keys = headers.map((h) => h.key);
+            for (const req of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Frame-Options', 'X-Content-Type-Options']) {
+              if (!keys.includes(req)) throw new Error('Missing header: ' + req);
+            }
+            console.log('PORTAL_SECURITY_CHECK_OK: zero secrets, zero src XSS sinks, cyberelle-admin target & CSP headers verified.');
+          "

@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "cyberelle-security"
+  },
+  "targets": {
+    "cyberelle-security": {
+      "hosting": {
+        "admin": [
+          "cyberelle-admin"
+        ]
+      }
+    }
   }
 }

@@ -1,0 +1,278 @@
+/* CYBERELLE Admin Portal Design Tokens
+ * Exact approved values ported directly from mobile/lib/core/theme/nexaryx_colors.dart
+ * (instaLight, instaDark, and the immutable 5-stop signature brandGradient).
+ */
+
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/fonts/Alexandria-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/fonts/Alexandria-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/fonts/Alexandria-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/fonts/Alexandria-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBMPlexSansArabic';
+  src: url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic';
+  src: url('/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic';
+  src: url('/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBMPlexSansArabic';
+  src: url('/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/fonts/Tajawal-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/fonts/Tajawal-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrainsMono';
+  src: url('/fonts/JetBrainsMono-Variable.ttf') format('truetype');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  /* Immutable signature 5-stop CYBERELLE brand gradient */
+  --cy-grad-1: #FEDA75;
+  --cy-grad-2: #FA7E1E;
+  --cy-grad-3: #D62976;
+  --cy-grad-4: #962FBF;
+  --cy-grad-5: #4F5BD5;
+  --cy-brand-gradient: linear-gradient(
+    45deg,
+    #FEDA75 0%,
+    #FA7E1E 24%,
+    #D62976 52%,
+    #962FBF 76%,
+    #4F5BD5 100%
+  );
+
+  /* Light (instaLight) tokens */
+  --cy-surface-light: #FFF9FC;
+  --cy-panel-light: #FFFFFF;
+  --cy-elevated-light: #FCF4FA;
+  --cy-text-light: #241A2D;
+  --cy-sub-light: #716179;
+  --cy-line-light: #EFE3F4;
+  --cy-stroke-light: #E8D5F2;
+  --cy-tint-light: #FCE7F3;
+  --cy-track-light: #F2E6F7;
+  --cy-lavender-light: #EDE5FF;
+  --cy-primary-light: #D62976;
+  --cy-primary-bright-light: #FA7E1E;
+  --cy-primary-deep-light: #962FBF;
+  --cy-secondary-light: #4F5BD5;
+  --cy-on-primary-light: #FFFFFF;
+  --cy-essential-light: #0D9668;
+  --cy-optional-light: #D9640A;
+  --cy-advanced-light: #C61F67;
+  --cy-info-light: #4F5BD5;
+  --cy-shadow-light: 0 12px 36px rgba(36, 26, 45, 0.08), 0 2px 8px rgba(150, 47, 191, 0.05);
+
+  /* Dark (instaDark) tokens */
+  --cy-surface-dark: #11091D;
+  --cy-panel-dark: #1C112E;
+  --cy-elevated-dark: #25173D;
+  --cy-text-dark: #FAF6FF;
+  --cy-sub-dark: #B7A7C9;
+  --cy-line-dark: #32214B;
+  --cy-stroke-dark: #462D69;
+  --cy-tint-dark: #2B1942;
+  --cy-track-dark: #2E1E47;
+  --cy-lavender-dark: #25173D;
+  --cy-primary-dark: #F472B6;
+  --cy-primary-bright-dark: #FEDA75;
+  --cy-primary-deep-dark: #962FBF;
+  --cy-secondary-dark: #818CF8;
+  --cy-on-primary-dark: #1D0A29;
+  --cy-essential-dark: #34D399;
+  --cy-optional-dark: #FBBF24;
+  --cy-advanced-dark: #FB7185;
+  --cy-info-dark: #818CF8;
+  --cy-shadow-dark: 0 16px 40px rgba(4, 2, 10, 0.45), 0 2px 10px rgba(214, 41, 118, 0.08);
+
+  /* Defaults (fallback for browsers without light-dark) */
+  --cy-surface: var(--cy-surface-dark);
+  --cy-panel: var(--cy-panel-dark);
+  --cy-elevated: var(--cy-elevated-dark);
+  --cy-text: var(--cy-text-dark);
+  --cy-sub: var(--cy-sub-dark);
+  --cy-line: var(--cy-line-dark);
+  --cy-stroke: var(--cy-stroke-dark);
+  --cy-tint: var(--cy-tint-dark);
+  --cy-track: var(--cy-track-dark);
+  --cy-lavender: var(--cy-lavender-dark);
+  --cy-primary: var(--cy-primary-dark);
+  --cy-primary-bright: var(--cy-primary-bright-dark);
+  --cy-primary-deep: var(--cy-primary-deep-dark);
+  --cy-secondary: var(--cy-secondary-dark);
+  --cy-on-primary: var(--cy-on-primary-dark);
+  --cy-essential: var(--cy-essential-dark);
+  --cy-optional: var(--cy-optional-dark);
+  --cy-advanced: var(--cy-advanced-dark);
+  --cy-info: var(--cy-info-dark);
+  --cy-shadow: var(--cy-shadow-dark);
+  --cy-hero-gradient: linear-gradient(120deg, var(--cy-primary-bright), var(--cy-primary), var(--cy-secondary));
+  --cy-scrollbar-track: var(--cy-surface);
+  --cy-scrollbar-thumb: var(--cy-stroke);
+
+  /* Typography */
+  --cy-font-display: 'Inter', 'Alexandria', system-ui, sans-serif;
+  --cy-font-body: 'Inter', 'IBMPlexSansArabic', system-ui, sans-serif;
+  --cy-font-label: 'Inter', 'Tajawal', system-ui, sans-serif;
+  --cy-font-mono: 'JetBrainsMono', ui-monospace, monospace;
+
+  /* Geometry & Layout */
+  --cy-sidebar-w: 284px;
+  --cy-topbar-h: 68px;
+  --cy-radius-sm: 10px;
+  --cy-radius-md: 16px;
+  --cy-radius-lg: 22px;
+  --cy-radius-xl: 28px;
+  --cy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light dark;
+  accent-color: var(--cy-primary);
+  scrollbar-color: var(--cy-scrollbar-thumb) var(--cy-scrollbar-track);
+}
+
+:root[dir='rtl'] {
+  --cy-font-display: 'Alexandria', 'Inter', system-ui, sans-serif;
+  --cy-font-body: 'IBMPlexSansArabic', 'Inter', system-ui, sans-serif;
+  --cy-font-label: 'Tajawal', 'Inter', system-ui, sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --cy-surface: var(--cy-surface-light);
+  --cy-panel: var(--cy-panel-light);
+  --cy-elevated: var(--cy-elevated-light);
+  --cy-text: var(--cy-text-light);
+  --cy-sub: var(--cy-sub-light);
+  --cy-line: var(--cy-line-light);
+  --cy-stroke: var(--cy-stroke-light);
+  --cy-tint: var(--cy-tint-light);
+  --cy-track: var(--cy-track-light);
+  --cy-lavender: var(--cy-lavender-light);
+  --cy-primary: var(--cy-primary-light);
+  --cy-primary-bright: var(--cy-primary-bright-light);
+  --cy-primary-deep: var(--cy-primary-deep-light);
+  --cy-secondary: var(--cy-secondary-light);
+  --cy-on-primary: var(--cy-on-primary-light);
+  --cy-essential: var(--cy-essential-light);
+  --cy-optional: var(--cy-optional-light);
+  --cy-advanced: var(--cy-advanced-light);
+  --cy-info: var(--cy-info-light);
+  --cy-shadow: var(--cy-shadow-light);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --cy-surface: var(--cy-surface-dark);
+  --cy-panel: var(--cy-panel-dark);
+  --cy-elevated: var(--cy-elevated-dark);
+  --cy-text: var(--cy-text-dark);
+  --cy-sub: var(--cy-sub-dark);
+  --cy-line: var(--cy-line-dark);
+  --cy-stroke: var(--cy-stroke-dark);
+  --cy-tint: var(--cy-tint-dark);
+  --cy-track: var(--cy-track-dark);
+  --cy-lavender: var(--cy-lavender-dark);
+  --cy-primary: var(--cy-primary-dark);
+  --cy-primary-bright: var(--cy-primary-bright-dark);
+  --cy-primary-deep: var(--cy-primary-deep-dark);
+  --cy-secondary: var(--cy-secondary-dark);
+  --cy-on-primary: var(--cy-on-primary-dark);
+  --cy-essential: var(--cy-essential-dark);
+  --cy-optional: var(--cy-optional-dark);
+  --cy-advanced: var(--cy-advanced-dark);
+  --cy-info: var(--cy-info-dark);
+  --cy-shadow: var(--cy-shadow-dark);
+}
+
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--cy-scrollbar-track);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--cy-scrollbar-thumb);
+    border-radius: 999px;
+  }
+}

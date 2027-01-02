@@ -32,6 +32,7 @@
     }
   ],
   "hosting": {
+    "target": "admin",
     "public": "admin-portal/dist",
     "ignore": [
       "firebase.json",
