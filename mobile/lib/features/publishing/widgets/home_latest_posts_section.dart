@@ -70,7 +70,7 @@ class HomeLatestPostsSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              height: (218 * ts).roundToDouble(),
+              height: (264 * ts).roundToDouble(),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: posts.length,
@@ -106,7 +106,7 @@ class HomeLatestPostsSection extends StatelessWidget {
                                     hero1200: post.coverUrls!.hero1200,
                                   ),
                                   semanticLabel: post.coverAlt(isAr),
-                                  aspectRatio: 16 / 7.6,
+                                  aspectRatio: 16 / 7.2,
                                   borderRadius: 0,
                                   maxDecodeWidth: 800,
                                   unavailableLabel: strings.pubMediaUnavailable,
@@ -173,20 +173,21 @@ class HomeLatestPostsSection extends StatelessWidget {
                                       ],
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
-                                      post.title(isAr),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily:
-                                            NexaryxTheme.displayFontOf(context),
-                                        fontSize: 13.2,
-                                        fontWeight: FontWeight.w800,
-                                        color: p.text,
-                                        height: 1.32,
+                                    Expanded(
+                                      child: Text(
+                                        post.title(isAr),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily:
+                                              NexaryxTheme.displayFontOf(context),
+                                          fontSize: 13.2,
+                                          fontWeight: FontWeight.w800,
+                                          color: p.text,
+                                          height: 1.32,
+                                        ),
                                       ),
                                     ),
-                                    const Spacer(),
                                     Text(
                                       strings.readingTimeMin(post.readingTimeMin),
                                       maxLines: 1,
