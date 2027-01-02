@@ -714,7 +714,7 @@ export const ar: PortalStrings = {
       notificationsCardTitle: 'ضوابط الإشعارات',
       notificationsEnabled: 'تفعيل إرسال إشعارات الدفع',
       notificationsEnabledDesc: 'إيقاف جميع الإرسالات فورًا عند الحاجة.',
-      maxPerHourLabel: 'الحد الأقصى للإرسال في الساعة (1–20)',
+      maxPerHourLabel: 'الحد الأقصى للإرسال في الساعة (للمنصة 1–20، الافتراضي 5؛ لكل مسؤول 5)',
       enabledCategoriesLabel: 'فئات الإشعارات المسموح بها',
       mediaCardTitle: 'حدود Cloudinary (الخطة المجانية)',
       maxImageMbLabel: 'أقصى حجم صورة (MB، السقف 10)',

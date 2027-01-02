@@ -712,7 +712,7 @@ export const en = {
       notificationsCardTitle: 'Notification Safeguards',
       notificationsEnabled: 'Enable Push Notification Dispatch',
       notificationsEnabledDesc: 'Pause all topic sends immediately if needed.',
-      maxPerHourLabel: 'Max Dispatches per Hour (1–20)',
+      maxPerHourLabel: 'Max Dispatches per Hour (Platform 1–20, default 5; per-admin max 5)',
       enabledCategoriesLabel: 'Allowed Notification Categories',
       mediaCardTitle: 'Cloudinary Media Caps (Free Plan)',
       maxImageMbLabel: 'Max Image Size (MB, hard cap 10)',
