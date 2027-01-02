@@ -450,4 +450,52 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
+
+  group('Phase 04 M9 — Async Epoch Guard & Tier 1 Publishing Isolation', () {
+    test('discards stale refreshInbox responses after reloadForAccountScope', () async {
+      final gw = _FakePushGateway(
+        status: NotificationPermissionStatus.authorized,
+      );
+      final staleInbox = _CompleterInboxGateway();
+      final nc = NotificationController(
+        messagingGateway: gw,
+        inboxGateway: staleInbox,
+        initialScopePrefix: 'acct_a_',
+      );
+      addTearDown(gw.dispose);
+      addTearDown(nc.dispose);
+      await nc.init(isAr: true, fetchRemote: false);
+
+      final inflight = nc.refreshInbox();
+      await nc.reloadForAccountScope('acct_b_', isAr: false);
+      staleInbox.completer.complete([
+        PublicNotificationItem(
+          id: 'stale-acct-a',
+          type: 'announcement',
+          titleAr: 'قديم',
+          titleEn: 'Stale',
+          bodyAr: 'يجب تجاهله',
+          bodyEn: 'Must be discarded',
+          publishedAt: DateTime.utc(2027, 1, 2),
+        ),
+      ]);
+      await inflight;
+
+      expect(nc.inboxItems, isEmpty);
+    });
+  });
+}
+
+class _CompleterInboxGateway implements NotificationInboxGateway {
+  final Completer<List<PublicNotificationItem>> completer =
+      Completer<List<PublicNotificationItem>>();
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<List<PublicNotificationItem>> fetchPublicNotifications({
+    int limit = 30,
+  }) =>
+      completer.future;
 }

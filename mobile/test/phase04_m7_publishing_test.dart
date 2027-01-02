@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -906,4 +907,91 @@ void main() {
       expect(builds, initialBuilds);
     });
   });
+
+  group('Phase 04 M9 — /public_posts Query Boundary & Stale-Response Guards', () {
+    test('FirestorePublishingRepository strictly queries public_posts, never raw posts', () {
+      final src = File('lib/features/publishing/publishing_repository.dart')
+          .readAsStringSync();
+      expect(src.contains(".collection('public_posts')"), isTrue);
+      expect(src.contains(".collection('posts')"), isFalse);
+    });
+
+    test('DynamicPostsController discards out-of-order stale refresh responses', () async {
+      final gw = _ControlledPublishingGateway();
+      final ctrl = DynamicPostsController(gateway: gw);
+      addTearDown(ctrl.dispose);
+
+      // Start first slow refresh (unfiltered)
+      final first = ctrl.refresh();
+      // Start newer filter refresh that resolves immediately
+      gw.nextPage = PostsPageResult(
+        posts: [_makePost(id: 'fresh-filtered')],
+        hasMore: false,
+      );
+      final second = ctrl.applyFilters(categoryId: 'security-alerts');
+      await second;
+      expect(ctrl.allLoadedPosts.map((p) => p.id), ['fresh-filtered']);
+
+      // Now complete the older stale refresh — MUST be ignored!
+      gw.releaseFirst([_makePost(id: 'stale-old')]);
+      await first;
+      expect(ctrl.allLoadedPosts.map((p) => p.id), ['fresh-filtered']);
+    });
+  });
+}
+
+class _ControlledPublishingGateway implements PublishingGateway {
+  final List<Completer<PostsPageResult>> _pending = [];
+  PostsPageResult nextPage = const PostsPageResult(posts: [], hasMore: false);
+  bool _holdNext = true;
+
+  void releaseFirst(List<PublishedPost> posts) {
+    if (_pending.isNotEmpty && !_pending.first.isCompleted) {
+      _pending.first.complete(PostsPageResult(posts: posts, hasMore: false));
+    }
+  }
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<PublicPlatformSettings> fetchPublicSettings() async =>
+      const PublicPlatformSettings();
+
+  @override
+  Future<List<PublishingCategory>> fetchActiveCategories() async => const [];
+
+  @override
+  Future<List<PublishingTag>> fetchActiveTags() async => const [];
+
+  @override
+  Future<PostsPageResult> fetchPublishedPosts({
+    int limit = 15,
+    Object? cursor,
+    String? categoryId,
+    String? tagId,
+    PublishedContentType? contentType,
+    bool featuredOnly = false,
+  }) {
+    if (_holdNext && !featuredOnly) {
+      _holdNext = false;
+      final c = Completer<PostsPageResult>();
+      _pending.add(c);
+      return c.future;
+    }
+    return Future.value(featuredOnly ? const PostsPageResult(posts: [], hasMore: false) : nextPage);
+  }
+
+  @override
+  Future<PublishedPost?> fetchPostBySlug(String slug) async => null;
+
+  @override
+  Future<PublishedPost?> fetchPostById(String postId) async => null;
+
+  @override
+  Future<List<PublishedPost>> fetchRelatedPosts(
+    PublishedPost post, {
+    int limit = 4,
+  }) async =>
+      const [];
 }

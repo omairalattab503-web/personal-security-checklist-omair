@@ -37,6 +37,7 @@ class NotificationController extends ChangeNotifier {
   String _scopePrefix;
   bool _lastIsAr = true;
   bool _initialized = false;
+  int _scopeEpoch = 0;
   bool _disposed = false;
 
   NotificationPreferences _preferences = const NotificationPreferences();
@@ -192,6 +193,7 @@ class NotificationController extends ChangeNotifier {
     String nextScopePrefix, {
     required bool isAr,
   }) async {
+    _scopeEpoch++;
     // Unsubscribe previous scope's active topics so another user's prefs never leak.
     await _unsubscribeAll(NotificationPreferences.allKnownTopics);
     _activeTopics = <String>{};
@@ -282,6 +284,7 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> refreshInbox() async {
+    final epoch = _scopeEpoch;
     if (!_inbox.isAvailable) {
       _inboxStatus = _inboxItems.isNotEmpty
           ? NotificationInboxStatus.ready
@@ -295,11 +298,13 @@ class NotificationController extends ChangeNotifier {
     }
     try {
       final fetched = await _inbox.fetchPublicNotifications(limit: 30);
+      if (epoch != _scopeEpoch || _disposed) return;
       _inboxItems = fetched;
       _inboxStatus = NotificationInboxStatus.ready;
       await _store.saveCachedInbox(_scopePrefix, fetched);
       _notify();
     } catch (_) {
+      if (epoch != _scopeEpoch || _disposed) return;
       _inboxStatus = _inboxItems.isNotEmpty
           ? NotificationInboxStatus.offline
           : NotificationInboxStatus.error;
@@ -326,6 +331,7 @@ class NotificationController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _scopeEpoch++;
     _disposed = true;
     _fgSub?.cancel();
     _openSub?.cancel();

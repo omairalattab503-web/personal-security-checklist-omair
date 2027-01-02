@@ -38,12 +38,34 @@ class NotificationInboxScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(s.m8NotifInboxTitle),
+            titleSpacing: 10,
+            title: Text(
+              s.m8NotifInboxTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             actions: [
               if (nc.unreadCount > 0)
-                TextButton(
-                  onPressed: nc.markAllAsRead,
-                  child: Text(s.m8InboxMarkAllRead),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: nc.markAllAsRead,
+                    child: Text(
+                      s.m8InboxMarkAllRead,
+                      maxLines: 1,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ),
             ],
           ),

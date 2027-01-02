@@ -1243,35 +1243,46 @@ class _HomeScreenState extends State<HomeScreen> {
               // Categories Heading
               Row(
                 children: [
-                  Flexible(
-                    child: Text(
-                      s.sectionsHeading,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            s.sectionsHeading,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: p.tint,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: p.stroke),
+                          ),
+                          child: Text(
+                            '${c.bundle.sections.length}',
+                            style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: p.tint,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: p.stroke),
-                    ),
-                    child: Text(
-                      '${c.bundle.sections.length}',
-                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12),
-                    ),
-                  ),
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                     onPressed: widget.onOpenChecklistsTab,
                     child: Text(
                       s.fullChecklist,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: TextStyle(color: p.gold, fontWeight: FontWeight.w700, fontSize: 12.5),
                     ),
                   ),
                 ],

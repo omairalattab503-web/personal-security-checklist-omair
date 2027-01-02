@@ -424,7 +424,7 @@ class PostVideoDelivery {
       };
 }
 
-/// Publicly published CYBERELLE post read from `/posts/{postId}`.
+/// Publicly published CYBERELLE post read from `/public_posts/{postId}`.
 ///
 /// Internal editorial/admin fields (`lastReviewNote`, `authorUid`,
 /// `updatedByUid`, `scheduledAt`, `notificationSentAt`, `currentVersion`)

@@ -63,6 +63,7 @@ class DynamicPostsController extends ChangeNotifier {
   // Account sync state for post bookmarks
   String? _activeUid;
   bool _syncEnabled = false;
+  int _fetchEpoch = 0;
   bool _disposed = false;
 
   PublishingGateway get gateway => _gateway;
@@ -190,6 +191,7 @@ class DynamicPostsController extends ChangeNotifier {
       return;
     }
 
+    final epoch = ++_fetchEpoch;
     _status = _posts.isEmpty ? PostsLoadStatus.loading : _status;
     _lastError = null;
     _notify();
@@ -207,6 +209,7 @@ class DynamicPostsController extends ChangeNotifier {
         ),
         _gateway.fetchPublishedPosts(limit: 5, featuredOnly: true),
       ]);
+      if (epoch != _fetchEpoch || _disposed) return;
 
       final settings = results[0] as PublicPlatformSettings;
       final cats = results[1] as List<PublishingCategory>;
@@ -240,6 +243,7 @@ class DynamicPostsController extends ChangeNotifier {
       }
       _notify();
     } on PublishingException catch (e) {
+      if (epoch != _fetchEpoch || _disposed) return;
       _lastError = e.failure;
       if (_posts.isNotEmpty) {
         _isOfflineFallback = true;
@@ -253,6 +257,7 @@ class DynamicPostsController extends ChangeNotifier {
       }
       _notify();
     } catch (_) {
+      if (epoch != _fetchEpoch || _disposed) return;
       _lastError = PublishingFailure.unknown;
       _status = _posts.isNotEmpty ? PostsLoadStatus.ready : PostsLoadStatus.error;
       _isOfflineFallback = _posts.isNotEmpty;
@@ -268,6 +273,7 @@ class DynamicPostsController extends ChangeNotifier {
         _status == PostsLoadStatus.loading) {
       return;
     }
+    final epoch = _fetchEpoch;
     _status = PostsLoadStatus.loadingMore;
     _notify();
     try {
@@ -278,6 +284,7 @@ class DynamicPostsController extends ChangeNotifier {
         tagId: _selectedTagId,
         contentType: _selectedContentType,
       );
+      if (epoch != _fetchEpoch || _disposed) return;
       final seen = _posts.map((p) => p.id).toSet();
       final merged = <PublishedPost>[
         ..._posts,
@@ -292,10 +299,12 @@ class DynamicPostsController extends ChangeNotifier {
       _status = PostsLoadStatus.ready;
       _notify();
     } on PublishingException catch (e) {
+      if (epoch != _fetchEpoch || _disposed) return;
       _lastError = e.failure;
       _status = PostsLoadStatus.ready;
       _notify();
     } catch (_) {
+      if (epoch != _fetchEpoch || _disposed) return;
       _lastError = PublishingFailure.unknown;
       _status = PostsLoadStatus.ready;
       _notify();
@@ -346,6 +355,7 @@ class DynamicPostsController extends ChangeNotifier {
       _savedOnly = savedOnly;
     }
 
+    _fetchEpoch++;
     _cursor = null;
     _hasMore = false;
     _notify();
@@ -356,6 +366,7 @@ class DynamicPostsController extends ChangeNotifier {
   }
 
   Future<void> resetFilters() async {
+    _fetchEpoch++;
     _searchTimer?.cancel();
     _searchQuery = '';
     _selectedCategoryId = null;
@@ -395,6 +406,7 @@ class DynamicPostsController extends ChangeNotifier {
     String? uid,
     bool syncEnabled = false,
   }) async {
+    _fetchEpoch++;
     _privateMediaGateway.clearMemoryCache();
     _activeUid = uid;
     _syncEnabled = uid != null && syncEnabled;
@@ -453,6 +465,7 @@ class DynamicPostsController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _fetchEpoch++;
     _disposed = true;
     _searchTimer?.cancel();
     super.dispose();

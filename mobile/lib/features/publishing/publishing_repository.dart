@@ -6,12 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cloudinary_media_service.dart';
 import 'publishing_models.dart';
 
-/// Read-only gateway over CYBERELLE's public M5 Firestore collections.
+/// Read-only gateway over CYBERELLE's public `/public_posts` Firestore projection.
 ///
 /// Security boundary:
-/// - **Zero writes** to `/posts`, `/categories`, `/tags`, or `/platform_settings`.
-/// - Every `/posts` query strictly includes `status == 'published'` and
+/// - **Zero writes** to `/public_posts`, `/posts`, `/categories`, `/tags`, or `/platform_settings`.
+/// - Every `/public_posts` query strictly includes `status == 'published'` and
 ///   `visibility == 'public'`, matching `firestore.rules`.
+/// - Raw editorial `/posts` is strictly staff-only and never queried by mobile.
 /// - Every `/categories` and `/tags` query strictly filters `active == true`.
 abstract class PublishingGateway {
   bool get isAvailable;
@@ -67,7 +68,7 @@ class FirestorePublishingRepository implements PublishingGateway {
 
   Query<Map<String, dynamic>> _basePublicPostsQuery() {
     return _db
-        .collection('posts')
+        .collection('public_posts')
         .where('status', isEqualTo: 'published')
         .where('visibility', isEqualTo: 'public');
   }
@@ -201,7 +202,7 @@ class FirestorePublishingRepository implements PublishingGateway {
     final clean = sanitizeRemoteText(postId, maxLength: 128);
     if (clean.isEmpty) return null;
     try {
-      final snap = await _db.collection('posts').doc(clean).get();
+      final snap = await _db.collection('public_posts').doc(clean).get();
       if (!snap.exists || snap.data() == null) return null;
       return PublishedPost.tryFromMap(snap.id, snap.data()!);
     } on FirebaseException catch (e) {
