@@ -382,6 +382,24 @@ void main() {
       await afterPump(tester);
       await tester.pumpAndSettle();
     }
+    // Wait briefly for newly scrolled-in bundled assets to decode in headless CI.
+    final ctx = boundaryKey.currentContext;
+    if (ctx != null) {
+      await tester.runAsync(() async {
+        for (final path in [
+          'assets/images/cyberelle/cyberelle_hero_wide.webp',
+          'assets/images/cyberelle/cyberelle_celebration.webp',
+          'assets/images/cyberelle/cyberelle_icon_portrait.webp',
+          if (stories.isNotEmpty) stories.first.imageAsset,
+        ]) {
+          if (path.isNotEmpty) {
+            await precacheImage(AssetImage(path), ctx);
+          }
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+      });
+    }
+    await tester.pumpAndSettle();
     await _capture(tester, boundaryKey, filename);
   }
 

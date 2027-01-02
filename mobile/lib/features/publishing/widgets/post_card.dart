@@ -195,18 +195,18 @@ class PublishedPostCard extends StatelessWidget {
                           color: Colors.black.withValues(alpha: 0.68),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.play_circle_outline_rounded,
                               color: Colors.white,
                               size: 14,
                             ),
-                            SizedBox(width: 3),
+                            const SizedBox(width: 3),
                             Text(
-                              'Video',
-                              style: TextStyle(
+                              strings.pubVideoBadge,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,

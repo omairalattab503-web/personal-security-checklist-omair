@@ -123,7 +123,7 @@ class _PostsFeedScreenState extends State<PostsFeedScreen> {
                   c.status == PostsLoadStatus.offline) ...[
                 _InfoBanner(
                   icon: Icons.wifi_off_rounded,
-                  text: s.pubOfflineBanner,
+                  text: posts.isEmpty ? s.pubOfflineEmptyBanner : s.pubOfflineBanner,
                   color: p.optional,
                   actionLabel: s.pubRetry,
                   onAction: c.refresh,

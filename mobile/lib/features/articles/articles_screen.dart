@@ -100,33 +100,37 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              ChoiceChip(
-                label: Text('${s.filterAll} (${c.bundle.articles.length + dynamicArticles.length})'),
-                selected: _filter == _ArticlesFilter.all,
-                onSelected: (_) => setState(() => _filter = _ArticlesFilter.all),
-              ),
-              if (showDynamicSection) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
                 ChoiceChip(
-                  label: Text('${s.pubFilterPublished} (${dynamicArticles.length})'),
-                  selected: _filter == _ArticlesFilter.published,
-                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.published),
+                  label: Text('${s.filterAll} (${c.bundle.articles.length + dynamicArticles.length})'),
+                  selected: _filter == _ArticlesFilter.all,
+                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.all),
                 ),
+                if (showDynamicSection) ...[
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: Text('${s.pubFilterPublished} (${dynamicArticles.length})'),
+                    selected: _filter == _ArticlesFilter.published,
+                    onSelected: (_) => setState(() => _filter = _ArticlesFilter.published),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: Text('${s.pubFilterOfflineGuides} (${c.bundle.articles.length})'),
+                    selected: _filter == _ArticlesFilter.offline,
+                    onSelected: (_) => setState(() => _filter = _ArticlesFilter.offline),
+                  ),
+                ],
+                const SizedBox(width: 8),
                 ChoiceChip(
-                  label: Text('${s.pubFilterOfflineGuides} (${c.bundle.articles.length})'),
-                  selected: _filter == _ArticlesFilter.offline,
-                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.offline),
+                  label: Text('${s.savedOnly} ($totalSavedCount)'),
+                  selected: _filter == _ArticlesFilter.saved,
+                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.saved),
                 ),
               ],
-              ChoiceChip(
-                label: Text('${s.savedOnly} ($totalSavedCount)'),
-                selected: _filter == _ArticlesFilter.saved,
-                onSelected: (_) => setState(() => _filter = _ArticlesFilter.saved),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 14),
           if (visibleDynamic.isEmpty && localGuides.isEmpty)

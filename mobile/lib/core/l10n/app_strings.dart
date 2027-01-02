@@ -1706,6 +1706,11 @@ class AppStrings {
         'أنت غير متصل بالإنترنت — تُعرض آخر نسخة محفوظة محلياً.',
         'You are offline — showing your last saved local copy.',
       );
+  String get pubOfflineEmptyBanner => t(
+        'أنت غير متصل بالإنترنت — اتصل لتحميل التحديثات الجديدة. تبقى الدروس والأدلة المحلية متاحة دائماً.',
+        'You are offline — connect to load new updates. Built-in lessons and guides remain available.',
+      );
+  String get pubVideoBadge => t('فيديو', 'Video');
   String get pubErrorGeneric => t(
         'تعذر تحميل المنشورات الآن. حاول مرة أخرى.',
         'Could not load published content right now. Please retry.',

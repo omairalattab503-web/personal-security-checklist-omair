@@ -70,7 +70,7 @@ class HomeLatestPostsSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              height: (264 * ts).roundToDouble(),
+              height: (248 * ts).roundToDouble(),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: posts.length,
