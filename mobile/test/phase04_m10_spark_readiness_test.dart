@@ -15,6 +15,7 @@ import 'package:nexaryx_security/features/publishing/publishing_models.dart';
 import 'package:nexaryx_security/features/publishing/publishing_repository.dart';
 import 'package:nexaryx_security/features/publishing/widgets/home_latest_posts_section.dart';
 import 'package:nexaryx_security/features/publishing/widgets/post_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 PublishedPost _textOnlyPost({
   String id = 'text-1',
@@ -102,6 +103,10 @@ Widget _wrap({
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('Phase 04 M10-A — Centralized Service Capability Registry', () {
     test('evaluates all 5 ServiceAvailability states honestly without hardcoding Spark', () {
       // 1. Offline / unconfigured state
@@ -273,7 +278,7 @@ void main() {
 
   group('Phase 04 M10-A — Static Release Hardening Guards', () {
     test('zero raw print() calls and zero backend secrets exist in lib/', () {
-      final printRe = RegExp(r'(?<!debug)print\s*\(');
+      final printRe = RegExp(r'\bprint\s*\(');
       final violations = <String>[];
       for (final entity in Directory('lib').listSync(recursive: true)) {
         if (entity is File && entity.path.endsWith('.dart')) {
