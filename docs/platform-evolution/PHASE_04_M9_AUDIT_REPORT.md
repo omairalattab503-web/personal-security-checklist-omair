@@ -85,7 +85,24 @@
 
 ---
 
-## 4. Non-Negotiable Preservation Checklist
+## 4. M9 Remediation Status Summary
+
+| Finding | Severity | Status | Evidence |
+| --- | :---: | :---: | --- |
+| **M9-AUD-01 (Finding A)** | High | **RESOLVED** | Atomic dual-scope rolling 60m buckets at `/notification_rate_limits/{platform\|admin_<uid>}` inside `db.runTransaction` + transactional retry claim + reconciled M1/M8 constants (`5` default platform, `20` hard cap, `5` per-admin). Proven in `m9_security_integration.emulator.test.ts` (4-admin concurrent race, rolling window, replay, retry race). |
+| **M9-AUD-02 (Finding B)** | High | **RESOLVED** | Dedicated `/public_posts/{postId}` projection synced atomically across `posts.ts` and `scheduler.ts`; raw `/posts/{postId}` locked strictly to `isEditorialStaff()`; `publishedAt is timestamp && publishedAt <= request.time` enforced on `/public_posts` `get`; 5 composite indexes added; mobile queries `public_posts`. Proven in `firestore.rules.test.mjs` (`18/18` PASS) + `m9_security_integration.emulator.test.ts`. |
+| **M9-AUD-03** | Medium | **RESOLVED** | `notifications/service.ts` retry jobs unified to `jobType: 'notification_dispatch'`, `targetId`, `runAt`, `maxAttempts: 5`. |
+| **M9-AUD-04** | Medium | **RESOLVED** | Added `_fetchEpoch` / `_scopeEpoch` cancellation guards in `DynamicPostsController` and `NotificationController` + regression tests. |
+| **M9-AUD-05** | Medium | **RESOLVED** | Route-level `React.lazy` + `Suspense` in `admin-portal/src/App.tsx` and split `firebase-core` / `firebase-firestore` chunks; `index-*.js` dropped `474.64 kB -> 314.80 kB` (**−33.7%**) with zero Vite `>500 kB` warnings. |
+| **M9-AUD-06** | Low | **RESOLVED** | `role.assign` added to `'warning'` severity in `functions/src/audit/query.ts` (verified in unit tests and `06-activity-logs-desktop-en.png`). |
+| **M9-AUD-07** | Low | **RESOLVED** | Deleted unused `admin-portal/src/features/placeholders/MilestonePlaceholderPage.tsx`; updated `healthCheck` phase to `'04-m9'`. |
+| **M9-AUD-08** | Low | **RESOLVED (CI-verifying)** | Tightened `NotificationInboxScreen` AppBar/TextButton and `HomeScreen` categories row for `390px` AR; also fixed Admin Portal `390px` grid overflow (`minmax(0, 1fr)` -> `{ inner: 390, scroll: 390 }`). |
+| **M9-AUD-09** | Low | **RESOLVED** | Added explicit `allow read, write: if false;` match blocks for `/notification_idempotency/{keyHash}` and `/notification_rate_limits/{bucketId}`. |
+| **M9-AUD-10** *(discovered in M9-C)* | Low | **RESOLVED** | `postTransitionSchema.scheduledAtIso` changed from `z.string().datetime()` to `z.string().datetime({ offset: true })` so ISO-8601 timestamps with timezone offsets (e.g. `+03:00`) validate and normalize cleanly to UTC. |
+
+---
+
+## 5. Non-Negotiable Preservation Checklist
 - **CYBERELLE Brand & Assets:** Unchanged (name, logo, icon, mascot, approved gradients, fonts, onboarding, 20 themes).
 - **Tier 1 Privacy Isolation:** BASIRAH AI conversations, Gemini API keys, Cyber SOS notes, trusted contacts, and encryption keys remain strictly device-only with zero publishing/notification imports.
 - **Billing & Production:** `cyberelle-security` remains on **Spark (Free)**; zero production rules, functions, indexes, Hosting, secrets, or FCM broadcasts executed.
