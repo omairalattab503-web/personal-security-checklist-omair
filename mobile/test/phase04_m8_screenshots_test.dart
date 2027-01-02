@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:nexaryx_security/core/theme/cyberelle_theme_models.dart';
 import 'package:nexaryx_security/core/theme/theme_controller.dart';
+import 'package:nexaryx_security/data/models/bundle_models.dart';
 import 'package:nexaryx_security/data/repositories/content_repository.dart';
 import 'package:nexaryx_security/data/repositories/progress_repository.dart';
 import 'package:nexaryx_security/features/notifications/notification_controller.dart';
@@ -214,7 +216,8 @@ void main() {
   testWidgets('capture 8 Phase 04 M8 mobile screenshots', (tester) async {
     await _loadRealFonts();
     SharedPreferences.setMockInitialValues({});
-    final bundle = await ContentRepository().loadBundle();
+    final raw = File(ContentRepository.bundleAsset).readAsStringSync();
+    final bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
 
     Future<void> shoot({
       required String file,
@@ -275,6 +278,7 @@ void main() {
         ),
       );
       await _captureBoundary(tester, key, file);
+      await tester.pumpWidget(const SizedBox.shrink());
       nc.dispose();
     }
 

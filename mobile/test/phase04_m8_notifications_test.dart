@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nexaryx_security/app.dart';
 import 'package:nexaryx_security/core/theme/cyberelle_theme_models.dart';
 import 'package:nexaryx_security/core/theme/theme_controller.dart';
+import 'package:nexaryx_security/data/models/bundle_models.dart';
 import 'package:nexaryx_security/data/repositories/content_repository.dart';
 import 'package:nexaryx_security/data/repositories/progress_repository.dart';
 import 'package:nexaryx_security/features/biometric/app_security_gate.dart';
@@ -96,6 +98,12 @@ class _FakeInboxGateway implements NotificationInboxGateway {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late final NexaryxBundle bundle;
+
+  setUpAll(() {
+    final raw = File(ContentRepository.bundleAsset).readAsStringSync();
+    bundle = NexaryxBundle.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -284,7 +292,6 @@ void main() {
     });
 
     testWidgets('notification state mutations cause zero MaterialApp rebuilds', (tester) async {
-      final bundle = await ContentRepository().loadBundle();
       final themeCtrl = ThemeController(
         initialThemeId: CyberelleThemeId.instaDark,
         initialIsAr: true,
@@ -303,12 +310,15 @@ void main() {
         ),
         themeController: themeCtrl,
       );
+      final gw = _FakePushGateway(
+        status: NotificationPermissionStatus.authorized,
+      );
       final nc = NotificationController(
-        messagingGateway: _FakePushGateway(
-          status: NotificationPermissionStatus.authorized,
-        ),
+        messagingGateway: gw,
         inboxGateway: _FakeInboxGateway(),
       );
+      addTearDown(gw.dispose);
+      addTearDown(nc.dispose);
       await nc.init(isAr: true, fetchRemote: false);
 
       var builds = 0;
@@ -339,16 +349,19 @@ void main() {
       expect(builds, baseline);
       expect(find.text('Alert'), findsOneWidget);
 
-      nc.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('keeps notification deep link queued while Cyber Guardian lock is active', (tester) async {
+      final gw = _FakePushGateway(
+        status: NotificationPermissionStatus.authorized,
+      );
       final nc = NotificationController(
-        messagingGateway: _FakePushGateway(
-          status: NotificationPermissionStatus.authorized,
-        ),
+        messagingGateway: gw,
         inboxGateway: _FakeInboxGateway(),
       );
+      addTearDown(gw.dispose);
+      addTearDown(nc.dispose);
       await nc.init(isAr: false, fetchRemote: false);
 
       nc.handleIncomingEvent(
@@ -389,11 +402,10 @@ void main() {
       // Pending route MUST remain unconsumed while locked
       expect(nc.pendingRoute?.postId, 'p1');
 
-      nc.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('NotificationSettingsScreen renders denied hint without crashing', (tester) async {
-      final bundle = await ContentRepository().loadBundle();
       final themeCtrl = ThemeController(
         initialThemeId: CyberelleThemeId.instaDark,
         initialIsAr: false,
@@ -412,12 +424,15 @@ void main() {
         ),
         themeController: themeCtrl,
       );
+      final gw = _FakePushGateway(
+        status: NotificationPermissionStatus.denied,
+      );
       final nc = NotificationController(
-        messagingGateway: _FakePushGateway(
-          status: NotificationPermissionStatus.denied,
-        ),
+        messagingGateway: gw,
         inboxGateway: _FakeInboxGateway(),
       );
+      addTearDown(gw.dispose);
+      addTearDown(nc.dispose);
       await nc.init(isAr: false, fetchRemote: false);
 
       await tester.pumpWidget(
@@ -432,7 +447,7 @@ void main() {
       await tester.pump();
       expect(find.text('Permission Denied'), findsOneWidget);
 
-      nc.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 }
