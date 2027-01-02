@@ -444,10 +444,11 @@ void main() {
         onOpenPostsFeed: () {},
       ),
       afterPump: (t) async {
-        final target = find.text('أحدث المنشورات');
-        if (target.evaluate().isNotEmpty) {
-          await t.ensureVisible(target);
-        }
+        await t.scrollUntilVisible(
+          find.text('أحدث المنشورات'),
+          320,
+          scrollable: find.byType(Scrollable).first,
+        );
       },
     );
 
@@ -545,6 +546,13 @@ void main() {
           embedded: true,
         ),
       ),
+      afterPump: (t) async {
+        await t.scrollUntilVisible(
+          find.text('قصص منشورة جديدة'),
+          260,
+          scrollable: find.byType(Scrollable).first,
+        );
+      },
     );
 
     // 8. Empty / offline state (EN, instaDark)

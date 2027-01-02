@@ -788,7 +788,17 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('مقال توعوي demo-1'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('مقال توعوي demo-1'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('لماذا يهمّك الأمان الرقمي؟'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('لماذا يهمّك الأمان الرقمي؟'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -807,6 +817,11 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('مقال توعوي dyn-story-1'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('مقال توعوي dyn-story-1'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -824,6 +839,11 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('أحدث المنشورات'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('أحدث المنشورات'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
