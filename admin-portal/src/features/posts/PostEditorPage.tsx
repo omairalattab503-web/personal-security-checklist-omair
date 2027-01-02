@@ -978,6 +978,58 @@ export function PostEditorPage() {
             </div>
 
             <div className="cy-field">
+              <span className="cy-label">{strings.mediaLib.galleryHeading}</span>
+              {galleryMediaIds.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                  {galleryMediaIds.map((gid) => (
+                    <span
+                      key={gid}
+                      className="cy-tag-toggle selected"
+                      style={{ cursor: 'default' }}
+                    >
+                      <span className="cy-mono" style={{ fontSize: '0.72rem' }}>{gid}</span>
+                      {canEditFields && (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${gid}`}
+                          style={{
+                            border: 0,
+                            background: 'transparent',
+                            color: 'inherit',
+                            cursor: 'pointer',
+                            padding: 0,
+                            fontWeight: 800,
+                          }}
+                          onClick={() =>
+                            setGalleryMediaIds((prev) => prev.filter((id) => id !== gid))
+                          }
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={!canEditFields || galleryMediaIds.length >= 10}
+                className="cy-btn cy-btn-secondary"
+                style={{ minBlockSize: '36px', fontSize: '0.8rem' }}
+                onClick={() =>
+                  void openMediaPicker('image', (m) => {
+                    setGalleryMediaIds((prev) =>
+                      prev.includes(m.id) || prev.length >= 10 ? prev : [...prev, m.id],
+                    );
+                  })
+                }
+              >
+                <ImageIcon size={14} aria-hidden="true" />
+                <span>{strings.mediaLib.openGalleryPicker}</span>
+              </button>
+            </div>
+
+            <div className="cy-field">
               <span className="cy-label">{strings.cms.fields.videoMedia}</span>
               <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                 <button

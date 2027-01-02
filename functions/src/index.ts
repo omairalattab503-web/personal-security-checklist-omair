@@ -17,6 +17,12 @@ import {
   type CloudinaryRuntimeConfig,
 } from './cloudinary/client';
 import {
+  bulkDeleteMediaAssetsService,
+  getMediaAssetDetailService,
+  listMediaLibraryService,
+  updateMediaMetadataService,
+} from './cloudinary/library';
+import {
   createMediaUploadTicketService,
   deleteMediaAssetService,
   finalizeMediaUploadService,
@@ -99,7 +105,7 @@ function resolveCloudinaryRuntime(): {
 export const healthCheck = onCall({ enforceAppCheck: false }, () => ({
   ok: true,
   service: 'cyberelle-functions',
-  phase: '04-m5',
+  phase: '04-m6',
   region: 'me-central1',
   cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
   cloudinaryUploadPreset: CLOUDINARY_UPLOAD_PRESET,
@@ -492,5 +498,60 @@ export const listVerifiedMedia = onCall(
       'super_admin',
     ]);
     return listVerifiedMediaService(getDb(), request.data);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Phase 04 M6 — Media Library Management (Reuses M3 Upload/Delete/Usage)
+// ---------------------------------------------------------------------------
+
+export const listMediaLibrary = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return listMediaLibraryService(getDb(), request.data);
+  },
+);
+
+export const getMediaAssetDetail = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return getMediaAssetDetailService(getDb(), request.data);
+  },
+);
+
+export const updateMediaMetadata = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return updateMediaMetadataService(getDb(), actor, request.data);
+  },
+);
+
+export const bulkDeleteMediaAssets = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    const { client } = resolveCloudinaryRuntime();
+    return bulkDeleteMediaAssetsService(getDb(), client, actor, request.data);
   },
 );

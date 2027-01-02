@@ -70,7 +70,9 @@ export const finalizeUploadInputSchema = z
 export const privateMediaUrlInputSchema = z
   .object({
     mediaId: docIdSchema,
-    variant: z.enum(['thumb400', 'card800', 'hero1200', 'videoStream']).default('hero1200'),
+    variant: z
+      .enum(['thumb400', 'card800', 'hero1200', 'videoStream', 'videoPoster'])
+      .default('hero1200'),
   })
   .strict();
 
@@ -399,6 +401,7 @@ export async function finalizeMediaUploadService(
     }
     tx.set(mediaRef, {
       schemaVersion: 1,
+      fileName: String(ticket.fileName ?? ''),
       cloudinaryPublicId: meta.publicId,
       resourceType,
       visibility,
@@ -418,6 +421,7 @@ export async function finalizeMediaUploadService(
       referencedByPostIds: [],
       referenceCount: 0,
       uploadedByUid: actor.uid,
+      uploadedByDisplayName: actor.displayName,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
       deletedAt: null,
@@ -472,7 +476,9 @@ export async function getPrivateMediaUrlService(
   const resourceType = data.resourceType as MediaResourceType;
   const transformation =
     resourceType === 'video'
-      ? 'f_auto,q_auto:good,vc_auto,w_1280'
+      ? parsed.data.variant === 'videoPoster'
+        ? 'so_0,f_auto,q_auto,c_limit,w_800'
+        : 'f_auto,q_auto:good,vc_auto,w_1280'
       : parsed.data.variant === 'thumb400'
         ? 'f_auto,q_auto,c_limit,w_400'
         : parsed.data.variant === 'card800'

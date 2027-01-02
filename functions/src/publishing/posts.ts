@@ -563,6 +563,7 @@ export async function listVerifiedMediaService(
       if (d.visibility !== 'public') return null;
       return {
         id: doc.id,
+        fileName: String(d.fileName ?? ''),
         resourceType: (d.resourceType === 'video' ? 'video' : 'image') as
           | 'image'
           | 'video',

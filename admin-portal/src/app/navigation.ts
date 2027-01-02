@@ -66,7 +66,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'content',
     icon: ImageIcon,
     allowedRoles: ALL_STAFF,
-    milestoneBadge: 'M6',
   },
   {
     id: 'notifications',

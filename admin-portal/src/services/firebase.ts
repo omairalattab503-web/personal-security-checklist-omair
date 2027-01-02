@@ -25,12 +25,19 @@ import {
   httpsCallable,
   type Functions,
 } from 'firebase/functions';
+import { uploadToCloudinaryWithTicket } from './mediaUpload';
 import type {
   AdminProfile,
   AuthUserSnapshot,
+  BulkDeleteMediaResponse,
   CategoryItem,
+  CloudinaryDirectUploadResult,
   CloudinaryUsageSummary,
   DashboardStats,
+  MediaAssetDetailResponse,
+  MediaLibraryFilters,
+  MediaLibraryListResponse,
+  MediaVisibility,
   PortalBackend,
   PostDetailResponse,
   PostFilterParams,
@@ -39,6 +46,8 @@ import type {
   PostStatus,
   RecentPostSummary,
   TagItem,
+  UploadTicketRequest,
+  UploadTicketResponse,
   VerifiedMediaItem,
 } from './portalBackend';
 
@@ -362,6 +371,133 @@ export class FirebasePortalBackend implements PortalBackend {
     >(this.functions, 'listVerifiedMedia');
     const res = await fn(resourceType ? { resourceType, limit: 30 } : { limit: 30 });
     return res.data.items;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 04 M6 — Media Library reusing M3 Cloud Functions v2
+  // ---------------------------------------------------------------------------
+
+  async listMediaLibrary(
+    filters: MediaLibraryFilters = {},
+  ): Promise<MediaLibraryListResponse> {
+    const fn = httpsCallable<MediaLibraryFilters, MediaLibraryListResponse>(
+      this.functions,
+      'listMediaLibrary',
+    );
+    const res = await fn(filters);
+    return res.data;
+  }
+
+  async getMediaAssetDetail(mediaId: string): Promise<MediaAssetDetailResponse> {
+    const fn = httpsCallable<{ mediaId: string }, MediaAssetDetailResponse>(
+      this.functions,
+      'getMediaAssetDetail',
+    );
+    const res = await fn({ mediaId });
+    return res.data;
+  }
+
+  async updateMediaMetadata(input: {
+    mediaId: string;
+    fileName?: string;
+    altAr?: string;
+    altEn?: string;
+  }) {
+    const fn = httpsCallable<
+      typeof input,
+      { mediaId: string; updatedKeys: string[] }
+    >(this.functions, 'updateMediaMetadata');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async createMediaUploadTicket(
+    input: UploadTicketRequest,
+  ): Promise<UploadTicketResponse> {
+    const fn = httpsCallable<UploadTicketRequest, UploadTicketResponse>(
+      this.functions,
+      'createMediaUploadTicket',
+    );
+    const res = await fn(input);
+    return res.data;
+  }
+
+  uploadBinaryToCloudinary(
+    ticket: UploadTicketResponse,
+    file: File,
+    onProgress?: (percent: number) => void,
+    signal?: AbortSignal,
+  ): Promise<CloudinaryDirectUploadResult> {
+    return uploadToCloudinaryWithTicket(ticket, file, onProgress, signal);
+  }
+
+  async finalizeMediaUpload(input: {
+    ticketId: string;
+    publicId: string;
+    version: number | string;
+    signature: string;
+  }) {
+    const fn = httpsCallable<
+      typeof input,
+      {
+        mediaId: string;
+        resourceType: 'image' | 'video';
+        visibility: MediaVisibility;
+        deliveryUrls: Record<string, string> | null;
+      }
+    >(this.functions, 'finalizeMediaUpload');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async getPrivateMediaUrl(
+    mediaId: string,
+    variant:
+      | 'thumb400'
+      | 'card800'
+      | 'hero1200'
+      | 'videoStream'
+      | 'videoPoster' = 'hero1200',
+  ) {
+    const fn = httpsCallable<
+      { mediaId: string; variant: typeof variant },
+      { mediaId: string; url: string }
+    >(this.functions, 'getPrivateMediaUrl');
+    const res = await fn({ mediaId, variant });
+    return res.data;
+  }
+
+  async deleteMediaAsset(mediaId: string) {
+    const fn = httpsCallable<
+      { mediaId: string },
+      {
+        mediaId: string;
+        status: 'deleted' | 'cleanup_pending';
+        retryJobId?: string;
+      }
+    >(this.functions, 'deleteMediaAsset');
+    const res = await fn({ mediaId });
+    return res.data;
+  }
+
+  async bulkDeleteMediaAssets(
+    mediaIds: string[],
+  ): Promise<BulkDeleteMediaResponse> {
+    const fn = httpsCallable<{ mediaIds: string[] }, BulkDeleteMediaResponse>(
+      this.functions,
+      'bulkDeleteMediaAssets',
+    );
+    const res = await fn({ mediaIds });
+    return res.data;
+  }
+
+  async retryPendingMediaCleanup() {
+    const fn = httpsCallable<
+      undefined,
+      { completedJobs: number; failedJobs: number; expiredTickets: number }
+    >(this.functions, 'retryPendingMediaCleanup');
+    const res = await fn();
+    return res.data;
   }
 }
 

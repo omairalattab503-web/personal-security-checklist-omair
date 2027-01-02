@@ -1,7 +1,6 @@
 import {
   Activity,
   Bell,
-  Image as ImageIcon,
   Lock,
   Settings,
   ShieldCheck,
@@ -16,6 +15,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { AccessStatePage } from './features/auth/UnauthorizedPage';
 import { CategoriesPage } from './features/categories/CategoriesPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { MediaLibraryPage } from './features/media/MediaLibraryPage';
 import { MilestonePlaceholderPage } from './features/placeholders/MilestonePlaceholderPage';
 import { PostEditorPage } from './features/posts/PostEditorPage';
 import { PostsPage } from './features/posts/PostsPage';
@@ -90,10 +90,7 @@ function PortalRouter() {
         <Route path="/posts/:postId" element={<PostEditorPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/tags" element={<TagsPage />} />
-        <Route
-          path="/media"
-          element={<MilestonePlaceholderPage sectionKey="media" icon={ImageIcon} />}
-        />
+        <Route path="/media" element={<MediaLibraryPage />} />
         <Route
           path="/notifications"
           element={

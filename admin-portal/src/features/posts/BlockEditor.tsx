@@ -16,6 +16,7 @@ import {
   Video,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../design-system/States';
 import { useI18n } from '../../i18n/I18nContext';
 import type { ContentBlock, VerifiedMediaItem } from '../../services/portalBackend';
@@ -472,6 +473,7 @@ export function VerifiedMediaPickerDialog({
   const titleId = useId();
   const { strings } = useI18n();
   const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     const d = ref.current;
@@ -485,6 +487,15 @@ export function VerifiedMediaPickerDialog({
     }
   }, [open]);
 
+  const q = query.trim().toLowerCase();
+  const filteredItems = q
+    ? items.filter((it) =>
+        `${it.fileName ?? ''} ${it.id} ${it.altAr} ${it.altEn} ${it.format}`
+          .toLowerCase()
+          .includes(q),
+      )
+    : items;
+
   return (
     <dialog
       ref={ref}
@@ -492,19 +503,44 @@ export function VerifiedMediaPickerDialog({
       aria-labelledby={titleId}
       onClose={() => {
         setSelected(null);
+        setQuery('');
         onClose();
       }}
     >
-      <h2 id={titleId} style={{ fontSize: '1.1rem', fontWeight: 800, marginBlockEnd: '0.35rem' }}>
-        {strings.cms.blocks.selectMedia} ({resourceType})
-      </h2>
-      <p style={{ color: 'var(--cy-sub)', fontSize: '0.84rem', marginBlockEnd: '1rem' }}>
-        Cloudinary · un4xuu8y · ready &amp; public
-      </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBlockEnd: '0.75rem' }}>
+        <div>
+          <h2 id={titleId} style={{ fontSize: '1.1rem', fontWeight: 800, marginBlockEnd: '0.2rem' }}>
+            {strings.cms.blocks.selectMedia} ({resourceType})
+          </h2>
+          <p style={{ color: 'var(--cy-sub)', fontSize: '0.8rem' }}>
+            Cloudinary · un4xuu8y · ready &amp; public
+          </p>
+        </div>
+        <Link
+          to="/media"
+          className="cy-btn cy-btn-secondary"
+          style={{ minBlockSize: '32px', fontSize: '0.76rem' }}
+          onClick={() => ref.current?.close('cancel')}
+        >
+          {strings.mediaLib.manageLibraryLink}
+        </Link>
+      </div>
+
+      {items.length > 0 && (
+        <input
+          type="search"
+          className="cy-input"
+          style={{ marginBlockEnd: '0.85rem', minBlockSize: '38px' }}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={strings.mediaLib.searchPlaceholder}
+          aria-label={strings.mediaLib.searchPlaceholder}
+        />
+      )}
 
       {loading ? (
         <p style={{ color: 'var(--cy-sub)', fontSize: '0.88rem' }}>{strings.loading}</p>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div
           style={{
             padding: '1.5rem',
@@ -515,11 +551,11 @@ export function VerifiedMediaPickerDialog({
             fontSize: '0.86rem',
           }}
         >
-          {strings.cms.blocks.noVerifiedMedia}
+          {strings.mediaLib.emptyTitle}
         </div>
       ) : (
         <div className="cy-media-pick-grid">
-          {items.map((item) => {
+          {filteredItems.map((item) => {
             const thumb =
               item.deliveryUrls?.thumb400 ??
               item.deliveryUrls?.posterUrl ??
@@ -541,12 +577,17 @@ export function VerifiedMediaPickerDialog({
                 {thumb && (
                   <img
                     src={thumb}
-                    alt={item.altAr || item.altEn || item.id}
+                    loading="lazy"
+                    alt={item.altAr || item.altEn || item.fileName || item.id}
                     style={{ inlineSize: '100%', blockSize: '92px', objectFit: 'cover', borderRadius: '8px' }}
                   />
                 )}
-                <span className="cy-mono" style={{ fontSize: '0.7rem', color: 'var(--cy-sub)' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', inlineSize: '100%' }}>
+                  {item.fileName || item.id}
+                </span>
+                <span className="cy-mono" style={{ fontSize: '0.68rem', color: 'var(--cy-sub)' }}>
                   {item.format.toUpperCase()} · {item.width}×{item.height}
+                  {item.referenceCount > 0 ? ` · #${item.referenceCount}` : ''}
                 </span>
               </button>
             );
