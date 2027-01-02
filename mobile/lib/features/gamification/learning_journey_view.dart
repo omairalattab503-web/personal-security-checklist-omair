@@ -334,17 +334,36 @@ class _PathwayCard extends StatelessWidget {
                               color: p.tint,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: Text(
-                              progress.isCompleted
-                                  ? (isAr ? 'مكتمل ✓' : 'Done ✓')
-                                  : '+${XpScoringRules.pathwayCompleted} XP',
-                              style: TextStyle(
-                                fontFamily: NexaryxTheme.labelFontOf(context),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: progress.isCompleted ? p.essential : p.gold,
-                              ),
-                            ),
+                            child: progress.isCompleted
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 12,
+                                        color: p.essential,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        isAr ? 'مكتمل' : 'Done',
+                                        style: TextStyle(
+                                          fontFamily: NexaryxTheme.labelFontOf(context),
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: p.essential,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Text(
+                                    '+${XpScoringRules.pathwayCompleted} XP',
+                                    style: TextStyle(
+                                      fontFamily: NexaryxTheme.labelFontOf(context),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: p.gold,
+                                    ),
+                                  ),
                           ),
                         ],
                       ),

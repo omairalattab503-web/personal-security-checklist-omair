@@ -153,13 +153,25 @@ class DigitalSecurityPulseCard extends StatelessWidget {
                       ),
                       if (unlockedCount > 0) ...[
                         const SizedBox(height: 2),
-                        Text(
-                          '$unlockedCount / ${controller.achievements.length} ★',
-                          style: TextStyle(
-                            color: p.gold,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '$unlockedCount / ${controller.achievements.length}',
+                              style: TextStyle(
+                                color: p.gold,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Icon(
+                              Icons.star_rounded,
+                              size: 12,
+                              color: p.gold,
+                            ),
+                          ],
                         ),
                       ],
                     ],

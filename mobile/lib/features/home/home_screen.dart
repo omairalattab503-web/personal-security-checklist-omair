@@ -129,7 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Text(
               c.isAr ? 'EN' : 'عربي',
               style: TextStyle(
-                fontFamily: NexaryxTheme.labelFontOf(context),
+                fontFamily: c.isAr
+                    ? NexaryxTheme.englishFont
+                    : NexaryxTheme.defaultLabelFont,
+                fontFamilyFallback: NexaryxTheme.fontFallback,
                 color: p.text,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
@@ -164,10 +167,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            s.welcomeGreeting(c.displayName),
+                          Text.rich(
+                            TextSpan(
+                              text: s.welcomeGreeting(c.displayName),
+                              children: [
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.only(start: 6),
+                                    child: Icon(
+                                      Icons.auto_awesome_rounded,
+                                      size: 18,
+                                      color: p.gold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                             style: TextStyle(
                               fontFamily: NexaryxTheme.displayFontOf(context),
+                              fontFamilyFallback: NexaryxTheme.fontFallback,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
                               color: p.text,
@@ -1034,6 +1053,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 NexaryxGradientButton(
                                   label: s.markDone,
+                                  icon: Icons.check_rounded,
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                   onPressed: () {
                                     HapticFeedback.mediumImpact();

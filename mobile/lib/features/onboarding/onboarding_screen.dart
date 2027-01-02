@@ -223,6 +223,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             widget.controller.isAr ? 'EN' : 'عربي',
                             maxLines: 1,
                             style: TextStyle(
+                              fontFamily: widget.controller.isAr
+                                  ? NexaryxTheme.englishFont
+                                  : NexaryxTheme.defaultLabelFont,
+                              fontFamilyFallback: NexaryxTheme.fontFallback,
                               color: p.text,
                               fontWeight: FontWeight.w700,
                             ),
@@ -241,6 +245,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               s.skip,
                               maxLines: 1,
                               style: TextStyle(
+                                fontFamily: NexaryxTheme.labelFontOf(context),
+                                fontFamilyFallback: NexaryxTheme.fontFallback,
                                 color: p.sub,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -423,6 +429,7 @@ class _WelcomeLanguageStep extends StatelessWidget {
                     _LangSegment(
                       key: const ValueKey('ob-seg-ar'),
                       label: 'العربية',
+                      fontFamily: NexaryxTheme.defaultLabelFont,
                       selected: controller.isAr,
                       onTap: () => controller.setLanguage(true),
                     ),
@@ -430,6 +437,7 @@ class _WelcomeLanguageStep extends StatelessWidget {
                     _LangSegment(
                       key: const ValueKey('ob-seg-en'),
                       label: 'English',
+                      fontFamily: NexaryxTheme.englishFont,
                       selected: !controller.isAr,
                       onTap: () => controller.setLanguage(false),
                     ),
@@ -450,11 +458,13 @@ class _LangSegment extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.fontFamily,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final String? fontFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +491,8 @@ class _LangSegment extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontFamily: NexaryxTheme.labelFontOf(context),
+                fontFamily: fontFamily ?? NexaryxTheme.labelFontOf(context),
+                fontFamilyFallback: NexaryxTheme.fontFallback,
                 color: selected ? t.onPrimary : p.sub,
                 fontSize: 13,
                 fontWeight: FontWeight.w800,

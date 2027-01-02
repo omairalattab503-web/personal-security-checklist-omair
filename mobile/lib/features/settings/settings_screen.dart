@@ -938,7 +938,16 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   SegmentedButton<bool>(
                     segments: const [
-                      ButtonSegment(value: true, label: Text('العربية')),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(
+                          'العربية',
+                          style: TextStyle(
+                            fontFamily: NexaryxTheme.defaultLabelFont,
+                            fontFamilyFallback: NexaryxTheme.fontFallback,
+                          ),
+                        ),
+                      ),
                       ButtonSegment(value: false, label: Text('English')),
                     ],
                     selected: {controller.isAr},

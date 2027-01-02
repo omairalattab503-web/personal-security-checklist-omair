@@ -250,9 +250,9 @@ class AppStrings {
   String get eyebrow => t('عالمك الرقمي يستحق الحماية', 'YOUR DIGITAL SAFETY COMPANION');
   String welcomeGreeting(String name) {
     if (name.trim().isNotEmpty) {
-      return isAr ? 'أهلًا بكِ، ${name.trim()} ✨' : 'Welcome back, ${name.trim()} ✨';
+      return isAr ? 'أهلًا بكِ، ${name.trim()}' : 'Welcome back, ${name.trim()}';
     }
-    return isAr ? 'أهلًا بكِ في مساحتك الآمنة ✨' : 'Welcome to your safe space ✨';
+    return isAr ? 'أهلًا بكِ في مساحتك الآمنة' : 'Welcome to your safe space';
   }
 
   String get heroTitleLine1 => t('معرفتك هي', 'Your knowledge is');
@@ -275,7 +275,7 @@ class AppStrings {
         'Review ignored items or explore the guides for deeper mastery.',
       );
   String get openSection => t('التفاصيل', 'Details');
-  String get markDone => t('أنجزتها ✓', 'Done ✓');
+  String get markDone => t('أنجزتها', 'Done');
   String get recentlyViewedTitle => t('تابعي من حيث توقفتِ', 'Recently viewed');
   String get featuredGuidesTitle => t('أدلة مختارة لكِ', 'Featured guides');
   String get sectionsHeading => t('تصنيفات الأمان', 'Security categories');
@@ -333,7 +333,7 @@ class AppStrings {
   String get newLessonLabel => t('جديد', 'New');
   String get relatedLessons => t('دروس ذات صلة', 'Related lessons');
   String get markStepCompleted => t('تمّت الخطوة — أحسنتِ', 'Mark step completed');
-  String get stepAlreadyCompleted => t('مكتملة بنجاح ✓', 'Completed ✓');
+  String get stepAlreadyCompleted => t('مكتملة بنجاح', 'Completed');
 
   // Guides & Articles
   String get articlesTitle => t('الأدلة والمقالات', 'Guides & articles');
@@ -474,7 +474,7 @@ class AppStrings {
   String get themeApplyBtn => t('تطبيق الطابع', 'Apply Theme');
   String get themeRevertBtn => t('تراجع', 'Revert');
   String get themeAppliedSnack =>
-      t('تم تطبيق وحفظ الطابع بنجاح ✨', 'Theme applied and saved ✨');
+      t('تم تطبيق وحفظ الطابع بنجاح', 'Theme applied and saved');
   String get themePreviewHint => t(
         'اختاري أي طابع للمعاينة الفورية — لا يُحفظ التغيير إلا عند الضغط على «تطبيق الطابع».',
         'Tap any theme to preview live — nothing is saved until you tap Apply Theme.',
@@ -523,7 +523,7 @@ class AppStrings {
         1 => t('حارسة ذكية', 'Shield Scout'),
         _ => t('بداية واثقة', 'Confident Start'),
       };
-  String get stepSecuredSnack => t('خطوة صغيرة نحو أمان أكبر ✨', 'Small step toward greater safety ✨');
+  String get stepSecuredSnack => t('خطوة صغيرة نحو أمان أكبر', 'Small step toward greater safety');
 
   // Typography Studio
   String get fontStudioTitle => t('خط التطبيق', 'Typography');
@@ -735,7 +735,7 @@ class AppStrings {
         'سؤال واحد يومياً لاختبار وعيكِ الأمني وكسب +15 XP.',
         'One daily awareness scenario to test your skills and earn +15 XP.',
       );
-  String get dailyChallengeCompletedBadge => t('تم إكمال تحدي اليوم ✓', 'Completed today ✓');
+  String get dailyChallengeCompletedBadge => t('تم إكمال تحدي اليوم', 'Completed today');
   String get dailyChallengeStartBtn => t('ابدئي التحدي', 'Start challenge');
   String get dailyChallengeSubmitBtn => t('تأكيد الإجابة', 'Submit answer');
   String get dailyChallengeCorrectTitle => t('إجابة صحيحة! أحسنتِ', 'Correct! Well done');

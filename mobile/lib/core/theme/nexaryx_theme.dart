@@ -10,6 +10,13 @@ class NexaryxTheme {
   static const defaultLabelFont = 'Tajawal';
   static const englishFont = 'Inter';
   static const monoFamily = 'JetBrainsMono';
+  static const List<String> fontFallback = [
+    defaultBodyFont,
+    'ReadexPro',
+    'Cairo',
+    defaultLabelFont,
+    englishFont,
+  ];
 
   static String displayFontOf(BuildContext context) {
     return Theme.of(context).textTheme.titleLarge?.fontFamily ?? defaultDisplayFont;
@@ -74,6 +81,7 @@ class NexaryxTheme {
         .englishLike
         .apply(
           fontFamily: bodyFont,
+          fontFamilyFallback: fontFallback,
           bodyColor: p.text,
           displayColor: p.text,
         );
@@ -84,6 +92,7 @@ class NexaryxTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: p.surface,
       fontFamily: bodyFont,
+      fontFamilyFallback: fontFallback,
       extensions: [p, t],
       textTheme: baseText.copyWith(
         displayLarge: baseText.displayLarge?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w800, height: 1.2),
@@ -113,6 +122,7 @@ class NexaryxTheme {
         shape: Border(bottom: BorderSide(color: p.line.withValues(alpha: 0.75))),
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
+          fontFamilyFallback: fontFallback,
           fontSize: 18.5,
           fontWeight: FontWeight.w800,
           color: p.text,
@@ -131,7 +141,12 @@ class NexaryxTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.panel,
-        hintStyle: TextStyle(fontFamily: bodyFont, color: p.sub, fontSize: 14),
+        hintStyle: TextStyle(
+          fontFamily: bodyFont,
+          fontFamilyFallback: fontFallback,
+          color: p.sub,
+          fontSize: 14,
+        ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -151,7 +166,13 @@ class NexaryxTheme {
         selectedColor: p.tint,
         side: BorderSide(color: p.line),
         checkmarkColor: p.gold,
-        labelStyle: TextStyle(fontFamily: labelFont, fontSize: 12.5, fontWeight: FontWeight.w700, color: p.text),
+        labelStyle: TextStyle(
+          fontFamily: labelFont,
+          fontFamilyFallback: fontFallback,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: p.text,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
       dialogTheme: DialogThemeData(
@@ -190,7 +211,12 @@ class NexaryxTheme {
         style: FilledButton.styleFrom(
           backgroundColor: p.gold,
           foregroundColor: t.onPrimary,
-          textStyle: TextStyle(fontFamily: labelFont, fontWeight: FontWeight.w700, fontSize: 13.5),
+          textStyle: TextStyle(
+            fontFamily: labelFont,
+            fontFamilyFallback: fontFallback,
+            fontWeight: FontWeight.w700,
+            fontSize: 13.5,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
@@ -200,7 +226,12 @@ class NexaryxTheme {
           foregroundColor: p.text,
           side: BorderSide(color: p.stroke),
           backgroundColor: p.panel,
-          textStyle: TextStyle(fontFamily: labelFont, fontWeight: FontWeight.w700, fontSize: 13.5),
+          textStyle: TextStyle(
+            fontFamily: labelFont,
+            fontFamilyFallback: fontFallback,
+            fontWeight: FontWeight.w700,
+            fontSize: 13.5,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
@@ -208,7 +239,12 @@ class NexaryxTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: t.inverseSurface,
-        contentTextStyle: TextStyle(fontFamily: labelFont, color: t.onInverseSurface, fontWeight: FontWeight.w700),
+        contentTextStyle: TextStyle(
+          fontFamily: labelFont,
+          fontFamilyFallback: fontFallback,
+          color: t.onInverseSurface,
+          fontWeight: FontWeight.w700,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: p.stroke.withValues(alpha: 0.6)),

@@ -7,10 +7,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:nexaryx_security/core/assets/cyberelle_assets.dart';
+import 'package:nexaryx_security/core/l10n/app_strings.dart';
 import 'package:nexaryx_security/core/presentation/avatar_catalog.dart';
 import 'package:nexaryx_security/core/presentation/visual_presentation_models.dart';
 import 'package:nexaryx_security/core/presentation/visual_presentation_resolver.dart';
 import 'package:nexaryx_security/core/theme/cyberelle_theme_models.dart';
+import 'package:nexaryx_security/core/theme/nexaryx_theme.dart';
 import 'package:nexaryx_security/core/widgets/adaptive_artwork_card.dart';
 import 'package:nexaryx_security/core/widgets/animated_ui.dart';
 import 'package:nexaryx_security/data/models/bundle_models.dart';
@@ -22,6 +24,7 @@ import 'package:nexaryx_security/features/auth/auth_controller.dart';
 import 'package:nexaryx_security/features/auth/auth_gateway.dart';
 import 'package:nexaryx_security/features/biometric/biometric_auth_controller.dart';
 import 'package:nexaryx_security/features/biometric/cyber_guardian_screen.dart';
+import 'package:nexaryx_security/features/home/home_screen.dart';
 import 'package:nexaryx_security/features/onboarding/onboarding_screen.dart';
 import 'package:nexaryx_security/features/sync/cloud_sync_gateway.dart';
 import 'package:nexaryx_security/features/sync/sync_controller.dart';
@@ -549,6 +552,92 @@ void main() {
             reason: 'Overflow on step $step ($lang) at 320x568 @ 1.4x',
           );
         }
+      }
+    });
+
+    test('AppStrings avoids unsupported Unicode emoji and symbols in AR and EN', () {
+      final unsupportedGlyphs = RegExp(
+        r'[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]',
+      );
+      for (final isAr in [true, false]) {
+        final s = AppStrings(isAr);
+        final samples = <String, String>{
+          'welcomeGreeting(empty)': s.welcomeGreeting(''),
+          'welcomeGreeting(name)': s.welcomeGreeting('Omair'),
+          'markDone': s.markDone,
+          'stepAlreadyCompleted': s.stepAlreadyCompleted,
+          'themeAppliedSnack': s.themeAppliedSnack,
+          'stepSecuredSnack': s.stepSecuredSnack,
+          'dailyChallengeCompletedBadge': s.dailyChallengeCompletedBadge,
+        };
+        for (final entry in samples.entries) {
+          expect(
+            unsupportedGlyphs.hasMatch(entry.value),
+            isFalse,
+            reason: 'Unsupported glyph found in ${entry.key} (isAr=$isAr): ${entry.value}',
+          );
+        }
+      }
+    });
+
+    test('English ThemeData attaches Arabic-capable fontFamilyFallback', () {
+      expect(NexaryxTheme.fontFallback, contains('IBMPlexSansArabic'));
+      expect(NexaryxTheme.fontFallback, contains('Tajawal'));
+      expect(NexaryxTheme.fontFallback, contains('Inter'));
+      final enTheme = NexaryxTheme.buildForId(
+        CyberelleThemeId.quantumBlue,
+        isAr: false,
+      );
+      expect(
+        enTheme.textTheme.bodyMedium?.fontFamilyFallback,
+        contains('IBMPlexSansArabic'),
+      );
+      expect(
+        enTheme.appBarTheme.titleTextStyle?.fontFamilyFallback,
+        contains('IBMPlexSansArabic'),
+      );
+    });
+
+    testWidgets('bilingual controls use Arabic font in EN mode and Home renders native sparkle icon', (tester) async {
+      final c = await buildController();
+      await c.setLanguage(false);
+      await tester.pumpWidget(
+        wrap(
+          c,
+          OnboardingScreen(controller: c, initialStep: 0),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final topLangText = tester.widget<Text>(find.text('عربي'));
+      expect(topLangText.style?.fontFamily, NexaryxTheme.defaultLabelFont);
+      expect(topLangText.style?.fontFamilyFallback, contains('IBMPlexSansArabic'));
+
+      final segArText = tester.widget<Text>(find.text('العربية'));
+      expect(segArText.style?.fontFamily, NexaryxTheme.defaultLabelFont);
+      expect(segArText.style?.fontFamilyFallback, contains('IBMPlexSansArabic'));
+      expect(tester.takeException(), isNull);
+
+      for (final isAr in [true, false]) {
+        await c.setLanguage(isAr);
+        await tester.pumpWidget(
+          wrap(
+            c,
+            HomeScreen(
+              controller: c,
+              onOpenChecklistsTab: () {},
+              onOpenSection: (_, {highlightItemId}) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.auto_awesome_rounded), findsWidgets);
+        if (!isAr) {
+          final appBarLang = tester.widget<Text>(find.text('عربي'));
+          expect(appBarLang.style?.fontFamily, NexaryxTheme.defaultLabelFont);
+          expect(appBarLang.style?.fontFamilyFallback, contains('IBMPlexSansArabic'));
+        }
+        expect(tester.takeException(), isNull);
       }
     });
   });
