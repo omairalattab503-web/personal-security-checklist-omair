@@ -42,7 +42,9 @@ NotificationPermissionStatus _mapAuthStatus(AuthorizationStatus status) {
   return switch (status) {
     AuthorizationStatus.authorized => NotificationPermissionStatus.authorized,
     AuthorizationStatus.provisional => NotificationPermissionStatus.provisional,
-    AuthorizationStatus.denied => NotificationPermissionStatus.denied,
+    AuthorizationStatus.denied ||
+    AuthorizationStatus.deniedPermanently =>
+      NotificationPermissionStatus.denied,
     AuthorizationStatus.notDetermined =>
       NotificationPermissionStatus.notDetermined,
   };

@@ -21,16 +21,12 @@ import 'package:nexaryx_security/state/app_controller.dart';
 
 class _FakePushGateway implements PushMessagingGateway {
   _FakePushGateway({
-    this.available = true,
     this.status = NotificationPermissionStatus.notDetermined,
     this.requestResult = NotificationPermissionStatus.authorized,
-    this.initialMessage,
   });
 
-  final bool available;
   NotificationPermissionStatus status;
   NotificationPermissionStatus requestResult;
-  IncomingNotificationEvent? initialMessage;
 
   final List<String> subscribed = [];
   final List<String> unsubscribed = [];
@@ -40,11 +36,8 @@ class _FakePushGateway implements PushMessagingGateway {
   final _openController = StreamController<IncomingNotificationEvent>.broadcast();
   final _tokenController = StreamController<String>.broadcast();
 
-  void emitForeground(IncomingNotificationEvent event) => _fgController.add(event);
-  void emitOpened(IncomingNotificationEvent event) => _openController.add(event);
-
   @override
-  bool get isAvailable => available;
+  bool get isAvailable => true;
 
   @override
   Future<NotificationPermissionStatus> getPermissionStatus() async => status;
@@ -67,7 +60,7 @@ class _FakePushGateway implements PushMessagingGateway {
   }
 
   @override
-  Future<IncomingNotificationEvent?> getInitialMessage() async => initialMessage;
+  Future<IncomingNotificationEvent?> getInitialMessage() async => null;
 
   @override
   Stream<IncomingNotificationEvent> get onForegroundMessage =>
@@ -78,7 +71,7 @@ class _FakePushGateway implements PushMessagingGateway {
       _openController.stream;
 
   @override
-  Future<String?> getToken() async => available ? 'fake-fcm-token' : null;
+  Future<String?> getToken() async => 'fake-fcm-token';
 
   @override
   Stream<String> get onTokenRefresh => _tokenController.stream;
@@ -91,21 +84,14 @@ class _FakePushGateway implements PushMessagingGateway {
 }
 
 class _FakeInboxGateway implements NotificationInboxGateway {
-  _FakeInboxGateway({this.items = const [], this.fail = false});
-
-  final List<PublicNotificationItem> items;
-  final bool fail;
-
   @override
   bool get isAvailable => true;
 
   @override
   Future<List<PublicNotificationItem>> fetchPublicNotifications({
     int limit = 30,
-  }) async {
-    if (fail) throw StateError('offline');
-    return items;
-  }
+  }) async =>
+      const [];
 }
 
 void main() {
@@ -357,25 +343,6 @@ void main() {
     });
 
     testWidgets('keeps notification deep link queued while Cyber Guardian lock is active', (tester) async {
-      final bundle = await ContentRepository().loadBundle();
-      final themeCtrl = ThemeController(
-        initialThemeId: CyberelleThemeId.instaLight,
-        initialIsAr: false,
-      );
-      final appCtrl = AppController(
-        bundle: bundle,
-        repository: ProgressRepository(),
-        initialState: const ProgressSnapshot(
-          completed: {},
-          ignored: {},
-          bookmarks: {},
-          viewedItems: {},
-          recentItemIds: [],
-          language: 'ar',
-          themeMode: 'dark',
-        ),
-        themeController: themeCtrl,
-      );
       final nc = NotificationController(
         messagingGateway: _FakePushGateway(
           status: NotificationPermissionStatus.authorized,

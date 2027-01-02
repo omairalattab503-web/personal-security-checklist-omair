@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/nexaryx_colors.dart';
+import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../state/app_controller.dart';
 import 'notification_controller.dart';
