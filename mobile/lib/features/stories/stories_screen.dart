@@ -7,6 +7,9 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../data/models/story_models.dart';
 import '../../state/app_controller.dart';
+import '../publishing/dynamic_posts_controller.dart';
+import '../publishing/publishing_models.dart';
+import '../publishing/widgets/post_card.dart';
 
 /// Shared helper to display factual incident status badges consistently.
 class StoryStatusBadges extends StatelessWidget {
@@ -149,11 +152,15 @@ class StoriesScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onOpenStory,
+    this.dynamicPostsController,
+    this.onOpenPublishedPost,
     this.embedded = false,
   });
 
   final AppController controller;
   final void Function(CyberStory story) onOpenStory;
+  final DynamicPostsController? dynamicPostsController;
+  final void Function(PublishedPost post)? onOpenPublishedPost;
   final bool embedded;
 
   @override
@@ -185,17 +192,30 @@ class _StoriesScreenState extends State<StoriesScreen> {
     final c = widget.controller;
     final s = c.strings;
 
-    final filtered = c.searchStories(
-      _query,
-      category: _selectedCategory,
-      savedOnly: _filter == _StoryFilter.saved,
-    );
-    final showFeatured =
-        _filter == _StoryFilter.all && _query.trim().isEmpty && filtered.isNotEmpty;
-    final featured = showFeatured ? filtered.first : null;
-    final listItems = showFeatured ? filtered.skip(1).toList(growable: false) : filtered;
+    final pc = widget.dynamicPostsController;
 
-    final body = ListView(
+    Widget buildBody() {
+      final filtered = c.searchStories(
+        _query,
+        category: _selectedCategory,
+        savedOnly: _filter == _StoryFilter.saved,
+      );
+      final showFeatured =
+          _filter == _StoryFilter.all && _query.trim().isEmpty && filtered.isNotEmpty;
+      final featured = showFeatured ? filtered.first : null;
+      final listItems = showFeatured ? filtered.skip(1).toList(growable: false) : filtered;
+      final dynamicStories = (pc != null &&
+              widget.onOpenPublishedPost != null &&
+              _selectedCategory == null &&
+              _query.trim().isEmpty)
+          ? pc
+              .publishedStories(c.stories.map((st) => st.id))
+              .where((post) =>
+                  _filter != _StoryFilter.saved || pc.isBookmarked(post.id))
+              .toList(growable: false)
+          : const <PublishedPost>[];
+
+      return ListView(
       padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 14, 16, 112),
       children: [
           // Introductory Gradient Banner
@@ -344,7 +364,33 @@ class _StoriesScreenState extends State<StoriesScreen> {
           ),
           const SizedBox(height: 12),
 
-          if (filtered.isEmpty)
+          if (dynamicStories.isNotEmpty) ...[
+            Text(
+              s.pubNewStoriesSection,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            for (final post in dynamicStories) ...[
+              PublishedPostCard(
+                post: post,
+                isAr: c.isAr,
+                strings: s,
+                categoryLabel: pc?.categoryById(post.categoryId)?.name(c.isAr),
+                bookmarked: pc?.isBookmarked(post.id) == true,
+                onTap: () => widget.onOpenPublishedPost!(post),
+                onToggleBookmark: () => pc?.toggleBookmark(post.id),
+              ),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              s.pubCuratedStoriesSection,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+          ],
+
+          if (filtered.isEmpty && dynamicStories.isEmpty)
             NexaryxEmptyState(
               icon: Icons.auto_stories_outlined,
               title: s.storyNoResults,
@@ -382,6 +428,11 @@ class _StoriesScreenState extends State<StoriesScreen> {
           ],
         ],
       );
+    }
+
+    final body = pc != null
+        ? ListenableBuilder(listenable: pc, builder: (_, __) => buildBody())
+        : buildBody();
 
     if (widget.embedded) return body;
 

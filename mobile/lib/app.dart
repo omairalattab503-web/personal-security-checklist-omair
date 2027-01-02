@@ -12,6 +12,8 @@ import 'features/biometric/app_security_gate.dart';
 import 'features/biometric/biometric_auth_controller.dart';
 import 'features/gamification/gamification_controller.dart';
 import 'features/protection/protection_controller.dart';
+import 'features/publishing/dynamic_posts_controller.dart';
+import 'features/publishing/dynamic_posts_scope.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/threat_intel/threat_radar_controller.dart';
@@ -32,6 +34,7 @@ class NexaryxApp extends StatelessWidget {
     this.protectionController,
     this.threatRadarController,
     this.accountCoordinator,
+    this.dynamicPostsController,
     this.animateAmbient = true,
     this.skipIntro = false,
     this.relockGraceDuration = const Duration(seconds: 30),
@@ -50,6 +53,7 @@ class NexaryxApp extends StatelessWidget {
   final ProtectionController? protectionController;
   final ThreatRadarController? threatRadarController;
   final AccountCoordinator? accountCoordinator;
+  final DynamicPostsController? dynamicPostsController;
   final bool animateAmbient;
   final bool skipIntro;
   final Duration relockGraceDuration;
@@ -104,6 +108,12 @@ class NexaryxApp extends StatelessWidget {
             if (accountCoordinator != null) {
               content = AccountScopeProvider(
                 coordinator: accountCoordinator!,
+                child: content,
+              );
+            }
+            if (dynamicPostsController != null) {
+              content = DynamicPostsScope(
+                controller: dynamicPostsController!,
                 child: content,
               );
             }

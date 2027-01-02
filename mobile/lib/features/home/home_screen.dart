@@ -24,6 +24,9 @@ import '../basirah/basirah_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../protection/protection_controller.dart';
 import '../protection/protection_models.dart';
+import '../publishing/dynamic_posts_controller.dart';
+import '../publishing/publishing_models.dart';
+import '../publishing/widgets/home_latest_posts_section.dart';
 import '../settings/theme_studio.dart';
 import '../threat_intel/threat_radar_controller.dart';
 import 'digital_security_pulse_card.dart';
@@ -53,6 +56,9 @@ class HomeScreen extends StatefulWidget {
     this.onOpenLesson,
     this.onOpenArticle,
     this.onOpenStory,
+    this.dynamicPostsController,
+    this.onOpenPublishedPost,
+    this.onOpenPostsFeed,
     this.onOpenProfileTab,
     this.onCelebrate,
   });
@@ -80,6 +86,9 @@ class HomeScreen extends StatefulWidget {
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article)? onOpenArticle;
   final void Function(CyberStory story)? onOpenStory;
+  final DynamicPostsController? dynamicPostsController;
+  final void Function(PublishedPost post)? onOpenPublishedPost;
+  final VoidCallback? onOpenPostsFeed;
   final VoidCallback? onOpenProfileTab;
   final VoidCallback? onCelebrate;
 
@@ -1155,6 +1164,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
+                ),
+              ],
+
+              // Dynamic Published Updates (Phase 04 M7 — renders empty when unconfigured/empty)
+              if (widget.dynamicPostsController != null &&
+                  widget.onOpenPublishedPost != null &&
+                  widget.onOpenPostsFeed != null) ...[
+                const SizedBox(height: 20),
+                HomeLatestPostsSection(
+                  controller: widget.dynamicPostsController!,
+                  isAr: c.isAr,
+                  strings: s,
+                  onOpenPost: widget.onOpenPublishedPost!,
+                  onOpenFeed: widget.onOpenPostsFeed!,
                 ),
               ],
 

@@ -9,6 +9,7 @@ import '../auth/auth_screen.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/gamification_models.dart';
 import '../gamification/gamification_repository.dart';
+import '../publishing/dynamic_posts_controller.dart';
 import '../sync/cloud_sync_models.dart';
 import '../sync/sync_controller.dart';
 import '../threat_intel/threat_radar_controller.dart';
@@ -27,6 +28,7 @@ class AccountCoordinator {
     required this.scopeManager,
     this.gamificationController,
     this.threatRadarController,
+    this.dynamicPostsController,
     this.onWipeTier1Local,
   }) : migrationService = AccountMigrationService(
           scopeManager: scopeManager,
@@ -41,6 +43,7 @@ class AccountCoordinator {
   final AccountScopeManager scopeManager;
   final GamificationController? gamificationController;
   final ThreatRadarController? threatRadarController;
+  final DynamicPostsController? dynamicPostsController;
   final Future<void> Function()? onWipeTier1Local;
   final AccountMigrationService migrationService;
 
@@ -235,13 +238,24 @@ class AccountCoordinator {
               await threatRadarController?.reloadFromScope(prefix);
               try {
                 final remote = await syncController.gateway.fetchAccountBundle(user.uid);
+                final syncEnabled = remote.profile?.syncEnabled ?? false;
                 syncController.configureSession(
                   uid: user.uid,
-                  syncEnabled: remote.profile?.syncEnabled ?? false,
+                  syncEnabled: syncEnabled,
                   lastSyncedAt: remote.profile?.lastSyncAt,
+                );
+                await dynamicPostsController?.reloadForAccountScope(
+                  prefix,
+                  uid: user.uid,
+                  syncEnabled: syncEnabled,
                 );
               } catch (_) {
                 syncController.configureSession(uid: user.uid, syncEnabled: false);
+                await dynamicPostsController?.reloadForAccountScope(
+                  prefix,
+                  uid: user.uid,
+                  syncEnabled: false,
+                );
               }
               if (authCtx.mounted) Navigator.of(authCtx).pop(true);
               return;
@@ -284,6 +298,11 @@ class AccountCoordinator {
                   syncEnabled: res.syncEnabled,
                   lastSyncedAt: res.appliedBundle?.profile?.lastSyncAt,
                 );
+                await dynamicPostsController?.reloadForAccountScope(
+                  AccountScopeManager.prefixForUid(user.uid),
+                  uid: user.uid,
+                  syncEnabled: res.syncEnabled,
+                );
                 if (authCtx.mounted) Navigator.of(authCtx).pop(true);
                 return;
               }
@@ -325,6 +344,7 @@ class AccountCoordinator {
             await appController.reloadFromScope('');
             await gamificationController?.reloadFromScope('');
             await threatRadarController?.reloadFromScope('');
+            await dynamicPostsController?.reloadForAccountScope('');
             if (wipeTier1 && onWipeTier1Local != null) {
               await onWipeTier1Local!();
             }
@@ -338,6 +358,7 @@ class AccountCoordinator {
               await appController.reloadFromScope('');
               await gamificationController?.reloadFromScope('');
               await threatRadarController?.reloadFromScope('');
+              await dynamicPostsController?.reloadForAccountScope('');
               return true;
             } catch (_) {
               return false;

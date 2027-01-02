@@ -5,17 +5,28 @@ import '../../core/widgets/animated_ui.dart';
 import '../../core/widgets/design_system.dart';
 import '../../data/models/bundle_models.dart';
 import '../../state/app_controller.dart';
+import '../publishing/dynamic_posts_controller.dart';
+import '../publishing/publishing_models.dart';
+import '../publishing/widgets/post_card.dart';
+
+enum _ArticlesFilter { all, published, offline, saved }
 
 class ArticlesScreen extends StatefulWidget {
   const ArticlesScreen({
     super.key,
     required this.controller,
     required this.onOpenArticle,
+    this.dynamicPostsController,
+    this.onOpenPublishedPost,
+    this.onOpenPostsFeed,
     this.embedded = false,
   });
 
   final AppController controller;
   final void Function(GuideArticle article) onOpenArticle;
+  final DynamicPostsController? dynamicPostsController;
+  final void Function(PublishedPost post)? onOpenPublishedPost;
+  final VoidCallback? onOpenPostsFeed;
   final bool embedded;
 
   @override
@@ -23,7 +34,7 @@ class ArticlesScreen extends StatefulWidget {
 }
 
 class _ArticlesScreenState extends State<ArticlesScreen> {
-  bool _savedOnly = false;
+  _ArticlesFilter _filter = _ArticlesFilter.all;
 
   static const _articleGradients = [
     [Color(0xFF8B5CF6), Color(0xFFD946EF)],
@@ -38,53 +49,148 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
     final p = NexaryxPalette.of(context);
     final c = widget.controller;
     final s = c.strings;
-    final articles = _savedOnly ? c.bookmarkedArticles : c.bundle.articles;
+    final pc = widget.dynamicPostsController;
 
-    final body = ListView(
-      padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 14, 16, 112),
-      children: [
-          Text(s.articlesSubtitle, style: TextStyle(color: p.sub, fontSize: 14)),
-          const SizedBox(height: 12),
+    Widget buildContent() {
+      final dynamicArticles = (pc != null && widget.onOpenPublishedPost != null)
+          ? pc.publishedArticles
+          : const <PublishedPost>[];
+      final localGuides = _filter == _ArticlesFilter.saved
+          ? c.bookmarkedArticles
+          : (_filter == _ArticlesFilter.published
+              ? const <GuideArticle>[]
+              : c.bundle.articles);
+      final visibleDynamic = _filter == _ArticlesFilter.offline
+          ? const <PublishedPost>[]
+          : (_filter == _ArticlesFilter.saved
+              ? dynamicArticles
+                  .where((post) => pc?.isBookmarked(post.id) == true)
+                  .toList(growable: false)
+              : dynamicArticles);
+      final totalSavedCount = c.bookmarkedArticles.length +
+          dynamicArticles
+              .where((post) => pc?.isBookmarked(post.id) == true)
+              .length;
+      final showDynamicSection =
+          pc != null && widget.onOpenPublishedPost != null && dynamicArticles.isNotEmpty;
+
+      return ListView(
+        padding: EdgeInsets.fromLTRB(16, widget.embedded ? 8 : 14, 16, 112),
+        children: [
           Row(
             children: [
-              ChoiceChip(
-                label: Text('${s.filterAll} (${c.bundle.articles.length})'),
-                selected: !_savedOnly,
-                onSelected: (_) => setState(() => _savedOnly = false),
+              Expanded(
+                child: Text(
+                  s.articlesSubtitle,
+                  style: TextStyle(color: p.sub, fontSize: 14),
+                ),
               ),
-              const SizedBox(width: 8),
+              if (pc != null && widget.onOpenPostsFeed != null && pc.allLoadedPosts.isNotEmpty)
+                TextButton(
+                  onPressed: widget.onOpenPostsFeed,
+                  child: Text(
+                    s.pubExploreFullFeed,
+                    style: TextStyle(
+                      color: p.gold,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
               ChoiceChip(
-                label: Text('${s.savedOnly} (${c.bookmarkedArticles.length})'),
-                selected: _savedOnly,
-                onSelected: (_) => setState(() => _savedOnly = true),
+                label: Text('${s.filterAll} (${c.bundle.articles.length + dynamicArticles.length})'),
+                selected: _filter == _ArticlesFilter.all,
+                onSelected: (_) => setState(() => _filter = _ArticlesFilter.all),
+              ),
+              if (showDynamicSection) ...[
+                ChoiceChip(
+                  label: Text('${s.pubFilterPublished} (${dynamicArticles.length})'),
+                  selected: _filter == _ArticlesFilter.published,
+                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.published),
+                ),
+                ChoiceChip(
+                  label: Text('${s.pubFilterOfflineGuides} (${c.bundle.articles.length})'),
+                  selected: _filter == _ArticlesFilter.offline,
+                  onSelected: (_) => setState(() => _filter = _ArticlesFilter.offline),
+                ),
+              ],
+              ChoiceChip(
+                label: Text('${s.savedOnly} ($totalSavedCount)'),
+                selected: _filter == _ArticlesFilter.saved,
+                onSelected: (_) => setState(() => _filter = _ArticlesFilter.saved),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          if (articles.isEmpty)
+          if (visibleDynamic.isEmpty && localGuides.isEmpty)
             NexaryxEmptyState(
               icon: Icons.bookmark_border_rounded,
               title: s.noSavedArticles,
             )
-          else
-            for (var i = 0; i < articles.length; i++) ...[
-              StaggeredEntrance(
-                index: i,
-                child: _ArticleCard(
-                  article: articles[i],
-                  colors: _articleGradients[i % _articleGradients.length],
+          else ...[
+            if (visibleDynamic.isNotEmpty) ...[
+              Text(
+                s.pubDynamicArticlesSection,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              for (final post in visibleDynamic) ...[
+                PublishedPostCard(
+                  post: post,
                   isAr: c.isAr,
-                  bookmarked: c.isArticleBookmarked(articles[i].slug),
-                  warningLabel: s.warningLabel,
-                  summaryLabel: s.arabicSummaryNote,
-                  onTap: () => widget.onOpenArticle(articles[i]),
-                  onToggleBookmark: () => c.toggleArticleBookmark(articles[i].slug),
-              ),
-              ),
-              const SizedBox(height: 12),
+                  strings: s,
+                  categoryLabel: pc?.categoryById(post.categoryId)?.name(c.isAr),
+                  bookmarked: pc?.isBookmarked(post.id) == true,
+                  onTap: () => widget.onOpenPublishedPost!(post),
+                  onToggleBookmark: () => pc?.toggleBookmark(post.id),
+                ),
+                const SizedBox(height: 12),
+              ],
             ],
+            if (localGuides.isNotEmpty) ...[
+              if (visibleDynamic.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  s.pubOfflineGuidesSection,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+              ],
+              for (var i = 0; i < localGuides.length; i++) ...[
+                StaggeredEntrance(
+                  index: i,
+                  child: _ArticleCard(
+                    article: localGuides[i],
+                    colors: _articleGradients[i % _articleGradients.length],
+                    isAr: c.isAr,
+                    bookmarked: c.isArticleBookmarked(localGuides[i].slug),
+                    warningLabel: s.warningLabel,
+                    summaryLabel: s.arabicSummaryNote,
+                    onTap: () => widget.onOpenArticle(localGuides[i]),
+                    onToggleBookmark: () => c.toggleArticleBookmark(localGuides[i].slug),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ],
+          ],
         ],
       );
+    }
+
+    final body = pc != null
+        ? ListenableBuilder(
+            listenable: pc,
+            builder: (_, __) => buildContent(),
+          )
+        : buildContent();
 
     if (widget.embedded) return body;
 

@@ -30,6 +30,9 @@ class FirestoreUserRepository implements CloudSyncGateway {
   DocumentReference<Map<String, dynamic>> _gamificationRef(String uid) =>
       _db.collection('users').doc(uid).collection('private').doc('gamification');
 
+  DocumentReference<Map<String, dynamic>> _postBookmarksRef(String uid) =>
+      _db.collection('users').doc(uid).collection('private').doc('post_bookmarks');
+
   DateTime? _toDate(Object? v) => v is Timestamp ? v.toDate().toUtc() : null;
 
   List<String> _toStringList(Object? v, int maxSize) {
@@ -313,6 +316,7 @@ class FirestoreUserRepository implements CloudSyncGateway {
     batch.delete(_prefsRef(uid));
     batch.delete(_learningRef(uid));
     batch.delete(_gamificationRef(uid));
+    batch.delete(_postBookmarksRef(uid));
     batch.delete(_profileRef(uid));
     await batch.commit();
   }

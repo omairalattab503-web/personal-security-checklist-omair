@@ -41,6 +41,10 @@ import '../protection/protection_models.dart';
 import '../protection/protection_repository.dart';
 import '../protection/protection_secret_store.dart';
 import '../protection/security_score_screen.dart';
+import '../publishing/dynamic_posts_scope.dart';
+import '../publishing/post_detail_screen.dart';
+import '../publishing/posts_feed_screen.dart';
+import '../publishing/publishing_models.dart';
 import '../settings/settings_screen.dart';
 import '../stories/story_detail_screen.dart';
 import '../threat_intel/platform_safety_screen.dart';
@@ -450,6 +454,53 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  void _openPublishedPost(PublishedPost post) {
+    final pc = DynamicPostsScope.maybeOf(context);
+    if (pc == null) return;
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => PostDetailScreen(
+          post: post,
+          controller: pc,
+          isAr: widget.controller.isAr,
+          strings: widget.controller.strings,
+          onOpenPost: _openPublishedPost,
+          onOpenCategory: (catId) {
+            Navigator.of(context).pop();
+            _openPostsFeed(categoryId: catId);
+          },
+          onOpenTag: (tagId) {
+            Navigator.of(context).pop();
+            _openPostsFeed(tagId: tagId);
+          },
+          onInternalRoute: _handleInternalRoute,
+        ),
+      ),
+    );
+  }
+
+  void _openPostsFeed({
+    String? categoryId,
+    String? tagId,
+    PublishedContentType? contentType,
+  }) {
+    final pc = DynamicPostsScope.maybeOf(context);
+    if (pc == null) return;
+    Navigator.of(context).push(
+      FadeSlideRoute<void>(
+        builder: (_) => PostsFeedScreen(
+          controller: pc,
+          isAr: widget.controller.isAr,
+          strings: widget.controller.strings,
+          onOpenPost: _openPublishedPost,
+          initialCategoryId: categoryId,
+          initialTagId: tagId,
+          initialContentType: contentType,
+        ),
+      ),
+    );
+  }
+
   void _openBasirahChat() {
     _selectTab(2);
   }
@@ -492,6 +543,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       }
       Navigator.of(context).popUntil((r) => r.isFirst);
       _openLearningSubTab(3);
+      return;
+    }
+
+    if (parts.first == 'post') {
+      final pc = DynamicPostsScope.maybeOf(context);
+      if (pc != null && parts.length >= 2) {
+        pc.resolvePostBySlug(parts[1]).then((post) {
+          if (!mounted) return;
+          if (post != null) {
+            _openPublishedPost(post);
+          } else {
+            _openPostsFeed();
+          }
+        });
+        return;
+      }
+      if (pc != null) _openPostsFeed();
     }
   }
 
@@ -499,6 +567,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final uc = widget.updateController;
     final bc = _effectiveBasirahController;
+    final pc = DynamicPostsScope.maybeOf(context);
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
@@ -559,6 +628,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
                             onOpenStory: _openStory,
+                            dynamicPostsController: pc,
+                            onOpenPublishedPost: pc != null ? _openPublishedPost : null,
+                            onOpenPostsFeed: pc != null ? () => _openPostsFeed() : null,
                             onOpenProfileTab: () => _selectTab(4),
                             onCelebrate: () => _celebrate(showSnack: true),
                           ),
@@ -571,6 +643,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             onOpenLesson: _openLesson,
                             onOpenStory: _openStory,
                             onOpenArticle: _openArticle,
+                            dynamicPostsController: pc,
+                            onOpenPublishedPost: pc != null ? _openPublishedPost : null,
+                            onOpenPostsFeed: pc != null ? () => _openPostsFeed() : null,
                           ),
                           BasirahChatScreen(
                             basirahController: bc,

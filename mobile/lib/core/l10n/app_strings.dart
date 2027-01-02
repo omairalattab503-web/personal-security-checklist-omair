@@ -1676,4 +1676,91 @@ class AppStrings {
         'Revisit visual recommendations and optional avatar without resetting progress.',
       );
   String get settingsAvatarPickerTitle => t('الرمز الشخصي الاختياري', 'Optional Avatar Badge');
+
+  // ==================== Phase 04 M7: Dynamic Publishing ====================
+  String get pubFeedTitle => t('مكتبة النشر والتوعية', 'Published Updates');
+  String get pubFeedSubtitle => t(
+        'مقالات وقصص وتنبيهات منشورة من فريق CYBERELLE.',
+        'Articles, stories, and security alerts published by CYBERELLE.',
+      );
+  String get pubHomeSectionTitle => t('أحدث المنشورات', 'Latest Publications');
+  String get pubHomeViewAll => t('عرض الكل', 'View All');
+  String get pubSearchHint => t(
+        'ابحث في المقالات والقصص والتنبيهات…',
+        'Search articles, stories & alerts…',
+      );
+  String get pubFilterAll => t('الكل', 'All');
+  String get pubFilterArticles => t('مقالات', 'Articles');
+  String get pubFilterStories => t('قصص', 'Stories');
+  String get pubFilterAlerts => t('تنبيهات', 'Alerts');
+  String get pubFilterSaved => t('المحفوظة', 'Saved');
+  String get pubFilterPublished => t('المنشورة', 'Published');
+  String get pubFilterOfflineGuides => t('الأدلة المحلية', 'Offline Guides');
+  String get pubFeaturedBadge => t('مميز', 'Featured');
+  String get pubPublishedBadge => t('منشور', 'Published');
+  String get pubOfflineGuideBadge => t('دليل محلي', 'Offline Guide');
+  String get pubSeverityInfo => t('معلومة أمنية', 'Advisory');
+  String get pubSeverityWarning => t('تحذير مهم', 'Warning');
+  String get pubSeverityCritical => t('تنبيه عاجل', 'Critical Alert');
+  String get pubOfflineBanner => t(
+        'أنت غير متصل بالإنترنت — تُعرض آخر نسخة محفوظة محلياً.',
+        'You are offline — showing your last saved local copy.',
+      );
+  String get pubErrorGeneric => t(
+        'تعذر تحميل المنشورات الآن. حاول مرة أخرى.',
+        'Could not load published content right now. Please retry.',
+      );
+  String get pubErrorPermission => t(
+        'ليست لديك صلاحية للوصول إلى هذا المحتوى.',
+        'You do not have permission to view this content.',
+      );
+  String get pubErrorSessionExpired => t(
+        'انتهت صلاحية الجلسة. سجّل الدخول مجدداً أو تابع كضيف.',
+        'Your session expired. Sign in again or continue as guest.',
+      );
+  String get pubEmptyTitle => t('لا توجد منشورات حالياً', 'No published posts yet');
+  String get pubEmptySubtitle => t(
+        'ستظهر المقالات والتنبيهات الجديدة هنا فور نشرها. تبقى جميع الدروس والأدلة المحلية متاحة دائماً.',
+        'New articles and alerts will appear here when published. All offline lessons and guides remain available.',
+      );
+  String get pubEmptySavedTitle => t('لا توجد منشورات محفوظة بعد', 'No saved posts yet');
+  String get pubEmptyFilteredTitle => t('لا توجد نتائج مطابقة', 'No matching posts');
+  String get pubDisabledTitle => t('النشر الديناميكي متوقف مؤقتاً', 'Dynamic publishing paused');
+  String get pubLoadMore => t('تحميل المزيد', 'Load more');
+  String get pubLoadingMore => t('جارٍ تحميل المزيد…', 'Loading more…');
+  String get pubRetry => t('إعادة المحاولة', 'Retry');
+  String get pubResetFilters => t('إعادة ضبط الفلاتر', 'Reset filters');
+  String get pubByAuthorPrefix => t('بقلم', 'By');
+  String get pubPublishedOn => t('نُشر في', 'Published');
+  String get pubRelatedTitle => t('منشورات ذات صلة', 'Related Posts');
+  String get pubGalleryTitle => t('معرض الصور', 'Image Gallery');
+  String get pubVideoPlayLabel => t('تشغيل الفيديو', 'Play video');
+  String get pubVideoLoading => t('جارٍ تجهيز الفيديو…', 'Preparing video…');
+  String get pubVideoError => t(
+        'تعذر تشغيل الفيديو داخل التطبيق. يمكنك إعادة المحاولة أو فتحه خارجياً.',
+        'Could not play video in-app. Retry or open safely in your browser.',
+      );
+  String get pubVideoOpenExternal => t('فتح الفيديو خارجياً', 'Open video externally');
+  String get pubMediaUnavailable => t('تعذر تحميل الصورة', 'Image unavailable');
+  String get pubPrivateMediaLocked => t(
+        'وسائط محمية — سجّل الدخول بحساب مصرح له للعرض.',
+        'Protected media — sign in with an authorized account to view.',
+      );
+  String get pubPrivateMediaDenied => t(
+        'ليس لديك إذن للوصول إلى هذا الملف الخاص.',
+        'You are not authorized to access this private asset.',
+      );
+  String get pubShareTitle => t('مشاركة المنشور', 'Share Post');
+  String get pubCopyText => t('نسخ الملخص والرابط', 'Copy summary & link');
+  String get pubCopyLink => t('نسخ الرابط فقط', 'Copy link only');
+  String get pubCopiedSnack => t('تم النسخ إلى الحافظة.', 'Copied to clipboard.');
+  String get pubOpenLink => t('فتح الرابط', 'Open link');
+  String get pubNewStoriesSection => t('قصص منشورة جديدة', 'Newly Published Stories');
+  String get pubCuratedStoriesSection => t('قصص واقعية مختارة', 'Curated Real-World Stories');
+  String get pubDynamicArticlesSection => t('مقالات منشورة حديثاً', 'Latest Published Articles');
+  String get pubOfflineGuidesSection => t('الأدلة المحلية الكاملة', 'Built-in Offline Guides');
+  String get pubExploreFullFeed => t('تصفّح كل المنشورات', 'Explore full feed');
+  String get pubWarningLabel => t('تنبيه أمني', 'Security Warning');
+  String get pubCategoriesLabel => t('التصنيفات', 'Categories');
+  String get pubTagsLabel => t('الوسوم', 'Tags');
 }

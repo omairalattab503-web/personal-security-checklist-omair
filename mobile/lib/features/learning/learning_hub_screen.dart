@@ -9,6 +9,8 @@ import '../articles/articles_screen.dart';
 import '../checklists/checklists_screen.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/learning_journey_view.dart';
+import '../publishing/dynamic_posts_controller.dart';
+import '../publishing/publishing_models.dart';
 import '../stories/stories_screen.dart';
 
 /// Unified **TAB 02 — تعلّمي (Learning)** hub.
@@ -30,6 +32,9 @@ class LearningHubScreen extends StatefulWidget {
     this.onOpenLesson,
     required this.onOpenStory,
     required this.onOpenArticle,
+    this.dynamicPostsController,
+    this.onOpenPublishedPost,
+    this.onOpenPostsFeed,
   });
 
   final AppController controller;
@@ -40,6 +45,9 @@ class LearningHubScreen extends StatefulWidget {
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(CyberStory story) onOpenStory;
   final void Function(GuideArticle article) onOpenArticle;
+  final DynamicPostsController? dynamicPostsController;
+  final void Function(PublishedPost post)? onOpenPublishedPost;
+  final VoidCallback? onOpenPostsFeed;
 
   @override
   State<LearningHubScreen> createState() => _LearningHubScreenState();
@@ -205,11 +213,16 @@ class _LearningHubScreenState extends State<LearningHubScreen> {
           StoriesScreen(
             controller: c,
             onOpenStory: widget.onOpenStory,
+            dynamicPostsController: widget.dynamicPostsController,
+            onOpenPublishedPost: widget.onOpenPublishedPost,
             embedded: true,
           ),
           ArticlesScreen(
             controller: c,
             onOpenArticle: widget.onOpenArticle,
+            dynamicPostsController: widget.dynamicPostsController,
+            onOpenPublishedPost: widget.onOpenPublishedPost,
+            onOpenPostsFeed: widget.onOpenPostsFeed,
             embedded: true,
           ),
         ],

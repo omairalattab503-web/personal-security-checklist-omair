@@ -21,6 +21,10 @@ import 'features/basirah/basirah_intelligence_controller.dart';
 import 'features/gamification/gamification_controller.dart';
 import 'features/gamification/gamification_repository.dart';
 import 'features/protection/protection_controller.dart';
+import 'features/publishing/cloudinary_media_service.dart';
+import 'features/publishing/dynamic_posts_controller.dart';
+import 'features/publishing/post_bookmarks_repository.dart';
+import 'features/publishing/publishing_repository.dart';
 import 'features/sync/cloud_sync_gateway.dart';
 import 'features/sync/firestore_user_repository.dart';
 import 'features/sync/sync_controller.dart';
@@ -118,6 +122,23 @@ Future<void> main() async {
   );
   await threatRadarController.init();
 
+  final dynamicPostsController = DynamicPostsController(
+    gateway: firebaseReady
+        ? FirestorePublishingRepository()
+        : const NoopPublishingGateway(),
+    privateMediaGateway: firebaseReady
+        ? CloudFunctionsPrivateMediaGateway()
+        : const NoopPrivateMediaGateway(),
+    bookmarksRepository: PostBookmarksRepository(
+      scopePrefix: activeScopePrefix,
+      cloudGateway: firebaseReady
+          ? FirestorePostBookmarksGateway()
+          : const NoopPostBookmarksCloudGateway(),
+    ),
+  );
+  // Load cached content immediately and refresh remotely without blocking startup.
+  dynamicPostsController.init(fetchRemote: firebaseReady);
+
   final accountCoordinator = AccountCoordinator(
     authController: authController,
     syncController: syncController,
@@ -125,6 +146,7 @@ Future<void> main() async {
     scopeManager: scopeManager,
     gamificationController: gamificationController,
     threatRadarController: threatRadarController,
+    dynamicPostsController: dynamicPostsController,
     onWipeTier1Local: () async {
       await basirahController.clearAllConversations();
       await basirahController.removeApiKey();
@@ -150,6 +172,7 @@ Future<void> main() async {
     protectionController: protectionController,
     threatRadarController: threatRadarController,
     accountCoordinator: accountCoordinator,
+    dynamicPostsController: dynamicPostsController,
   ));
 
   // Automatically checks for content & (on direct builds) signed APK updates.
