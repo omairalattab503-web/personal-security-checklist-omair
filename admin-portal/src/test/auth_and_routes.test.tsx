@@ -184,6 +184,31 @@ describe('Phase 04 M4 — Authentication, Protected Routes & RBAC', () => {
       vi.useRealTimers();
     }
   });
+
+  it('renders honest backend_unavailable state when Cloud Functions are undeployed or offline', async () => {
+    const user = userEvent.setup();
+    const backend = createMockBackend({
+      initialUser: {
+        uid: 'u3',
+        email: 'owner@cyberelle.org',
+        emailVerified: true,
+        displayName: 'Omair',
+      },
+      profile: Object.assign(new Error('Service unavailable'), {
+        code: 'functions/unavailable',
+      }),
+    });
+    render(<App backend={backend} />);
+
+    expect(
+      await screen.findByText(/الخدمات الإدارية غير متاحة حاليًا|Administrative Services Unavailable/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/لوحة التحكم/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /إعادة المحاولة|Retry/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /تسجيل الخروج|Sign Out/i }));
+    await waitFor(() => expect(backend.signOutSpy).toHaveBeenCalledTimes(1));
+  });
 });
 
 import { useAuth } from '../app/AuthContext';

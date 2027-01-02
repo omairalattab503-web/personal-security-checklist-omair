@@ -65,6 +65,9 @@ export const en = {
   unauthorizedTitle: 'Access Restricted',
   unauthorizedDesc:
     'Your account does not hold an active administrative role on CYBERELLE. Contact the Super Admin if you believe this is an error.',
+  backendUnavailableTitle: 'Administrative Services Unavailable',
+  backendUnavailableDesc:
+    'Backend Cloud Functions are awaiting production activation or are temporarily unreachable. No privileges were granted and your account remains safe.',
   forbiddenSectionTitle: 'Insufficient Permissions (403)',
   forbiddenSectionDesc: 'Your current role does not permit access to this section.',
   backToDashboard: 'Back to Dashboard',

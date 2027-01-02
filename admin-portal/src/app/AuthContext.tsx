@@ -19,8 +19,37 @@ export type AuthStatus =
   | 'unauthenticated'
   | 'email_unverified'
   | 'unauthorized'
+  | 'backend_unavailable'
   | 'session_expired'
   | 'authenticated';
+
+function isBackendUnavailableError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const maybe = err as { code?: unknown; message?: unknown; name?: unknown };
+  const code = typeof maybe.code === 'string' ? maybe.code.toLowerCase() : '';
+  const msg = typeof maybe.message === 'string' ? maybe.message.toLowerCase() : '';
+  if (
+    code.includes('permission-denied') ||
+    code.includes('unauthenticated') ||
+    msg.includes('permission-denied') ||
+    msg.includes('unauthorized') ||
+    msg.includes('revoked') ||
+    msg.includes('inactive')
+  ) {
+    return false;
+  }
+  return (
+    code.includes('unavailable') ||
+    code.includes('not-found') ||
+    code.includes('deadline-exceeded') ||
+    code.includes('internal') ||
+    code.includes('network') ||
+    maybe.name === 'TypeError' ||
+    msg.includes('failed to fetch') ||
+    msg.includes('unavailable') ||
+    msg.includes('network')
+  );
+}
 
 const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 const DEFAULT_WARNING_BEFORE_MS = 2 * 60 * 1000; // 2 minutes warning
@@ -34,6 +63,7 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
+  retryVerification: () => Promise<void>;
   dismissSessionExpired: () => void;
   resetIdleTimer: () => void;
   hasRole: (allowed: readonly AdminRole[]) => boolean;
@@ -101,9 +131,11 @@ export function AuthProvider({
         setProfile(verified);
         expiredFlagRef.current = false;
         setStatus('authenticated');
-      } catch {
+      } catch (err) {
         setProfile(null);
-        setStatus('unauthorized');
+        setStatus(
+          isBackendUnavailableError(err) ? 'backend_unavailable' : 'unauthorized',
+        );
       }
     },
     [backend, clearTimers],
@@ -198,6 +230,11 @@ export function AuthProvider({
     setStatus('unauthenticated');
   }, []);
 
+  const retryVerification = useCallback(async () => {
+    setStatus('loading');
+    await verifyStaffSession(user);
+  }, [user, verifyStaffSession]);
+
   const hasRole = useCallback(
     (allowed: readonly AdminRole[]) => {
       if (status !== 'authenticated' || !profile) return false;
@@ -217,6 +254,7 @@ export function AuthProvider({
         signIn,
         sendPasswordReset,
         signOut,
+        retryVerification,
         dismissSessionExpired,
         resetIdleTimer,
         hasRole,

@@ -67,6 +67,9 @@ export const ar: PortalStrings = {
   unauthorizedTitle: 'وصول غير مصرّح به',
   unauthorizedDesc:
     'لا يمتلك هذا الحساب دورًا إداريًا نشطًا في CYBERELLE. تواصل مع المدير الأعلى إذا كنت تعتقد أن هذا خطأ.',
+  backendUnavailableTitle: 'الخدمات الإدارية غير متاحة حاليًا',
+  backendUnavailableDesc:
+    'خدمات Cloud Functions الخلفية بانتظار التفعيل الإنتاجي أو يتعذر الوصول إليها مؤقتًا. لم تُمنح أي صلاحيات، ولم تتأثر بياناتك.',
   forbiddenSectionTitle: 'صلاحيات غير كافية (403)',
   forbiddenSectionDesc: 'دورك الحالي لا يسمح بالوصول إلى هذا القسم.',
   backToDashboard: 'العودة للوحة الرئيسية',

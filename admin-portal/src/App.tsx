@@ -107,6 +107,7 @@ function PortalRouter() {
 
   if (status === 'unauthenticated') return <LoginPage />;
   if (status === 'email_unverified') return <AccessStatePage mode="email_unverified" />;
+  if (status === 'backend_unavailable') return <AccessStatePage mode="backend_unavailable" />;
   if (status === 'unauthorized') return <AccessStatePage mode="unauthorized" />;
   if (status === 'session_expired') return <AccessStatePage mode="session_expired" />;
 

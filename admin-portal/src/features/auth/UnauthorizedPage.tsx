@@ -1,17 +1,17 @@
-import { Clock, Languages, MailWarning, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { Clock, CloudOff, Languages, MailWarning, Moon, ShieldAlert, Sun } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { useTheme } from '../../app/ThemeContext';
 import { CyberelleLogo } from '../../design-system/CyberelleLogo';
 import { useI18n } from '../../i18n/I18nContext';
 
 interface AccessStatePageProps {
-  mode: 'unauthorized' | 'email_unverified' | 'session_expired';
+  mode: 'unauthorized' | 'email_unverified' | 'session_expired' | 'backend_unavailable';
 }
 
 export function AccessStatePage({ mode }: AccessStatePageProps) {
   const { strings, toggleLocale } = useI18n();
   const { theme, toggleTheme } = useTheme();
-  const { signOut, dismissSessionExpired, user } = useAuth();
+  const { signOut, retryVerification, dismissSessionExpired, user } = useAuth();
 
   const config =
     mode === 'email_unverified'
@@ -22,7 +22,20 @@ export function AccessStatePage({ mode }: AccessStatePageProps) {
           desc: strings.emailUnverifiedDesc,
           cta: strings.signOutBtn,
           onAction: () => void signOut(),
+          secondaryCta: null as string | null,
+          onSecondary: null as (() => void) | null,
         }
+      : mode === 'backend_unavailable'
+        ? {
+            icon: CloudOff,
+            color: 'var(--cy-info)',
+            title: strings.backendUnavailableTitle,
+            desc: strings.backendUnavailableDesc,
+            cta: strings.retry,
+            onAction: () => void retryVerification(),
+            secondaryCta: strings.signOutBtn,
+            onSecondary: () => void signOut(),
+          }
       : mode === 'session_expired'
         ? {
             icon: Clock,
@@ -31,6 +44,8 @@ export function AccessStatePage({ mode }: AccessStatePageProps) {
             desc: strings.sessionExpiredDesc,
             cta: strings.returnToLogin,
             onAction: dismissSessionExpired,
+            secondaryCta: null as string | null,
+            onSecondary: null as (() => void) | null,
           }
         : {
             icon: ShieldAlert,
@@ -39,6 +54,8 @@ export function AccessStatePage({ mode }: AccessStatePageProps) {
             desc: strings.unauthorizedDesc,
             cta: strings.signOutBtn,
             onAction: () => void signOut(),
+            secondaryCta: null as string | null,
+            onSecondary: null as (() => void) | null,
           };
 
   const Icon = config.icon;
@@ -97,7 +114,7 @@ export function AccessStatePage({ mode }: AccessStatePageProps) {
             {user.email}
           </p>
         )}
-        <div style={{ marginBlockStart: '1.5rem' }}>
+        <div style={{ marginBlockStart: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
           <button
             type="button"
             className="cy-btn cy-btn-primary"
@@ -106,6 +123,16 @@ export function AccessStatePage({ mode }: AccessStatePageProps) {
           >
             {config.cta}
           </button>
+          {config.secondaryCta && config.onSecondary && (
+            <button
+              type="button"
+              className="cy-btn cy-btn-secondary"
+              onClick={config.onSecondary}
+              style={{ inlineSize: '100%' }}
+            >
+              {config.secondaryCta}
+            </button>
+          )}
         </div>
       </div>
     </main>
