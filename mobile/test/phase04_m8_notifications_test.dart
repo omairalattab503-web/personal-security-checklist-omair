@@ -476,6 +476,7 @@ void main() {
           titleEn: 'Stale',
           bodyAr: 'يجب تجاهله',
           bodyEn: 'Must be discarded',
+          route: 'cyberelle://inbox',
           publishedAt: DateTime.utc(2027, 1, 2),
         ),
       ]);
