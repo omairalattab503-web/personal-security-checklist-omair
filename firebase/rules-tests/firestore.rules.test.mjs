@@ -12,10 +12,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 
@@ -261,5 +263,242 @@ describe('CYBERELLE Phase 02 — Private Preferences, Learning & Gamification', 
 
     const snap = await getDoc(doc(db, 'users', 'alice'));
     if (snap.exists()) throw new Error('Expected /users/alice to be deleted');
+  });
+});
+
+// =========================================================================
+// Phase 04 M2 — Dual-Layer RBAC, Bookmarks & Dynamic Publishing Collections
+// =========================================================================
+
+async function seedAdminRole(uid, role, active = true) {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'admin_roles', uid), {
+      schemaVersion: 1,
+      uid,
+      role,
+      active,
+      displayName: `${role} user`,
+      assignedByUid: 'bootstrap-cli',
+      createdAt: Timestamp.fromMillis(1700000000000),
+      updatedAt: Timestamp.fromMillis(1700000000000),
+      revokedAt: active ? null : Timestamp.fromMillis(1700000001000),
+    });
+  });
+}
+
+function staffCtx(uid, role, emailVerified = true) {
+  return testEnv.authenticatedContext(uid, {
+    email_verified: emailVerified,
+    cyberelleRole: role,
+  });
+}
+
+describe('CYBERELLE Phase 04 M2 — /users/{uid}/private/post_bookmarks', () => {
+  it('allows owner CRUD with strict schema and blocks cross-user, list, oversize, and extra keys', async () => {
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+    const ref = doc(aliceDb, 'users', 'alice', 'private', 'post_bookmarks');
+
+    await assertSucceeds(setDoc(ref, {
+      schemaVersion: 1,
+      postIds: ['post-1', 'post-2'],
+      updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(getDoc(ref));
+    await assertFails(getDocs(collection(aliceDb, 'users', 'alice', 'private')));
+    await assertFails(getDoc(doc(bobDb, 'users', 'alice', 'private', 'post_bookmarks')));
+    await assertFails(updateDoc(ref, {
+      postIds: Array.from({ length: 301 }, (_, i) => `p-${i}`),
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(ref, {
+      schemaVersion: 1,
+      postIds: ['post-1'],
+      extra: true,
+      updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+});
+
+describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => {
+  it('exposes only published+public+past posts to anon/users and allows editorial staff to read drafts', async () => {
+    const past = Timestamp.fromMillis(Date.now() - 60_000);
+
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'posts', 'pub-public'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: past,
+        titleEn: 'Public Guide',
+      });
+      await setDoc(doc(db, 'posts', 'pub-internal'), {
+        status: 'published',
+        visibility: 'internal',
+        publishedAt: past,
+        titleEn: 'Internal Only',
+      });
+      await setDoc(doc(db, 'posts', 'draft-1'), {
+        status: 'draft',
+        visibility: 'public',
+        publishedAt: null,
+        titleEn: 'Secret Draft',
+      });
+      await setDoc(doc(db, 'posts', 'review-1'), {
+        status: 'in_review',
+        visibility: 'public',
+        publishedAt: null,
+      });
+      await setDoc(doc(db, 'posts', 'sched-1'), {
+        status: 'scheduled',
+        visibility: 'public',
+        publishedAt: null,
+      });
+      await setDoc(doc(db, 'posts', 'arch-1'), {
+        status: 'archived',
+        visibility: 'public',
+        publishedAt: past,
+      });
+    });
+
+    await seedAdminRole('ed-1', 'editor', true);
+    await seedAdminRole('revoked-1', 'admin', false);
+    await seedAdminRole('mismatch-1', 'editor', true);
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext('normal-1', { email_verified: true }).firestore();
+    const unverifiedEdDb = staffCtx('ed-1', 'editor', false).firestore();
+    const revokedAdminDb = staffCtx('revoked-1', 'admin', true).firestore();
+    const mismatchAdminDb = staffCtx('mismatch-1', 'admin', true).firestore();
+    const editorDb = staffCtx('ed-1', 'editor', true).firestore();
+
+    // Public/normal users: allowed on published+public (timestamped) posts only.
+    // Backend Admin SDK keeps future-dated posts in `status: 'scheduled'` so mobile
+    // queries remain clock-skew safe without passing client timestamps into rules.
+    for (const db of [anonDb, userDb]) {
+      await assertSucceeds(getDoc(doc(db, 'posts', 'pub-public')));
+      await assertSucceeds(getDocs(query(
+        collection(db, 'posts'),
+        where('status', '==', 'published'),
+        where('visibility', '==', 'public'),
+      )));
+      await assertFails(getDoc(doc(db, 'posts', 'pub-internal')));
+      await assertFails(getDoc(doc(db, 'posts', 'draft-1')));
+      await assertFails(getDoc(doc(db, 'posts', 'review-1')));
+      await assertFails(getDoc(doc(db, 'posts', 'sched-1')));
+      await assertFails(getDoc(doc(db, 'posts', 'arch-1')));
+      await assertFails(getDocs(collection(db, 'posts')));
+    }
+
+    // Unverified email, revoked admin, or mismatched role claim CANNOT read drafts
+    for (const db of [unverifiedEdDb, revokedAdminDb, mismatchAdminDb]) {
+      await assertFails(getDoc(doc(db, 'posts', 'draft-1')));
+    }
+
+    // Active verified editor CAN read drafts/internal/archived
+    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'draft-1')));
+    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'pub-internal')));
+    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'arch-1')));
+
+    // ZERO direct client writes permitted even for active verified super_admin
+    await seedAdminRole('sa-1', 'super_admin', true);
+    const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
+    await assertFails(setDoc(doc(superDb, 'posts', 'hack'), { status: 'published' }));
+    await assertFails(updateDoc(doc(superDb, 'posts', 'pub-public'), { titleEn: 'Hijack' }));
+    await assertFails(deleteDoc(doc(superDb, 'posts', 'pub-public')));
+  });
+
+  it('exposes only active categories/tags to public and denies all client writes', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'categories', 'cat-on'), { active: true, nameEn: 'Safety' });
+      await setDoc(doc(db, 'categories', 'cat-off'), { active: false, nameEn: 'Hidden' });
+      await setDoc(doc(db, 'tags', 'tag-on'), { active: true, nameEn: '2FA' });
+      await setDoc(doc(db, 'tags', 'tag-off'), { active: false, nameEn: 'Old' });
+    });
+    await seedAdminRole('ed-1', 'editor', true);
+    await seedAdminRole('ad-1', 'admin', true);
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const editorDb = staffCtx('ed-1', 'editor', true).firestore();
+    const adminDb = staffCtx('ad-1', 'admin', true).firestore();
+
+    await assertSucceeds(getDoc(doc(anonDb, 'categories', 'cat-on')));
+    await assertFails(getDoc(doc(anonDb, 'categories', 'cat-off')));
+    await assertSucceeds(getDoc(doc(editorDb, 'categories', 'cat-off')));
+    await assertSucceeds(getDoc(doc(anonDb, 'tags', 'tag-on')));
+    await assertFails(getDoc(doc(anonDb, 'tags', 'tag-off')));
+    await assertSucceeds(getDoc(doc(editorDb, 'tags', 'tag-off')));
+
+    await assertFails(setDoc(doc(adminDb, 'categories', 'cat-new'), { active: true }));
+    await assertFails(setDoc(doc(adminDb, 'tags', 'tag-new'), { active: true }));
+  });
+});
+
+describe('CYBERELLE Phase 04 M2 — Media, Tickets, Notifications, Roles, Logs, Jobs & Settings', () => {
+  it('enforces strict role-based read boundaries and blocks ALL client writes', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'media', 'm1'), { status: 'ready' });
+      await setDoc(doc(db, 'media_upload_tickets', 't1'), { status: 'pending' });
+      await setDoc(doc(db, 'notifications', 'n1'), { status: 'sent' });
+      await setDoc(doc(db, 'admin_activity_logs', 'log-ed'), { actorUid: 'ed-1', action: 'post.draft' });
+      await setDoc(doc(db, 'admin_activity_logs', 'log-ad'), { actorUid: 'ad-1', action: 'post.publish' });
+      await setDoc(doc(db, 'publishing_jobs', 'j1'), { status: 'pending' });
+      await setDoc(doc(db, 'platform_settings', 'public'), { publishingEnabled: true });
+      await setDoc(doc(db, 'platform_settings', 'admin'), { maxImageBytes: 8388608 });
+    });
+
+    await seedAdminRole('ed-1', 'editor', true);
+    await seedAdminRole('ad-1', 'admin', true);
+    await seedAdminRole('sa-1', 'super_admin', true);
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext('user-1', { email_verified: true }).firestore();
+    const editorDb = staffCtx('ed-1', 'editor', true).firestore();
+    const adminDb = staffCtx('ad-1', 'admin', true).firestore();
+    const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
+
+    // Media: editorial staff only, no client writes
+    await assertFails(getDoc(doc(anonDb, 'media', 'm1')));
+    await assertFails(getDoc(doc(userDb, 'media', 'm1')));
+    await assertSucceeds(getDoc(doc(editorDb, 'media', 'm1')));
+    await assertFails(setDoc(doc(superDb, 'media', 'm2'), { status: 'ready' }));
+
+    // Upload tickets: denied to ALL clients (including super_admin)
+    await assertFails(getDoc(doc(superDb, 'media_upload_tickets', 't1')));
+    await assertFails(setDoc(doc(superDb, 'media_upload_tickets', 't2'), { status: 'pending' }));
+
+    // Notifications & publishing_jobs: admin+ read only, no client writes
+    await assertFails(getDoc(doc(editorDb, 'notifications', 'n1')));
+    await assertSucceeds(getDoc(doc(adminDb, 'notifications', 'n1')));
+    await assertFails(setDoc(doc(superDb, 'notifications', 'n2'), { status: 'sent' }));
+    await assertFails(getDoc(doc(editorDb, 'publishing_jobs', 'j1')));
+    await assertSucceeds(getDoc(doc(adminDb, 'publishing_jobs', 'j1')));
+    await assertFails(setDoc(doc(superDb, 'publishing_jobs', 'j2'), { status: 'pending' }));
+
+    // admin_roles: own get, super_admin list, ZERO client writes (no self-escalation!)
+    await assertSucceeds(getDoc(doc(editorDb, 'admin_roles', 'ed-1')));
+    await assertFails(getDoc(doc(editorDb, 'admin_roles', 'ad-1')));
+    await assertFails(getDocs(collection(adminDb, 'admin_roles')));
+    await assertSucceeds(getDocs(collection(superDb, 'admin_roles')));
+    await assertFails(setDoc(doc(userDb, 'admin_roles', 'user-1'), { role: 'super_admin', active: true }));
+    await assertFails(setDoc(doc(superDb, 'admin_roles', 'user-1'), { role: 'admin', active: true }));
+
+    // admin_activity_logs: editor own only, admin+ all, ZERO client writes
+    await assertFails(getDoc(doc(userDb, 'admin_activity_logs', 'log-ed')));
+    await assertSucceeds(getDoc(doc(editorDb, 'admin_activity_logs', 'log-ed')));
+    await assertFails(getDoc(doc(editorDb, 'admin_activity_logs', 'log-ad')));
+    await assertSucceeds(getDoc(doc(adminDb, 'admin_activity_logs', 'log-ad')));
+    await assertFails(setDoc(doc(superDb, 'admin_activity_logs', 'log-fake'), { action: 'forge' }));
+
+    // platform_settings: public get allowed, admin get admin+, list & writes denied
+    await assertSucceeds(getDoc(doc(anonDb, 'platform_settings', 'public')));
+    await assertFails(getDocs(collection(anonDb, 'platform_settings')));
+    await assertFails(getDoc(doc(editorDb, 'platform_settings', 'admin')));
+    await assertSucceeds(getDoc(doc(adminDb, 'platform_settings', 'admin')));
+    await assertFails(setDoc(doc(superDb, 'platform_settings', 'public'), { publishingEnabled: false }));
+    await assertFails(setDoc(doc(superDb, 'platform_settings', 'admin'), { maxImageBytes: 1 }));
   });
 });

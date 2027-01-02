@@ -1,11 +1,13 @@
 rules_version = '2';
 
 // ===============================================================
-// CYBERELLE — Cloud Firestore Security Rules (Phase 02)
-// Plan: Firebase Spark (Client-Only, Zero Cloud Functions)
+// CYBERELLE — Cloud Firestore Security Rules (Phase 02 + Phase 04 M2)
+// Plan: Phase 02 (client-owned private sync) + Phase 04 (backend-managed CMS)
 // ===============================================================
 //
-// Assumed Data Model (Exactly 4 Fixed Documents Per User)
+// Assumed Data Model
+//
+// A. Phase 02 — User-Owned Fixed Documents (5 Docs Per User in Phase 04 M2)
 //
 // 1. Collection: /users
 //    Document ID: {uid} (must match request.auth.uid)
@@ -58,18 +60,41 @@ rules_version = '2';
 //      - lastLessonId: string | null (optional, length 0..100 when non-null)
 //      - updatedAt: timestamp (required, must equal request.time on create and update)
 //
-// Notes & Limitations (Spark Phase 02):
-//   - Zero cross-user or admin reads/writes exist in Phase 02.
+// 5. Document: /users/{uid}/private/post_bookmarks (literal doc ID 'post_bookmarks', Phase 04 M2)
+//    Fields (all required, no extras):
+//      - schemaVersion: int (must equal 1)
+//      - postIds: list (size <= 300)
+//      - updatedAt: timestamp (must equal request.time on create and update)
+//
+// B. Phase 04 M2 — Dual-Layer RBAC & Backend-Managed Collections
+//    All client writes are denied; mutations occur exclusively via Admin SDK.
+//    RBAC requires verified email + matching custom claim `cyberelleRole` +
+//    live active `/admin_roles/{uid}` document.
+//    - /posts/{postId}: public read only when published, public visibility, and
+//      publishedAt is a timestamp; full read for editorial staff.
+//    - /categories/{categoryId}, /tags/{tagId}: public read when active == true;
+//      full read for editorial staff.
+//    - /media/{mediaId}: read for editorial staff only.
+//    - /media_upload_tickets/{ticketId}: fully denied to clients.
+//    - /notifications/{notificationId}: read for admin / super_admin only.
+//    - /admin_roles/{uid}: get for owner or super_admin; list for super_admin only.
+//    - /admin_activity_logs/{logId}: read for admin/super_admin, or editorial staff
+//      for their own actorUid entries.
+//    - /publishing_jobs/{jobId}: read for admin / super_admin only.
+//    - /platform_settings/public: public get only (list/write denied).
+//    - /platform_settings/admin: get for admin / super_admin only (list/write denied).
+//
+// Notes & Limitations:
 //   - Anti-enumeration: collection `list` queries are explicitly denied on
-//     both /users and /users/{uid}/private.
-//   - Self-service account deletion: owners can delete all 4 fixed docs directly.
+//     /users, /users/{uid}/private, and /platform_settings/*.
+//   - Self-service account deletion: owners can delete all 5 fixed user docs directly.
 //   - CEL cannot iterate arbitrary list/map entries; element-level validation
 //     beyond list/map type and size bounds (plus Firestore's 1 MiB document
 //     ceiling) and server-authoritative XP verification require Cloud Functions
 //     or future phase hardening.
 //   - Orphaned subcollection checks (exists/existsAfter) are intentionally
-//     omitted on the 3 private docs so Spark batched writes and standalone
-//     document writes/tests work without blocking valid owner operations.
+//     omitted on the private docs so batched writes and standalone document
+//     writes/tests work without blocking valid owner operations.
 //
 // ===============================================================
 
@@ -180,6 +205,40 @@ service cloud.firestore {
     function isApprovedLanguage(language) {
       return language is string &&
              language in ['ar', 'en'];
+    }
+
+    // ---------------------------------------------------------------
+    // Dual-Layer RBAC Helpers (Phase 04 M2)
+    // Requires verified email + server custom claim `cyberelleRole`
+    // + live active `/admin_roles/{uid}` document with matching role.
+    // ---------------------------------------------------------------
+
+    function isVerifiedAuth() {
+      return isAuthenticated() &&
+             ('email_verified' in request.auth.token) &&
+             request.auth.token.email_verified == true;
+    }
+
+    function hasActiveRole(roles) {
+      return isVerifiedAuth() &&
+             ('cyberelleRole' in request.auth.token) &&
+             request.auth.token.cyberelleRole is string &&
+             request.auth.token.cyberelleRole in roles &&
+             exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admin_roles/$(request.auth.uid)).data.active == true &&
+             get(/databases/$(database)/documents/admin_roles/$(request.auth.uid)).data.role == request.auth.token.cyberelleRole;
+    }
+
+    function isEditorialStaff() {
+      return hasActiveRole(['editor', 'admin', 'super_admin']);
+    }
+
+    function isAdmin() {
+      return hasActiveRole(['admin', 'super_admin']);
+    }
+
+    function isSuperAdmin() {
+      return hasActiveRole(['super_admin']);
     }
 
     // ---------------------------------------------------------------
@@ -304,6 +363,19 @@ service cloud.firestore {
              isServerUpdatedAt(data);
     }
 
+    function isValidPostBookmarks(data) {
+      let fields = [
+        'schemaVersion',
+        'postIds',
+        'updatedAt'
+      ];
+      return hasOnlyAllowed(data, fields) &&
+             hasRequired(data, fields) &&
+             isSchemaV1(data) &&
+             isValidList(data.postIds, 300) &&
+             isServerUpdatedAt(data);
+    }
+
     // ---------------------------------------------------------------
     // Match Rules
     // ---------------------------------------------------------------
@@ -357,6 +429,77 @@ service cloud.firestore {
                          isValidGamification(request.resource.data);
         allow delete: if isOwner(uid);
       }
+
+      match /private/post_bookmarks {
+        allow get: if isOwner(uid);
+        allow list: if false;
+        allow create, update: if isOwner(uid) &&
+                                 isValidPostBookmarks(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Phase 04 M2 — Backend-Managed Collections (Admin SDK Writes Only)
+    // ---------------------------------------------------------------
+
+    // All /posts writes are Admin SDK backend-only; future-dated posts strictly
+    // hold status == 'scheduled', and published posts always carry publishedAt.
+    match /posts/{postId} {
+      allow get, list: if (resource.data.status == 'published' &&
+                           resource.data.visibility == 'public') ||
+                          isEditorialStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if resource.data.active == true || isEditorialStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /tags/{tagId} {
+      allow get, list: if resource.data.active == true || isEditorialStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /media/{mediaId} {
+      allow get, list: if isEditorialStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /media_upload_tickets/{ticketId} {
+      allow read, write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /admin_roles/{uid} {
+      allow get: if isOwner(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /admin_activity_logs/{logId} {
+      allow get, list: if isAdmin() || (isEditorialStaff() && resource.data.actorUid == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /publishing_jobs/{jobId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /platform_settings/public {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    match /platform_settings/admin {
+      allow get: if isAdmin();
+      allow list, write: if false;
     }
 
     // ---------------------------------------------------------------

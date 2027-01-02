@@ -1,0 +1,86 @@
+name: CYBERELLE Firebase Backend
+
+on:
+  push:
+    branches: [master, 'feat/phase04-*']
+    paths:
+      - 'functions/**'
+      - 'firebase/rules-tests/**'
+      - 'firestore.rules'
+      - 'firestore.indexes.json'
+      - 'firebase.json'
+      - '.github/workflows/firebase-backend.yml'
+  pull_request:
+    paths:
+      - 'functions/**'
+      - 'firebase/rules-tests/**'
+      - 'firestore.rules'
+      - 'firestore.indexes.json'
+      - 'firebase.json'
+      - '.github/workflows/firebase-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  functions-unit:
+    name: Cloud Functions v2 (Typecheck, Build & Unit Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install locked dependencies, typecheck, build & test
+        working-directory: functions
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build
+          npm test
+
+  emulator-suite:
+    name: Firestore Rules & Backend Emulator Tests (Zero Billing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install locked test dependencies & build functions
+        run: |
+          npm --prefix firebase/rules-tests ci --no-audit --no-fund
+          npm --prefix functions ci --no-audit --no-fund
+          npm --prefix functions run build
+
+      - name: Run Firestore Rules + Backend Integration Tests in Emulator Suite
+        run: >
+          npx -y firebase-tools@14.27.0 emulators:exec
+          --only firestore,auth
+          --project cyberelle-security
+          "npm --prefix firebase/rules-tests test && npm --prefix functions run test:emulator"
