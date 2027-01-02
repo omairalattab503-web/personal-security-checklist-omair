@@ -19,6 +19,17 @@ export type PostStatus =
 
 export type PostVisibility = 'public' | 'internal';
 
+export type PostContentType = 'article' | 'story' | 'security_alert';
+
+export type AlertSeverity = 'info' | 'warning' | 'critical';
+
+export type PostVersionChangeType =
+  | 'create'
+  | 'edit'
+  | 'transition'
+  | 'scheduled_publish'
+  | 'restore';
+
 export type MediaResourceType = 'image' | 'video';
 
 export type MediaStatus = 'ready' | 'deleting' | 'cleanup_pending' | 'deleted';
@@ -94,6 +105,8 @@ export interface PostSeo {
 export interface PostDocument {
   schemaVersion: 1;
   slug: string;
+  contentType: PostContentType;
+  alertSeverity: AlertSeverity | null;
   titleAr: string;
   titleEn: string;
   summaryAr: string;
@@ -117,12 +130,48 @@ export interface PostDocument {
   featured: boolean;
   readingTimeMin: number;
   seo: PostSeo;
+  currentVersion: number;
+  lastReviewNote: string | null;
   scheduledAt: Timestamp | null;
   publishedAt: Timestamp | null;
   notificationSentAt: Timestamp | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   updatedByUid: string;
+}
+
+export interface PostVersionSnapshot {
+  slug: string;
+  contentType: PostContentType;
+  alertSeverity: AlertSeverity | null;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  blocksAr: ContentBlock[];
+  blocksEn: ContentBlock[];
+  coverMediaId: string | null;
+  galleryMediaIds: string[];
+  videoMediaId: string | null;
+  categoryId: string;
+  tagIds: string[];
+  authorDisplayName: string;
+  visibility: PostVisibility;
+  featured: boolean;
+  seo: PostSeo;
+}
+
+export interface PostVersionDocument {
+  schemaVersion: 1;
+  versionNumber: number;
+  changeType: PostVersionChangeType;
+  changeSummary: string;
+  actorUid: string;
+  actorRole: AdminRole | 'system';
+  actorDisplayName: string;
+  status: PostStatus;
+  snapshot: PostVersionSnapshot;
+  createdAt: Timestamp;
 }
 
 export interface CategoryDocument {

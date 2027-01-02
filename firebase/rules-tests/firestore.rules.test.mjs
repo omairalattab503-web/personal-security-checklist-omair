@@ -502,3 +502,70 @@ describe('CYBERELLE Phase 04 M2 — Media, Tickets, Notifications, Roles, Logs, 
     await assertFails(setDoc(doc(superDb, 'platform_settings', 'admin'), { maxImageBytes: 1 }));
   });
 });
+
+describe('CYBERELLE Phase 04 M5 — Post Versions & Content-Type Visibility', () => {
+  it('restricts /posts/{postId}/versions to active verified editorial staff and denies all client writes', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'posts', 'alert-pub'), {
+        status: 'published',
+        visibility: 'public',
+        contentType: 'security_alert',
+        alertSeverity: 'critical',
+        publishedAt: Timestamp.now(),
+      });
+      await setDoc(doc(db, 'posts', 'story-draft'), {
+        status: 'draft',
+        visibility: 'public',
+        contentType: 'story',
+      });
+      await setDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0001'), {
+        schemaVersion: 1,
+        versionNumber: 1,
+        changeType: 'create',
+        status: 'draft',
+      });
+      await setDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0002'), {
+        schemaVersion: 1,
+        versionNumber: 2,
+        changeType: 'transition',
+        status: 'published',
+      });
+    });
+
+    await seedAdminRole('ed-1', 'editor', true);
+    await seedAdminRole('ad-1', 'admin', true);
+    await seedAdminRole('sa-1', 'super_admin', true);
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext('user-1', { email_verified: true }).firestore();
+    const unverifiedEdDb = staffCtx('ed-1', 'editor', false).firestore();
+    const editorDb = staffCtx('ed-1', 'editor', true).firestore();
+    const adminDb = staffCtx('ad-1', 'admin', true).firestore();
+    const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
+
+    // Public visibility checks for security_alert and story
+    await assertSucceeds(getDoc(doc(anonDb, 'posts', 'alert-pub')));
+    await assertFails(getDoc(doc(anonDb, 'posts', 'story-draft')));
+
+    // Versions: strictly hidden from anon, regular users, and unverified staff
+    await assertFails(getDoc(doc(anonDb, 'posts', 'alert-pub', 'versions', 'v0001')));
+    await assertFails(getDocs(collection(anonDb, 'posts', 'alert-pub', 'versions')));
+    await assertFails(getDoc(doc(userDb, 'posts', 'alert-pub', 'versions', 'v0001')));
+    await assertFails(getDocs(collection(userDb, 'posts', 'alert-pub', 'versions')));
+    await assertFails(getDoc(doc(unverifiedEdDb, 'posts', 'alert-pub', 'versions', 'v0001')));
+
+    // Active verified editorial staff can read & list version history
+    for (const db of [editorDb, adminDb, superDb]) {
+      await assertSucceeds(getDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0001')));
+      await assertSucceeds(getDocs(collection(db, 'posts', 'alert-pub', 'versions')));
+    }
+
+    // ZERO direct client writes to versions even for super_admin
+    for (const db of [editorDb, adminDb, superDb]) {
+      await assertFails(setDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0003'), { versionNumber: 3 }));
+      await assertFails(updateDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0001'), { status: 'archived' }));
+      await assertFails(deleteDoc(doc(db, 'posts', 'alert-pub', 'versions', 'v0001')));
+    }
+  });
+});

@@ -1,13 +1,10 @@
 import {
   Activity,
   Bell,
-  FileText,
-  FolderKanban,
   Image as ImageIcon,
   Lock,
   Settings,
   ShieldCheck,
-  Tag,
 } from 'lucide-react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './app/AdminLayout';
@@ -17,8 +14,12 @@ import { EmptyState, SkeletonCard } from './design-system/States';
 import { ToastProvider } from './design-system/ToastRegion';
 import { LoginPage } from './features/auth/LoginPage';
 import { AccessStatePage } from './features/auth/UnauthorizedPage';
+import { CategoriesPage } from './features/categories/CategoriesPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { MilestonePlaceholderPage } from './features/placeholders/MilestonePlaceholderPage';
+import { PostEditorPage } from './features/posts/PostEditorPage';
+import { PostsPage } from './features/posts/PostsPage';
+import { TagsPage } from './features/tags/TagsPage';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import type { AdminRole, PortalBackend } from './services/portalBackend';
 
@@ -84,18 +85,11 @@ function PortalRouter() {
     <AdminLayout>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route
-          path="/posts"
-          element={<MilestonePlaceholderPage sectionKey="posts" icon={FileText} />}
-        />
-        <Route
-          path="/categories"
-          element={<MilestonePlaceholderPage sectionKey="categories" icon={FolderKanban} />}
-        />
-        <Route
-          path="/tags"
-          element={<MilestonePlaceholderPage sectionKey="tags" icon={Tag} />}
-        />
+        <Route path="/posts" element={<PostsPage />} />
+        <Route path="/posts/new" element={<PostEditorPage />} />
+        <Route path="/posts/:postId" element={<PostEditorPage />} />
+        <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/tags" element={<TagsPage />} />
         <Route
           path="/media"
           element={<MilestonePlaceholderPage sectionKey="media" icon={ImageIcon} />}

@@ -604,9 +604,9 @@ textarea {
 
 .cy-table th {
   text-align: start;
-  padding: 0.75rem 0.9rem;
+  padding: 0.72rem 0.65rem;
   font-family: var(--cy-font-label);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--cy-sub);
   background: var(--cy-elevated);
@@ -615,7 +615,7 @@ textarea {
 }
 
 .cy-table td {
-  padding: 0.78rem 0.9rem;
+  padding: 0.74rem 0.65rem;
   border-block-end: 1px solid var(--cy-line);
   vertical-align: middle;
 }
@@ -875,6 +875,426 @@ dialog.cy-dialog::backdrop {
   }
   .cy-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================================
+ * Phase 04 M5 — Publishing CMS, Tabs, Block Editor, Mobile Preview & Validation
+ * ========================================================================= */
+
+.cy-dialog-lg {
+  max-inline-size: min(580px, calc(100vw - 2rem));
+  inline-size: 100%;
+}
+
+.cy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  justify-content: space-between;
+}
+
+.cy-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.cy-select {
+  min-block-size: 40px;
+  padding-inline: 0.68rem;
+  padding-block: 0.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--cy-stroke);
+  background: var(--cy-surface);
+  color: var(--cy-text);
+  font-size: 0.82rem;
+  font-family: var(--cy-font-body);
+}
+
+.cy-select:focus {
+  outline: none;
+  border-color: var(--cy-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cy-primary) 20%, transparent);
+}
+
+.cy-textarea {
+  inline-size: 100%;
+  min-block-size: 96px;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--cy-stroke);
+  background: var(--cy-surface);
+  color: var(--cy-text);
+  font-size: 0.9rem;
+  font-family: var(--cy-font-body);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.cy-textarea:focus {
+  outline: none;
+  border-color: var(--cy-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cy-primary) 20%, transparent);
+}
+
+/* Validation after interaction (Modern Web Guidance: never color alone) */
+.cy-input:user-invalid,
+.cy-select:user-invalid,
+.cy-textarea:user-invalid {
+  border-color: var(--cy-advanced);
+}
+
+.cy-field-hint {
+  font-size: 0.76rem;
+  color: var(--cy-sub);
+}
+
+.cy-field-error {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cy-advanced);
+}
+
+/* Accessible Single-Row Tabs (border underline on pseudo-element per MWG) */
+.cy-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--cy-line);
+  padding-inline: 0.25rem;
+}
+
+.cy-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.05rem;
+  border: 0;
+  background: transparent;
+  color: var(--cy-sub);
+  font-family: var(--cy-font-label);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cy-tab:hover {
+  color: var(--cy-text);
+}
+
+.cy-tab:focus-visible {
+  outline: 2px solid var(--cy-primary);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.cy-tab[aria-selected='true'] {
+  color: var(--cy-primary);
+}
+
+.cy-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--cy-primary);
+}
+
+/* Post Editor Layout */
+.cy-editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: var(--cy-radius-lg);
+  background: var(--cy-panel);
+  border: 1px solid var(--cy-line);
+}
+
+.cy-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.75fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.cy-lang-pill-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--cy-elevated);
+  border: 1px solid var(--cy-line);
+  gap: 2px;
+}
+
+.cy-lang-pill {
+  border: 0;
+  background: transparent;
+  color: var(--cy-sub);
+  font-family: var(--cy-font-label);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.cy-lang-pill.active {
+  background: var(--cy-panel);
+  color: var(--cy-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Structured Rich Block Editor */
+.cy-block-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: var(--cy-elevated);
+  border: 1px solid var(--cy-line);
+}
+
+.cy-block-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cy-format-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 8px;
+  background: var(--cy-panel);
+  border: 1px solid var(--cy-line);
+}
+
+.cy-format-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cy-sub);
+  cursor: pointer;
+}
+
+.cy-format-btn:hover {
+  background: var(--cy-track);
+  color: var(--cy-text);
+}
+
+.cy-add-block-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-block-start: 0.5rem;
+}
+
+.cy-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: 999px;
+  border: 1px dashed var(--cy-stroke);
+  background: var(--cy-surface);
+  color: var(--cy-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--cy-font-label);
+  cursor: pointer;
+}
+
+.cy-chip-btn:hover {
+  border-color: var(--cy-primary);
+  color: var(--cy-primary);
+  border-style: solid;
+}
+
+.cy-tag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--cy-stroke);
+  background: var(--cy-surface);
+  color: var(--cy-sub);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cy-tag-toggle.selected {
+  background: color-mix(in srgb, var(--cy-primary) 16%, transparent);
+  border-color: var(--cy-primary);
+  color: var(--cy-primary);
+}
+
+/* Realistic CYBERELLE Mobile Phone Preview Frame */
+.cy-phone-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--cy-radius-lg);
+  background: var(--cy-elevated);
+  border: 1px solid var(--cy-line);
+}
+
+.cy-phone-frame {
+  inline-size: min(390px, 100%);
+  border-radius: 36px;
+  border: 8px solid #160c24;
+  box-shadow: 0 24px 60px rgba(8, 3, 18, 0.38);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cy-phone-frame[data-preview-theme='dark'] {
+  background: var(--cy-surface-dark);
+  color: var(--cy-text-dark);
+  --p-panel: var(--cy-panel-dark);
+  --p-elevated: var(--cy-elevated-dark);
+  --p-sub: var(--cy-sub-dark);
+  --p-line: var(--cy-line-dark);
+  --p-primary: var(--cy-primary-dark);
+  --p-warn: var(--cy-optional-dark);
+  --p-danger: var(--cy-advanced-dark);
+  --p-info: var(--cy-info-dark);
+}
+
+.cy-phone-frame[data-preview-theme='light'] {
+  background: var(--cy-surface-light);
+  color: var(--cy-text-light);
+  --p-panel: var(--cy-panel-light);
+  --p-elevated: var(--cy-elevated-light);
+  --p-sub: var(--cy-sub-light);
+  --p-line: var(--cy-line-light);
+  --p-primary: var(--cy-primary-light);
+  --p-warn: var(--cy-optional-light);
+  --p-danger: var(--cy-advanced-light);
+  --p-info: var(--cy-info-light);
+}
+
+.cy-phone-notch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.25rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--p-panel);
+  border-block-end: 1px solid var(--p-line);
+}
+
+.cy-phone-body {
+  padding: 1.1rem;
+  max-block-size: 620px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cy-phone-callout {
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  border-inline-start: 4px solid var(--p-danger);
+  background: color-mix(in srgb, var(--p-danger) 12%, var(--p-panel));
+}
+
+.cy-phone-quote {
+  padding: 0.75rem 0.95rem;
+  border-inline-start: 3px solid var(--p-primary);
+  background: var(--p-elevated);
+  border-radius: 10px;
+  font-style: italic;
+}
+
+.cy-phone-linkcard {
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  background: var(--p-panel);
+  border: 1px solid var(--p-line);
+}
+
+/* Version Timeline */
+.cy-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--cy-elevated);
+  border: 1px solid var(--cy-line);
+}
+
+.cy-media-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.65rem;
+}
+
+.cy-media-pick-card {
+  border: 1px solid var(--cy-line);
+  border-radius: 12px;
+  background: var(--cy-elevated);
+  padding: 0.45rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: start;
+}
+
+.cy-media-pick-card:hover {
+  border-color: var(--cy-primary);
+}
+
+.cy-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cy-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 1120px) {
+  .cy-editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cy-form-grid-2 {
+    grid-template-columns: 1fr;
   }
 }
 

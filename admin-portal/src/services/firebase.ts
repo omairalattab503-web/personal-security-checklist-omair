@@ -28,10 +28,18 @@ import {
 import type {
   AdminProfile,
   AuthUserSnapshot,
+  CategoryItem,
   CloudinaryUsageSummary,
   DashboardStats,
   PortalBackend,
+  PostDetailResponse,
+  PostFilterParams,
+  PostListItem,
+  PostSavePayload,
+  PostStatus,
   RecentPostSummary,
+  TagItem,
+  VerifiedMediaItem,
 } from './portalBackend';
 
 const USE_EMULATOR = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
@@ -163,6 +171,197 @@ export class FirebasePortalBackend implements PortalBackend {
     );
     const res = await fn();
     return res.data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 04 M5 — All publishing writes go through authorized Cloud Functions
+  // ---------------------------------------------------------------------------
+
+  async listPosts(filters: PostFilterParams = {}): Promise<PostListItem[]> {
+    const fn = httpsCallable<PostFilterParams, { posts: PostListItem[] }>(
+      this.functions,
+      'listPosts',
+    );
+    const res = await fn(filters);
+    return res.data.posts;
+  }
+
+  async getPostDetail(postId: string): Promise<PostDetailResponse> {
+    const fn = httpsCallable<{ postId: string }, PostDetailResponse>(
+      this.functions,
+      'getPostDetail',
+    );
+    const res = await fn({ postId });
+    return res.data;
+  }
+
+  async createPost(payload: PostSavePayload) {
+    const fn = httpsCallable<
+      PostSavePayload,
+      {
+        postId: string;
+        status: PostStatus;
+        currentVersion: number;
+        readingTimeMin: number;
+      }
+    >(this.functions, 'createPost');
+    const res = await fn(payload);
+    return res.data;
+  }
+
+  async updatePost(
+    postId: string,
+    payload: PostSavePayload,
+    opts?: { autosave?: boolean; changeSummary?: string },
+  ) {
+    const fn = httpsCallable<
+      PostSavePayload & { postId: string; autosave?: boolean; changeSummary?: string },
+      {
+        postId: string;
+        autosaved: boolean;
+        currentVersion: number;
+        readingTimeMin: number;
+        updatedAtIso: string;
+      }
+    >(this.functions, 'updatePost');
+    const res = await fn({
+      postId,
+      ...payload,
+      autosave: opts?.autosave ?? false,
+      ...(opts?.changeSummary ? { changeSummary: opts.changeSummary } : {}),
+    });
+    return res.data;
+  }
+
+  async transitionPostStatus(input: {
+    postId: string;
+    targetStatus: PostStatus;
+    scheduledAtIso?: string;
+    reviewNote?: string;
+  }) {
+    const fn = httpsCallable<
+      typeof input,
+      {
+        postId: string;
+        fromStatus: PostStatus;
+        status: PostStatus;
+        currentVersion: number;
+        scheduledAtIso: string | null;
+      }
+    >(this.functions, 'transitionPostStatus');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async restorePostVersion(postId: string, versionNumber: number) {
+    const fn = httpsCallable<
+      { postId: string; versionNumber: number },
+      {
+        postId: string;
+        restoredFromVersion: number;
+        currentVersion: number;
+      }
+    >(this.functions, 'restorePostVersion');
+    const res = await fn({ postId, versionNumber });
+    return res.data;
+  }
+
+  async deletePost(postId: string) {
+    const fn = httpsCallable<{ postId: string }, { postId: string; deleted: true }>(
+      this.functions,
+      'deletePost',
+    );
+    const res = await fn({ postId });
+    return res.data;
+  }
+
+  async listCategories(): Promise<CategoryItem[]> {
+    const fn = httpsCallable<undefined, { categories: CategoryItem[] }>(
+      this.functions,
+      'listCategories',
+    );
+    const res = await fn();
+    return res.data.categories;
+  }
+
+  async seedInitialCategories() {
+    const fn = httpsCallable<
+      undefined,
+      { createdCategories: number; seededSettings: boolean }
+    >(this.functions, 'seedInitialCategories');
+    const res = await fn();
+    return res.data;
+  }
+
+  async upsertCategory(input: {
+    categoryId?: string;
+    slug: string;
+    nameAr: string;
+    nameEn: string;
+    descriptionAr: string;
+    descriptionEn: string;
+    iconKey: string;
+    accentColorKey: string;
+    sortOrder: number;
+    active: boolean;
+  }) {
+    const fn = httpsCallable<typeof input, { categoryId: string; created: boolean }>(
+      this.functions,
+      'upsertCategory',
+    );
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async toggleCategoryActive(categoryId: string, active: boolean) {
+    const fn = httpsCallable<
+      { categoryId: string; active: boolean },
+      { categoryId: string; active: boolean }
+    >(this.functions, 'toggleCategoryActive');
+    const res = await fn({ categoryId, active });
+    return res.data;
+  }
+
+  async listTags(): Promise<TagItem[]> {
+    const fn = httpsCallable<undefined, { tags: TagItem[] }>(
+      this.functions,
+      'listTags',
+    );
+    const res = await fn();
+    return res.data.tags;
+  }
+
+  async upsertTag(input: {
+    tagId?: string;
+    slug: string;
+    nameAr: string;
+    nameEn: string;
+    active: boolean;
+  }) {
+    const fn = httpsCallable<typeof input, { tagId: string; created: boolean }>(
+      this.functions,
+      'upsertTag',
+    );
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async deleteTag(tagId: string) {
+    const fn = httpsCallable<{ tagId: string }, { tagId: string; deleted: true }>(
+      this.functions,
+      'deleteTag',
+    );
+    const res = await fn({ tagId });
+    return res.data;
+  }
+
+  async listVerifiedMedia(resourceType?: 'image' | 'video'): Promise<VerifiedMediaItem[]> {
+    const fn = httpsCallable<
+      { resourceType?: 'image' | 'video'; limit?: number },
+      { items: VerifiedMediaItem[] }
+    >(this.functions, 'listVerifiedMedia');
+    const res = await fn(resourceType ? { resourceType, limit: 30 } : { limit: 30 });
+    return res.data.items;
   }
 }
 

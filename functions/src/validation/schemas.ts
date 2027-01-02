@@ -150,26 +150,51 @@ export const postSeoSchema = z
   })
   .strict();
 
+export const postContentTypeSchema = z.enum([
+  'article',
+  'story',
+  'security_alert',
+]);
+
+export const alertSeveritySchema = z.enum(['info', 'warning', 'critical']);
+
+export const postInputShape = {
+  slug: slugSchema,
+  contentType: postContentTypeSchema.default('article'),
+  alertSeverity: alertSeveritySchema.nullable().default(null),
+  titleAr: plainTextSchema(0, 140).default(''),
+  titleEn: plainTextSchema(0, 140).default(''),
+  summaryAr: plainTextSchema(0, 320).default(''),
+  summaryEn: plainTextSchema(0, 320).default(''),
+  blocksAr: z.array(contentBlockSchema).max(80).default([]),
+  blocksEn: z.array(contentBlockSchema).max(80).default([]),
+  markdownAr: plainTextSchema(0, 40000).default(''),
+  markdownEn: plainTextSchema(0, 40000).default(''),
+  coverMediaId: docIdSchema.nullable().default(null),
+  galleryMediaIds: z.array(docIdSchema).max(10).default([]),
+  videoMediaId: docIdSchema.nullable().default(null),
+  categoryId: docIdSchema,
+  tagIds: z.array(docIdSchema).max(10).default([]),
+  authorDisplayName: plainTextSchema(1, 60).default('CYBERELLE Editorial'),
+  visibility: z.enum(['public', 'internal']).default('public'),
+  featured: z.boolean().default(false),
+  seo: postSeoSchema.default({}),
+};
+
 export const postInputSchema = z
+  .object(postInputShape)
+  .strict()
+  .refine(
+    (p) => p.titleAr.length > 0 || p.titleEn.length > 0,
+    'At least one title (Arabic or English) is required',
+  );
+
+export const updatePostInputSchema = z
   .object({
-    slug: slugSchema,
-    titleAr: plainTextSchema(0, 140).default(''),
-    titleEn: plainTextSchema(0, 140).default(''),
-    summaryAr: plainTextSchema(0, 320).default(''),
-    summaryEn: plainTextSchema(0, 320).default(''),
-    blocksAr: z.array(contentBlockSchema).max(80).default([]),
-    blocksEn: z.array(contentBlockSchema).max(80).default([]),
-    markdownAr: plainTextSchema(0, 40000).default(''),
-    markdownEn: plainTextSchema(0, 40000).default(''),
-    coverMediaId: docIdSchema.nullable().default(null),
-    galleryMediaIds: z.array(docIdSchema).max(10).default([]),
-    videoMediaId: docIdSchema.nullable().default(null),
-    categoryId: docIdSchema,
-    tagIds: z.array(docIdSchema).max(10).default([]),
-    authorDisplayName: plainTextSchema(1, 60).default('CYBERELLE Editorial'),
-    visibility: z.enum(['public', 'internal']).default('public'),
-    featured: z.boolean().default(false),
-    seo: postSeoSchema.default({}),
+    postId: docIdSchema,
+    autosave: z.boolean().default(false),
+    changeSummary: plainTextSchema(0, 200).optional(),
+    ...postInputShape,
   })
   .strict()
   .refine(
@@ -188,6 +213,40 @@ export const postTransitionSchema = z
       'archived',
     ]),
     scheduledAtIso: z.string().datetime().optional(),
+    reviewNote: plainTextSchema(0, 400).optional(),
+  })
+  .strict();
+
+export const postIdInputSchema = z
+  .object({
+    postId: docIdSchema,
+  })
+  .strict();
+
+export const postVersionRestoreSchema = z
+  .object({
+    postId: docIdSchema,
+    versionNumber: z.number().int().positive().max(100000),
+  })
+  .strict();
+
+export const listPostsInputSchema = z
+  .object({
+    limit: z.number().int().min(1).max(50).default(25),
+    status: z
+      .enum(['draft', 'in_review', 'scheduled', 'published', 'archived'])
+      .optional(),
+    contentType: postContentTypeSchema.optional(),
+    categoryId: docIdSchema.optional(),
+    tagId: docIdSchema.optional(),
+    search: plainTextSchema(0, 100).optional(),
+  })
+  .strict();
+
+export const listVerifiedMediaInputSchema = z
+  .object({
+    resourceType: z.enum(['image', 'video']).optional(),
+    limit: z.number().int().min(1).max(50).default(30),
   })
   .strict();
 
@@ -215,12 +274,60 @@ export const categoryInputSchema = z
   })
   .strict();
 
+export const upsertCategoryInputSchema = z
+  .object({
+    categoryId: docIdSchema.optional(),
+    slug: slugSchema,
+    nameAr: plainTextSchema(2, 60),
+    nameEn: plainTextSchema(2, 60),
+    descriptionAr: plainTextSchema(0, 240).default(''),
+    descriptionEn: plainTextSchema(0, 240).default(''),
+    iconKey: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/^[a-z0-9_]+$/),
+    accentColorKey: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/^[A-Za-z0-9_]+$/),
+    sortOrder: z.number().int().min(0).max(1000).default(100),
+    active: z.boolean().default(true),
+  })
+  .strict();
+
+export const toggleCategoryInputSchema = z
+  .object({
+    categoryId: docIdSchema,
+    active: z.boolean(),
+  })
+  .strict();
+
 export const tagInputSchema = z
   .object({
     slug: slugSchema,
     nameAr: plainTextSchema(1, 50),
     nameEn: plainTextSchema(1, 50),
     active: z.boolean().default(true),
+  })
+  .strict();
+
+export const upsertTagInputSchema = z
+  .object({
+    tagId: docIdSchema.optional(),
+    slug: slugSchema,
+    nameAr: plainTextSchema(1, 50),
+    nameEn: plainTextSchema(1, 50),
+    active: z.boolean().default(true),
+  })
+  .strict();
+
+export const deleteTagInputSchema = z
+  .object({
+    tagId: docIdSchema,
   })
   .strict();
 

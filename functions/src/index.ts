@@ -4,6 +4,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import {
   requireActiveRole,
   revokeAdminRoleService,
@@ -23,6 +24,26 @@ import {
   getPrivateMediaUrlService,
   retryPendingMediaCleanupService,
 } from './cloudinary/service';
+import {
+  createPostService,
+  deletePostService,
+  getPostDetailService,
+  listPostsService,
+  listPostVersionsService,
+  listVerifiedMediaService,
+  restorePostVersionService,
+  transitionPostStatusService,
+  updatePostService,
+} from './publishing/posts';
+import { runScheduledPublishingService } from './publishing/scheduler';
+import {
+  deleteTagService,
+  listCategoriesService,
+  listTagsService,
+  toggleCategoryActiveService,
+  upsertCategoryService,
+  upsertTagService,
+} from './publishing/taxonomy';
 import {
   getDashboardStatsService,
   seedDefaultCategoriesService,
@@ -50,6 +71,7 @@ const cloudinaryApiSecret = defineSecret('CLOUDINARY_API_SECRET');
 const getDb = () => getFirestore();
 const getAdminAuth = () => getAuth();
 const uploadRateLimiter = new SlidingWindowRateLimiter();
+const writeRateLimiter = new SlidingWindowRateLimiter();
 const mockCloudinary = new MockCloudinaryClient();
 
 function resolveCloudinaryRuntime(): {
@@ -77,7 +99,7 @@ function resolveCloudinaryRuntime(): {
 export const healthCheck = onCall({ enforceAppCheck: false }, () => ({
   ok: true,
   service: 'cyberelle-functions',
-  phase: '04-m2',
+  phase: '04-m5',
   region: 'me-central1',
   cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
   cloudinaryUploadPreset: CLOUDINARY_UPLOAD_PRESET,
@@ -292,5 +314,183 @@ export const getCloudinaryUsage = onCall(
     ]);
     const { client } = resolveCloudinaryRuntime();
     return getCloudinaryUsageService(getDb(), client, actor);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Phase 04 M5 — Dynamic Content Publishing, Taxonomy, Versions & Scheduler
+// ---------------------------------------------------------------------------
+
+export const listPosts = onCall({ enforceAppCheck: false }, async (request) => {
+  await requireActiveRole(request.auth, getDb(), [
+    'editor',
+    'admin',
+    'super_admin',
+  ]);
+  return listPostsService(getDb(), request.data);
+});
+
+export const getPostDetail = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return getPostDetailService(getDb(), actor, request.data);
+  },
+);
+
+export const createPost = onCall({ enforceAppCheck: false }, async (request) => {
+  const actor = await requireActiveRole(request.auth, getDb(), [
+    'editor',
+    'admin',
+    'super_admin',
+  ]);
+  return createPostService(getDb(), actor, request.data, writeRateLimiter);
+});
+
+export const updatePost = onCall({ enforceAppCheck: false }, async (request) => {
+  const actor = await requireActiveRole(request.auth, getDb(), [
+    'editor',
+    'admin',
+    'super_admin',
+  ]);
+  return updatePostService(getDb(), actor, request.data, writeRateLimiter);
+});
+
+export const transitionPostStatus = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return transitionPostStatusService(getDb(), actor, request.data);
+  },
+);
+
+export const listPostVersions = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return listPostVersionsService(getDb(), request.data);
+  },
+);
+
+export const restorePostVersion = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return restorePostVersionService(getDb(), actor, request.data);
+  },
+);
+
+export const deletePost = onCall({ enforceAppCheck: false }, async (request) => {
+  const actor = await requireActiveRole(request.auth, getDb(), [
+    'admin',
+    'super_admin',
+  ]);
+  return deletePostService(getDb(), actor, request.data);
+});
+
+export const runScheduledPublishing = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), ['admin', 'super_admin']);
+    return runScheduledPublishingService(getDb());
+  },
+);
+
+export const scheduledPublishWorker = onSchedule(
+  {
+    schedule: 'every 5 minutes',
+    region: 'me-central1',
+    maxInstances: 1,
+  },
+  async () => {
+    await runScheduledPublishingService(getDb());
+  },
+);
+
+export const listCategories = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return listCategoriesService(getDb());
+  },
+);
+
+export const upsertCategory = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return upsertCategoryService(getDb(), actor, request.data);
+  },
+);
+
+export const toggleCategoryActive = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return toggleCategoryActiveService(getDb(), actor, request.data);
+  },
+);
+
+export const listTags = onCall({ enforceAppCheck: false }, async (request) => {
+  await requireActiveRole(request.auth, getDb(), [
+    'editor',
+    'admin',
+    'super_admin',
+  ]);
+  return listTagsService(getDb());
+});
+
+export const upsertTag = onCall({ enforceAppCheck: false }, async (request) => {
+  const actor = await requireActiveRole(request.auth, getDb(), [
+    'editor',
+    'admin',
+    'super_admin',
+  ]);
+  return upsertTagService(getDb(), actor, request.data);
+});
+
+export const deleteTag = onCall({ enforceAppCheck: false }, async (request) => {
+  const actor = await requireActiveRole(request.auth, getDb(), [
+    'admin',
+    'super_admin',
+  ]);
+  return deleteTagService(getDb(), actor, request.data);
+});
+
+export const listVerifiedMedia = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return listVerifiedMediaService(getDb(), request.data);
   },
 );

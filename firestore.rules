@@ -72,6 +72,8 @@ rules_version = '2';
 //    live active `/admin_roles/{uid}` document.
 //    - /posts/{postId}: public read only when published, public visibility, and
 //      publishedAt is a timestamp; full read for editorial staff.
+//    - /posts/{postId}/versions/{versionId}: read for editorial staff only;
+//      all client writes denied (Admin SDK backend-only).
 //    - /categories/{categoryId}, /tags/{tagId}: public read when active == true;
 //      full read for editorial staff.
 //    - /media/{mediaId}: read for editorial staff only.
@@ -450,6 +452,11 @@ service cloud.firestore {
                            resource.data.visibility == 'public') ||
                           isEditorialStaff();
       allow create, update, delete: if false;
+
+      match /versions/{versionId} {
+        allow get, list: if isEditorialStaff();
+        allow create, update, delete: if false;
+      }
     }
 
     match /categories/{categoryId} {

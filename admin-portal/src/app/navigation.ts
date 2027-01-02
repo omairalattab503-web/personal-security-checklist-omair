@@ -45,7 +45,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'content',
     icon: FileText,
     allowedRoles: ALL_STAFF,
-    milestoneBadge: 'M5',
   },
   {
     id: 'categories',
@@ -53,7 +52,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'content',
     icon: FolderKanban,
     allowedRoles: ALL_STAFF,
-    milestoneBadge: 'M5',
   },
   {
     id: 'tags',
@@ -61,7 +59,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'content',
     icon: Tag,
     allowedRoles: ALL_STAFF,
-    milestoneBadge: 'M5',
   },
   {
     id: 'media',
