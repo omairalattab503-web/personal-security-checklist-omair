@@ -26,6 +26,14 @@ import type { FcmTopicResult, FcmTransport } from './fcmClient';
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const MAX_HOURLY_NOTIFICATIONS_CAP = NOTIFICATION_HARD_PLATFORM_HOURLY_CAP;
+export const MAX_NOTIFICATION_RETRY_ATTEMPTS = 5;
+
+function extractActiveTimestamps(raw: unknown, windowCutoff: number): number[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((ts): ts is number => typeof ts === 'number' && Number.isFinite(ts))
+    .filter((ts) => ts > windowCutoff);
+}
 
 export function resolveTopicsForNotification(
   type: NotificationType,
@@ -479,15 +487,9 @@ export async function dispatchNotificationService(
       }
     }
 
-    const extractActiveTimestamps = (raw: unknown): number[] => {
-      if (!Array.isArray(raw)) return [];
-      return raw
-        .filter((ts): ts is number => typeof ts === 'number' && Number.isFinite(ts))
-        .filter((ts) => ts > windowCutoff);
-    };
-
     const platformActive = extractActiveTimestamps(
       platformBucketSnap.data()?.timestamps,
+      windowCutoff,
     );
     if (platformActive.length >= platformLimit) {
       throw new HttpsError(
@@ -498,6 +500,7 @@ export async function dispatchNotificationService(
 
     const adminActive = extractActiveTimestamps(
       adminBucketSnap.data()?.timestamps,
+      windowCutoff,
     );
     if (adminActive.length >= perAdminLimit) {
       throw new HttpsError(
@@ -702,9 +705,23 @@ export async function retryNotificationDispatchService(
   }
 
   const ref = db.collection('notifications').doc(notificationId);
-  // Atomically claim retry slot so concurrent retries cannot double-send topics.
+  const platformBucketRef = db.collection('notification_rate_limits').doc('platform');
+  const adminBucketRef = db
+    .collection('notification_rate_limits')
+    .doc(`admin_${actor.uid}`);
+  const platformLimit = policy.maxNotificationsPerHour;
+  const perAdminLimit = Math.min(platformLimit, NOTIFICATION_PER_ADMIN_HOURLY_CAP);
+  const windowCutoff = nowMs - RATE_LIMIT_WINDOW_MS;
+
+  // Atomically claim retry slot, enforce MAX_NOTIFICATION_RETRY_ATTEMPTS, and
+  // consume dual-scope rolling 60m rate-limit buckets so repeated retries cannot
+  // bypass platform/per-admin protection or double-send topics concurrently.
   const claimed = await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
+    const [snap, platformBucketSnap, adminBucketSnap] = await Promise.all([
+      tx.get(ref),
+      tx.get(platformBucketRef),
+      tx.get(adminBucketRef),
+    ]);
     if (!snap.exists) {
       throw new HttpsError('not-found', 'Notification not found.');
     }
@@ -714,6 +731,13 @@ export async function retryNotificationDispatchService(
       throw new HttpsError(
         'failed-precondition',
         `Cannot retry notification in status '${status}'.`,
+      );
+    }
+    const attemptCount = Number(data.attemptCount ?? 0);
+    if (attemptCount >= MAX_NOTIFICATION_RETRY_ATTEMPTS) {
+      throw new HttpsError(
+        'failed-precondition',
+        `Maximum retry attempts reached (${MAX_NOTIFICATION_RETRY_ATTEMPTS}).`,
       );
     }
     const type = String(data.type ?? 'announcement') as NotificationType;
@@ -732,6 +756,42 @@ export async function retryNotificationDispatchService(
         'No failed topics remain to retry.',
       );
     }
+
+    const platformActive = extractActiveTimestamps(
+      platformBucketSnap.data()?.timestamps,
+      windowCutoff,
+    );
+    if (platformActive.length >= platformLimit) {
+      throw new HttpsError(
+        'resource-exhausted',
+        `Hourly platform notification limit reached (${platformLimit}/hour).`,
+      );
+    }
+
+    const adminActive = extractActiveTimestamps(
+      adminBucketSnap.data()?.timestamps,
+      windowCutoff,
+    );
+    if (adminActive.length >= perAdminLimit) {
+      throw new HttpsError(
+        'resource-exhausted',
+        `Hourly per-administrator notification limit reached (${perAdminLimit}/hour).`,
+      );
+    }
+
+    tx.set(platformBucketRef, {
+      schemaVersion: 1,
+      scope: 'platform',
+      timestamps: [...platformActive, nowMs],
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    tx.set(adminBucketRef, {
+      schemaVersion: 1,
+      scope: 'admin',
+      actorUid: actor.uid,
+      timestamps: [...adminActive, nowMs],
+      updatedAt: FieldValue.serverTimestamp(),
+    });
     tx.update(ref, {
       status: 'queued',
       updatedAt: FieldValue.serverTimestamp(),

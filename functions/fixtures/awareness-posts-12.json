@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 1,
+  "description": "12 verified bilingual text-only CYBERELLE cybersecurity awareness posts for controlled Spark testing.",
+  "tags": [
+    { "id": "phishing", "slug": "phishing", "nameAr": "التصيد الاحتيالي", "nameEn": "Phishing" },
+    { "id": "whatsapp", "slug": "whatsapp", "nameAr": "واتساب", "nameEn": "WhatsApp" },
+    { "id": "instagram", "slug": "instagram", "nameAr": "إنستغرام", "nameEn": "Instagram" },
+    { "id": "facebook", "slug": "facebook", "nameAr": "فيسبوك", "nameEn": "Facebook" },
+    { "id": "telegram", "slug": "telegram", "nameAr": "تيليجرام", "nameEn": "Telegram" },
+    { "id": "passwords", "slug": "passwords", "nameAr": "كلمات المرور", "nameEn": "Passwords" },
+    { "id": "two-factor", "slug": "two-factor", "nameAr": "المصادقة الثنائية", "nameEn": "Two-Factor Auth" },
+    { "id": "passkeys", "slug": "passkeys", "nameAr": "مفاتيح المرور", "nameEn": "Passkeys" },
+    { "id": "blackmail", "slug": "blackmail", "nameAr": "الابتزاز الرقمي", "nameEn": "Digital Blackmail" },
+    { "id": "impersonation", "slug": "impersonation", "nameAr": "الانتحال", "nameEn": "Impersonation" },
+    { "id": "permissions", "slug": "permissions", "nameAr": "أذونات التطبيقات", "nameEn": "App Permissions" },
+    { "id": "public-wifi", "slug": "public-wifi", "nameAr": "واي فاي عام", "nameEn": "Public Wi-Fi" },
+    { "id": "account-recovery", "slug": "account-recovery", "nameAr": "استعادة الحساب", "nameEn": "Account Recovery" },
+    { "id": "privacy", "slug": "privacy", "nameAr": "الخصوصية", "nameEn": "Privacy" }
+  ],
+  "posts": [
+    {
+      "slug": "recognizing-phishing-messages",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "phishing-awareness",
+      "tagIds": ["phishing", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": true,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "كيف تميّزين رسائل التصيّد الاحتيالي قبل النقر؟",
+      "titleEn": "How to Recognize Phishing Messages Before You Tap",
+      "summaryAr": "دليل عملي ومبسّط لاكتشاف رسائل البريد والرسائل النصية المزيفة وحماية بياناتك الشخصية ورموز التحقق.",
+      "summaryEn": "A clear, practical guide to spotting deceptive emails and text messages so you can protect your personal data and verification codes.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "أبرز علامات رسائل التصيّد" },
+        { "type": "paragraph", "text": "تعتمد رسائل التصيّد على الاستعجال والخوف لدفعكِ إلى فتح رابط مزيّف أو مشاركة معلومات حساسة قبل التحقق من المصدر الحقيقي." },
+        {
+          "type": "bullet_list",
+          "items": [
+            "صيغة مستعجلة تهدد بإغلاق الحساب خلال ساعات ما لم تتصرفي فورًا.",
+            "عنوان مرسل غير مطابق للنطاق الرسمي أو يحتوي على أخطاء إملائية متعمدة.",
+            "رابط مختصر أو غريب يطلب إدخال كلمة المرور أو رمز التحقق.",
+            "مرفقات غير متوقعة أو عروض مالية وجوائز تبدو غير واقعية."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "قاعدة ذهبية",
+          "text": "لا تشاركي رمز التحقق المؤقت ولا تُدخلي كلمة مرورك من رابط وصلكِ عبر رسالة؛ افتحي التطبيق الرسمي أو الموقع مباشرةً."
+        },
+        {
+          "type": "link_card",
+          "title": "دليل CISA للتعرف على التصيّد والإبلاغ عنه",
+          "description": "إرشادات رسمية لحماية نفسكِ من رسائل التصيّد عبر البريد والهاتف.",
+          "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Common Signs of a Phishing Message" },
+        { "type": "paragraph", "text": "Phishing messages use urgency or fear to push you into opening a deceptive link or revealing sensitive details before verifying the sender." },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Urgent threats claiming your account will be locked unless you act immediately.",
+            "Sender addresses that do not match the official domain or contain subtle typos.",
+            "Shortened or unfamiliar links asking for passwords or one-time verification codes.",
+            "Unexpected attachments or offers that seem too good to be true."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "Golden Rule",
+          "text": "Never enter a password or share a one-time verification code through a link sent in a message. Open the official app or website directly."
+        },
+        {
+          "type": "link_card",
+          "title": "CISA Guide: Recognize and Report Phishing",
+          "description": "Official defensive guidance on spotting and reporting phishing attempts.",
+          "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+        }
+      ]
+    },
+    {
+      "slug": "whatsapp-account-protection",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "account-protection",
+      "tagIds": ["whatsapp", "two-factor", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": true,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "حماية حساب واتساب خطوة بخطوة",
+      "titleEn": "Protecting Your WhatsApp Account Step by Step",
+      "summaryAr": "تفعيل التحقق بخطوتين وإعدادات الخصوصية ومراجعة الأجهزة المرتبطة لمنع اختراق حساب واتساب.",
+      "summaryEn": "Enable two-step verification, tighten privacy controls, and review linked devices to keep your WhatsApp account safe.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "إعدادات الأمان الأساسية في واتساب" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "فعّلي التحقق بخطوتين من الإعدادات ← الحساب ← التحقق بخطوتين مع إضافة بريد استرداد.",
+            "راجعي قسم الأجهزة المرتبطة بانتظام وأزيلي أي جلسة لا تتعرفين عليها.",
+            "أوقفي إضافة رقمكِ إلى المجموعات من قِبل الغرباء وحدّدي الخيار على جهات الاتصال.",
+            "فعّلي قفل التطبيق بالبصمة أو رمز الجهاز لحماية محادثاتك."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "تنبيه مهم",
+          "text": "رمز التسجيل المكوّن من 6 أرقام هو مفتاح حسابك؛ لا تشاركيه حتى مع الأصدقاء لأن حساباتهم قد تكون مخترقة."
+        },
+        {
+          "type": "link_card",
+          "title": "مركز مساعدة واتساب الرسمي — التحقق بخطوتين",
+          "description": "الخطوات الرسمية لتأمين حساب واتساب.",
+          "url": "https://faq.whatsapp.com/1278661612895630/"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Essential WhatsApp Security Steps" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "Enable two-step verification in Settings > Account > Two-step verification and add a recovery email.",
+            "Review Linked Devices regularly and log out of any session you do not recognize.",
+            "Limit who can add you to groups to My Contacts instead of Everyone.",
+            "Turn on App Lock with biometrics or your device passcode."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "Important Reminder",
+          "text": "Your 6-digit registration code unlocks your account. Never share it—even if a friend asks, their account may have been compromised."
+        },
+        {
+          "type": "link_card",
+          "title": "Official WhatsApp Help: Two-Step Verification",
+          "description": "Step-by-step instructions directly from WhatsApp.",
+          "url": "https://faq.whatsapp.com/1278661612895630/"
+        }
+      ]
+    },
+    {
+      "slug": "instagram-account-security",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "social-media-safety",
+      "tagIds": ["instagram", "two-factor", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "تأمين حساب إنستغرام وحماية خصوصية صوركِ",
+      "titleEn": "Securing Your Instagram Account and Protecting Privacy",
+      "summaryAr": "كيف تضبطين المصادقة الثنائية ونشاط تسجيل الدخول وإعدادات الظهور في إنستغرام بثقة.",
+      "summaryEn": "Learn how to configure two-factor authentication, review login activity, and tighten visibility on Instagram.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "خطوات حماية حساب إنستغرام" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "استخدمي تطبيق مصادقة (Authentication App) بدل الرسائل النصية عند الإمكان.",
+            "راجعي صفحة مكان تسجيل الدخول وأخرجي أي جهاز غير معروف فورًا.",
+            "فعّلي ميزة فحص الأمان (Security Checkup) لتحديث البريد والهاتف المرتبطين بالحساب.",
+            "أوقفي عرض حالة النشاط وراجعي طلبات المتابعة والتعليقات المزعجة."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "مركز مساعدة إنستغرام — المصادقة الثنائية",
+          "description": "دليل إنستغرام الرسمي لحماية الحساب.",
+          "url": "https://help.instagram.com/566810106808145"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Key Instagram Protection Steps" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Prefer an authentication app over SMS codes for stronger two-factor protection.",
+            "Check Login Activity periodically and sign out unrecognized devices immediately.",
+            "Run Security Checkup to verify your recovery email and phone number.",
+            "Limit message requests, review follower requests, and hide activity status if preferred."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "Official Instagram Help: Two-Factor Authentication",
+          "description": "Guidance from Instagram on enabling stronger login security.",
+          "url": "https://help.instagram.com/566810106808145"
+        }
+      ]
+    },
+    {
+      "slug": "facebook-account-security",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "social-media-safety",
+      "tagIds": ["facebook", "two-factor", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "قائمة أمان فيسبوك: حماية الحساب والتحكم بالخصوصية",
+      "titleEn": "Facebook Security Checklist: Protect Your Account & Privacy",
+      "summaryAr": "مراجعة سريعة لتنبيهات تسجيل الدخول والمصادقة الثنائية وأذونات التطبيقات المرتبطة بفيسبوك.",
+      "summaryEn": "A practical checklist covering login alerts, two-factor authentication, and connected app permissions on Facebook.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "ما الذي يجب مراجعته اليوم؟" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "فعّلي تنبيهات محاولات تسجيل الدخول غير المعروفة.",
+            "اربطي الحساب بمفتاح مرور أو تطبيق مصادقة عبر مركز الحسابات.",
+            "احذفي التطبيقات ومواقع الويب القديمة المرتبطة بخيار تسجيل الدخول عبر فيسبوك.",
+            "اضبطي خصوصية قائمة الأصدقاء والمنشورات المستقبلية بحيث لا تظهر للعامة إلا عند الرغبة."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "مركز مساعدة فيسبوك — أمان الحساب",
+          "description": "إرشادات رسمية حول حماية حساب فيسبوك.",
+          "url": "https://www.facebook.com/help/148233965247823"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "What to Review Today" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Turn on alerts for unrecognized logins so you notice suspicious activity early.",
+            "Enable two-factor authentication or a passkey inside Accounts Center.",
+            "Remove unused third-party apps and websites linked to Facebook Login.",
+            "Adjust audience controls for posts and your friends list."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "Official Facebook Help: Two-Factor Authentication",
+          "description": "Official Facebook guide for securing logins.",
+          "url": "https://www.facebook.com/help/148233965247823"
+        }
+      ]
+    },
+    {
+      "slug": "telegram-privacy-guide",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "privacy-protection",
+      "tagIds": ["telegram", "two-factor", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "دليل خصوصية تيليجرام وإخفاء رقم الهاتف",
+      "titleEn": "Telegram Privacy Guide: Hide Your Number & Lock Sessions",
+      "summaryAr": "ضبط خصوصية رقم الهاتف وكلمة المرور الإضافية والمحادثات السرية داخل تيليجرام.",
+      "summaryEn": "Control who can see your phone number, enable a cloud password, and understand Telegram session security.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "إعدادات الخصوصية الأهم في تيليجرام" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "غيّري خيار من يمكنه رؤية رقم هاتفي إلى لا أحد واستخدمي اسم مستخدم عند الحاجة.",
+            "فعّلي التحقق بخطوتين بكلمة مرور إضافية قوية مع بريد استرداد.",
+            "راجعي الجلسات النشطة بانتظام وأنهي أي جلسة غير معروفة.",
+            "تذكّري أن المحادثات العادية سحابية بينما المحادثات السرية مشفّرة بين الطرفين."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "الأسئلة الشائعة الرسمية لتيليجرام — الأمان والخصوصية",
+          "description": "تفاصيل التشفير والمحادثات السرية وضبط الخصوصية.",
+          "url": "https://telegram.org/faq"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Essential Telegram Privacy Settings" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Set phone number visibility to Nobody and share a username instead when possible.",
+            "Enable Two-Step Verification with a strong cloud password and recovery email.",
+            "Audit Active Sessions regularly and terminate unfamiliar logins.",
+            "Remember that Secret Chats use end-to-end encryption, whereas standard cloud chats differ."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "Official Telegram FAQ: Security & Privacy",
+          "description": "Official documentation on Telegram privacy and encryption.",
+          "url": "https://telegram.org/faq"
+        }
+      ]
+    },
+    {
+      "slug": "strong-unique-passwords",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "account-protection",
+      "tagIds": ["passwords", "account-recovery"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "كلمات مرور قوية وفريدة لكل حساب بدون عناء",
+      "titleEn": "Building Strong, Unique Passwords Without the Hassle",
+      "summaryAr": "لماذا الطول والتفرّد أهم من التعقيد العشوائي، وكيف يساعدك مدير كلمات المرور.",
+      "summaryEn": "Why length and uniqueness matter more than guesswork rules—and how a password manager keeps every account separate.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "مبادئ كلمة المرور القوية الحديثة" },
+        { "type": "paragraph", "text": "تؤكد الإرشادات الأمنية الحديثة أن طول عبارة المرور وعدم تكرارها بين المواقع هما العامل الأهم لمقاومة التخمين وهجمات تسريب البيانات." },
+        {
+          "type": "bullet_list",
+          "items": [
+            "استخدمي كلمة مرور مختلفة تمامًا لكل حساب مهم خاصة البريد الإلكتروني والخدمات البنكية.",
+            "اعتمدي مدير كلمات مرور موثوق لحفظ عبارات طويلة وعشوائية.",
+            "تجنبي الأسماء الشخصية وتواريخ الميلاد وأرقام الهواتف أو الأنماط البسيطة.",
+            "فعّلي تنبيهات تسريب كلمات المرور إن توفرت في المتصفح أو مدير الكلمات."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "إرشادات NIST SP 800-63B حول كلمات المرور",
+          "description": "مرجع معياري رسمي للمصادقة الرقمية الآمنة.",
+          "url": "https://pages.nist.gov/800-63-3/sp800-63b.html"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Modern Password Principles" },
+        { "type": "paragraph", "text": "Modern security guidance emphasizes length and uniqueness across services to defend against guessing and credential-stuffing attacks." },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Use a unique password for every important account—especially email and banking.",
+            "Rely on a reputable password manager to store long, random credentials.",
+            "Avoid personal names, birthdates, phone numbers, and predictable patterns.",
+            "Enable breach-alert checks if supported by your password manager."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "NIST SP 800-63B Authentication Guidelines",
+          "description": "Official technical reference on secure password standards.",
+          "url": "https://pages.nist.gov/800-63-3/sp800-63b.html"
+        }
+      ]
+    },
+    {
+      "slug": "two-factor-authentication-passkeys",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "account-protection",
+      "tagIds": ["two-factor", "passkeys", "passwords"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "المصادقة الثنائية ومفاتيح المرور (Passkeys)",
+      "titleEn": "Two-Factor Authentication and Passkeys Explained",
+      "summaryAr": "مقارنة مبسطة بين رموز الرسائل وتطبيقات المصادقة ومفاتيح المرور المقاومة للتصيد.",
+      "summaryEn": "Understand the difference between SMS codes, authenticator apps, and phishing-resistant passkeys.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "أي وسيلة حماية تناسبكِ؟" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "مفاتيح المرور (Passkeys): الخيار الأقوى لأنها مرتبطة بالموقع الرسمي ومقاومة لصفحات التصيّد.",
+            "تطبيقات المصادقة: تولّد رموزًا محليًا ولا تعتمد على شبكة الرسائل النصية.",
+            "الرسائل النصية (SMS): أفضل من عدم وجود طبقة إضافية لكنها أقل قوة من الخيارات السابقة.",
+            "احتفظي برموز الاسترداد الاحتياطية في مكان آمن خارج الجهاز."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "دليل CISA لتفعيل المصادقة متعددة العوامل",
+          "description": "موارد رسمية لفهم MFA واختيار الوسيلة الأنسب.",
+          "url": "https://www.cisa.gov/secure-our-world/require-multifactor-authentication"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Choosing the Best Protection Layer" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Passkeys: Strongest option—cryptographically bound to the real site and phishing-resistant.",
+            "Authenticator apps: Generate one-time codes locally without relying on SMS delivery.",
+            "SMS codes: Better than no second factor, though weaker than apps or passkeys.",
+            "Store backup recovery codes offline in a secure place."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "CISA Guide: Require Multifactor Authentication",
+          "description": "Official overview of MFA options and best practices.",
+          "url": "https://www.cisa.gov/secure-our-world/require-multifactor-authentication"
+        }
+      ]
+    },
+    {
+      "slug": "preventing-digital-blackmail",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "digital-safety",
+      "tagIds": ["blackmail", "privacy", "impersonation"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "الوقاية من الابتزاز الرقمي وكيفية التصرف الآمن",
+      "titleEn": "Preventing Digital Blackmail and Responding Safely",
+      "summaryAr": "خطوات عملية لتقليل المخاطر وحفظ الأدلة وطلب المساعدة الموثوقة عند التعرض لأي تهديد رقمي.",
+      "summaryEn": "Practical habits to reduce risk, preserve evidence, and seek safe support if you face online extortion.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "ماذا تفعلين عند التعرض لتهديد أو ابتزاز؟" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "لا تدفعي أي مبالغ مالية ولا ترسلي مواد إضافية؛ الاستجابة غالبًا لا تُنهي التهديد.",
+            "احفظي الأدلة فورًا (لقطات شاشة للمحادثات، أسماء الحسابات، الروابط، والتواريخ).",
+            "أوقفي التواصل واحظري المبتز، وراجعِي خصوصية حساباتكِ وقائمة جهات الاتصال.",
+            "تواصلي مع جهة موثوقة أو الجهات الرسمية المختصة بمكافحة الجرائم الإلكترونية."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "الوقاية المسبقة",
+          "text": "تجنبي مشاركة صور أو مقاطع شخصية مع حسابات غير موثوقة، ولا توافقي على محادثات فيديو مع غرباء."
+        },
+        {
+          "type": "link_card",
+          "title": "إرشادات FTC للحماية من الابتزاز والاحتيال الإلكتروني",
+          "description": "خطوات رسمية لحفظ الأدلة والإبلاغ عن التهديدات الرقمية.",
+          "url": "https://consumer.ftc.gov/articles/what-know-about-sextortion-scams"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Safe Steps If You Face Extortion" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "Do not pay money or send additional images—complying rarely stops the threat.",
+            "Preserve evidence immediately (screenshots, usernames, links, and timestamps).",
+            "Stop responding, block the account, and lock down your privacy settings.",
+            "Reach out to a trusted person and report the incident through official channels."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "Prevention First",
+          "text": "Avoid sharing personal photos or videos with unverified accounts or joining video calls with strangers."
+        },
+        {
+          "type": "link_card",
+          "title": "FTC Guidance on Online Extortion Scams",
+          "description": "Official consumer advice on responding safely and preserving evidence.",
+          "url": "https://consumer.ftc.gov/articles/what-know-about-sextortion-scams"
+        }
+      ]
+    },
+    {
+      "slug": "recognizing-online-impersonation",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "online-fraud",
+      "tagIds": ["impersonation", "phishing"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "كيف تكتشفين الحسابات المنتحلة والمحتالين عبر الإنترنت؟",
+      "titleEn": "How to Spot Online Impersonation Accounts and Scammers",
+      "summaryAr": "مؤشرات تساعدكِ على تمييز الحسابات المزيفة التي تنتحل أسماء البنوك أو الجهات الرسمية أو الأصدقاء.",
+      "summaryEn": "Key clues to recognize fake accounts posing as banks, official support teams, or people you know.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "مؤشرات الحساب المنتحل" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "تطابق الاسم الظاهري مع اختلاف بسيط في اسم المستخدم (مثل إضافة شرطة أو رقم).",
+            "طلب تحويل مالي أو بيانات بنكية أو رمز تحقق بشكل مفاجئ.",
+            "تاريخ إنشاء حديث أو محتوى قليل ومتكرر مأخوذ من الحساب الأصلي.",
+            "التحقق يكون دائمًا عبر قناة ثانية مستقلة (مثل الاتصال الهاتفي الرسمي أو التطبيق)."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "إرشادات FTC للتعرف على احتيال انتحال الصفة",
+          "description": "كيف تحمين نفسكِ من الجهات المزيفة والمحتالين.",
+          "url": "https://consumer.ftc.gov/articles/how-avoid-imposter-scams"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Red Flags of Impersonation" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Matching display name with subtle handle differences (extra symbols or digits).",
+            "Unexpected requests for money transfers, banking info, or verification codes.",
+            "Newly created profile with sparse or copied content from a legitimate account.",
+            "Always verify via an independent official channel such as a known phone number or app."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "FTC Guide: How to Avoid Imposter Scams",
+          "description": "Official tips to spot impersonators and verify legitimacy.",
+          "url": "https://consumer.ftc.gov/articles/how-avoid-imposter-scams"
+        }
+      ]
+    },
+    {
+      "slug": "secure-mobile-app-permissions",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "privacy-protection",
+      "tagIds": ["permissions", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "مراجعة أذونات التطبيقات لحماية الكاميرا والموقع والملفات",
+      "titleEn": "Managing Mobile App Permissions Safely",
+      "summaryAr": "مبدأ أقل صلاحية ممكنة: كيف تتأكدين أن كل تطبيق يصل فقط إلى ما يحتاجه فعلًا.",
+      "summaryEn": "Apply least privilege on your phone so each app accesses only the sensors and data it truly needs.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "الأذونات التي تستحق المراجعة الشهرية" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "الموقع الجغرافي: اختاري أثناء استخدام التطبيق فقط بدلًا من السماح الدائم.",
+            "الكاميرا والميكروفون: امنحي الصلاحية فقط للتطبيقات التي تحتاجها فعلًا.",
+            "جهات الاتصال والرسائل والملفات: اسحبي الإذن من التطبيقات غير المرتبطة بها.",
+            "احذفي التطبيقات غير المستخدمة وراجعي التحديثات الأمنية لنظام التشغيل."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "دليل Google الرسمي لإدارة أذونات تطبيقات أندرويد",
+          "description": "خطوات التحكم بالصلاحيات في نظام Android.",
+          "url": "https://support.google.com/android/answer/9431959"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Permissions Worth Auditing Monthly" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Location: Choose While Using the App instead of Always unless required.",
+            "Camera and Microphone: Grant access only to apps that genuinely need them.",
+            "Contacts, SMS, and Files: Revoke access from unrelated utility apps.",
+            "Uninstall unused apps and keep your operating system up to date."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "Official Google Support: Change App Permissions",
+          "description": "Step-by-step instructions for Android permission management.",
+          "url": "https://support.google.com/android/answer/9431959"
+        }
+      ]
+    },
+    {
+      "slug": "public-wifi-safety-guide",
+      "contentType": "article",
+      "alertSeverity": null,
+      "categoryId": "cybersecurity-awareness",
+      "tagIds": ["public-wifi", "privacy"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": false,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "قواعد الأمان عند استخدام شبكات الواي فاي العامة",
+      "titleEn": "Staying Safe on Public Wi-Fi Networks",
+      "summaryAr": "كيف تحمين اتصالك وبياناتك عند استخدام شبكات المقاهي أو المطارات أو الفنادق.",
+      "summaryEn": "Simple precautions for protecting your traffic and accounts on cafe, airport, or hotel networks.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "احتياطات عملية على الشبكات المفتوحة" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "تجنّبي إجراء التحويلات البنكية أو تسجيل الدخول إلى الحسابات الحساسة عبر شبكة عامة مفتوحة.",
+            "تأكدي من اسم الشبكة الصحيح من الموظفين لتجنب الشبكات المزيفة المتشابهة بالاسم.",
+            "أوقفي خيار الاتصال التلقائي بالشبكات المفتوحة ومشاركة الملفات.",
+            "استخدمي بيانات الهاتف أو اتصال HTTPS الآمن، ويمكن استخدام VPN موثوق عند الحاجة."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "إرشادات FTC لاستخدام شبكات الواي فاي العامة بأمان",
+          "description": "نصائح رسمية لحماية خصوصيتك أثناء التنقل.",
+          "url": "https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Practical Precautions on Open Networks" },
+        {
+          "type": "bullet_list",
+          "items": [
+            "Avoid banking transfers or sensitive logins on open, untrusted public Wi-Fi.",
+            "Confirm the exact network name with staff to avoid look-alike rogue hotspots.",
+            "Disable automatic joining of open networks and turn off file sharing.",
+            "Prefer mobile data for sensitive tasks, verify HTTPS, and use a trusted VPN if needed."
+          ]
+        },
+        {
+          "type": "link_card",
+          "title": "FTC Advice: Are Public Wi-Fi Networks Safe?",
+          "description": "Official guidance on protecting information while connected in public.",
+          "url": "https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know"
+        }
+      ]
+    },
+    {
+      "slug": "compromised-account-recovery-steps",
+      "contentType": "security_alert",
+      "alertSeverity": "warning",
+      "categoryId": "security-alerts",
+      "tagIds": ["account-recovery", "passwords", "two-factor"],
+      "authorDisplayName": "م. عمير العطاب",
+      "visibility": "public",
+      "featured": true,
+      "coverMediaId": null,
+      "galleryMediaIds": [],
+      "videoMediaId": null,
+      "titleAr": "ماذا تفعلين فورًا عند الاشتباه باختراق أحد حساباتك؟",
+      "titleEn": "What to Do Immediately If an Account Is Compromised",
+      "summaryAr": "خطة استجابة سريعة ومرتبة لاستعادة السيطرة وتأمين بريد الاسترداد والأجهزة المرتبطة.",
+      "summaryEn": "A clear, step-by-step response plan to regain control and lock down recovery channels and linked devices.",
+      "blocksAr": [
+        { "type": "heading", "level": 2, "text": "خطوات الاستجابة بالترتيب" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "غيّري كلمة مرور الحساب فورًا من جهاز موثوق، وابدئي بالبريد الإلكتروني الأساسي أولًا.",
+            "سجّلي الخروج من جميع الجلسات والأجهزة المرتبطة بالحساب.",
+            "تحققي من بريد الاسترداد ورقم الهاتف وألغي أي إعادة توجيه رسائل لم تقومي بها.",
+            "فعّلي المصادقة الثنائية أو مفتاح مرور وأبلغي أصدقاءكِ إذا أُرسلت رسائل مشبوهة باسمك."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "تحذير من وسطاء الاستعادة المزيفين",
+          "text": "لا تتواصلي مع أي حساب يدّعي قدرته على استرجاع الحسابات مقابل المال؛ استخدمي قنوات الاسترداد الرسمية للمنصة فقط."
+        },
+        {
+          "type": "link_card",
+          "title": "دليل Google لتأمين الحساب المخترق أو المشبوه",
+          "description": "خطوات رسمية لفحص النشاط وتأمين حسابك.",
+          "url": "https://support.google.com/accounts/answer/6294825"
+        }
+      ],
+      "blocksEn": [
+        { "type": "heading", "level": 2, "text": "Ordered Response Steps" },
+        {
+          "type": "ordered_list",
+          "items": [
+            "Change the password immediately from a trusted device—starting with your primary email.",
+            "Sign out of all active sessions and remove unfamiliar linked devices.",
+            "Check recovery email, phone number, and any unexpected mail-forwarding rules.",
+            "Enable MFA or a passkey, and alert contacts if suspicious messages were sent."
+          ]
+        },
+        {
+          "type": "callout_warning",
+          "title": "Beware of Fake Recovery Services",
+          "text": "Never pay third parties who promise to recover hacked accounts. Use only the platform's official recovery flow."
+        },
+        {
+          "type": "link_card",
+          "title": "Official Google Support: Secure a Hacked Account",
+          "description": "Step-by-step instructions to audit and restore account security.",
+          "url": "https://support.google.com/accounts/answer/6294825"
+        }
+      ]
+    }
+  ]
+}
