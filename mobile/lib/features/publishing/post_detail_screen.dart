@@ -419,12 +419,16 @@ class _AlertBanner extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
             ),
           ),
         ],
@@ -449,6 +453,8 @@ class _DetailMeta extends StatelessWidget {
     final p = NexaryxPalette.of(context);
     final text = Text(
       label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(color: p.sub, fontSize: 12, fontWeight: FontWeight.w600),
     );
     return Row(
@@ -456,7 +462,11 @@ class _DetailMeta extends StatelessWidget {
       children: [
         Icon(icon, size: 13.5, color: p.gold),
         const SizedBox(width: 5),
-        forceLtr ? Directionality(textDirection: TextDirection.ltr, child: text) : text,
+        Flexible(
+          child: forceLtr
+              ? Directionality(textDirection: TextDirection.ltr, child: text)
+              : text,
+        ),
       ],
     );
   }

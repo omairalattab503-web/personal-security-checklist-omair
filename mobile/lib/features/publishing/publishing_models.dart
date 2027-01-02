@@ -193,10 +193,10 @@ class PostContentBlock {
           url: rawUrl,
         );
       case 'image':
-        final url = CloudinaryUrlPolicy.sanitizeOrNull(map['url']?.toString());
+        final rawUrl = map['url']?.toString().trim() ?? '';
+        final url = CloudinaryUrlPolicy.sanitizeOrNull(rawUrl);
         final mediaId = sanitizeRemoteText(map['mediaId'], maxLength: 128);
-        if (url == null && mediaId.isEmpty) return null;
-        if (url != null && CloudinaryUrlPolicy.isAuthenticatedPrivateUrl(url)) {
+        if (url == null || CloudinaryUrlPolicy.isAuthenticatedPrivateUrl(url)) {
           return null;
         }
         final alt = sanitizeRemoteText(map['alt'], maxLength: 300);
@@ -214,8 +214,7 @@ class PostContentBlock {
         final poster =
             CloudinaryUrlPolicy.sanitizeOrNull(map['posterUrl']?.toString());
         final mediaId = sanitizeRemoteText(map['mediaId'], maxLength: 128);
-        if (stream == null && mediaId.isEmpty) return null;
-        if (stream != null &&
+        if (stream == null ||
             CloudinaryUrlPolicy.isAuthenticatedPrivateUrl(stream)) {
           return null;
         }

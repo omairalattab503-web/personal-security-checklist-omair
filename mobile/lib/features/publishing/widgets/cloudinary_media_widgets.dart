@@ -885,9 +885,13 @@ class PostGalleryViewer extends StatelessWidget {
           children: [
             Icon(Icons.collections_outlined, size: 18, color: p.gold),
             const SizedBox(width: 7),
-            Text(
-              strings.pubGalleryTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+            Flexible(
+              child: Text(
+                strings.pubGalleryTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
           ],
         ),

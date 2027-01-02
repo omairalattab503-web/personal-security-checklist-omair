@@ -294,9 +294,13 @@ class PublishedPostCard extends StatelessWidget {
                         children: [
                           Icon(Icons.schedule_rounded, size: 13, color: p.sub),
                           const SizedBox(width: 4),
-                          Text(
-                            strings.readingTimeMin(post.readingTimeMin),
-                            style: TextStyle(color: p.sub, fontSize: 11.5),
+                          Flexible(
+                            child: Text(
+                              strings.readingTimeMin(post.readingTimeMin),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: p.sub, fontSize: 11.5),
+                            ),
                           ),
                         ],
                       ),
