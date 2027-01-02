@@ -1849,4 +1849,13 @@ class AppStrings {
       );
   String get m8BannerDismiss => t('إغلاق', 'Dismiss');
   String get m8BannerOpen => t('عرض', 'Open');
+
+  // Phase 04 M10-A — Centralized Service Capability Status Labels
+  String get m10StatusAvailable => t('متاح', 'Available');
+  String get m10StatusTempUnavailable =>
+      t('غير متاح مؤقتاً', 'Temporarily unavailable');
+  String get m10StatusAwaitingConfig =>
+      t('بانتظار الإعداد', 'Awaiting configuration');
+  String get m10StatusOffline => t('غير متصل بالإنترنت', 'Offline');
+  String get m10StatusFailed => t('تعذر الاتصال', 'Unavailable');
 }

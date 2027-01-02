@@ -230,11 +230,31 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ],
 
           NexaryxCard(
-            padding: const EdgeInsets.all(18),
+            padding: EdgeInsets.zero,
             borderColor: p.stroke,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!hasCover)
+                  Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(21),
+                      ),
+                      gradient: LinearGradient(
+                        colors: post.contentType ==
+                                PublishedContentType.securityAlert
+                            ? [p.optional, p.advanced]
+                            : p.brandGradient,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 if (cat != null) ...[
                   ActionChip(
                     visualDensity: VisualDensity.compact,
@@ -293,6 +313,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       label: s.readingTimeMin(post.readingTimeMin),
                     ),
                   ],
+                ),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -218,6 +218,20 @@ class PublishedPostCard extends StatelessWidget {
                     ),
                 ],
               ),
+            if (!hasCover)
+              Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(21),
+                  ),
+                  gradient: LinearGradient(
+                    colors: post.contentType == PublishedContentType.securityAlert
+                        ? [typeColor, p.gold]
+                        : p.brandGradient,
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.all(15),
               child: Column(
