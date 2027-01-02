@@ -5,7 +5,7 @@
 **Branch:** `feat/phase03-personalized-onboarding` (pushed exclusively to `origin/feat/phase03-personalized-onboarding`)  
 **Source Base Branch (`feat/phase02-firebase-auth`):** `6c7f72aafcb25d02edac7e8e0b35228e7e92cf79` (code commit `7c38509`, CI run [`53205322145`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53205322145))  
 **Untouched Production Baseline (`master` / `origin/master`):** `936b7fb913304df6a7981aedccaf2cef10e7f2a7` (`mobile-v1.0.53`)  
-**CI-Verified Final Code Commit:** `bddaaa959062cad474a28abe9fcd1cfac892a370` (Run [`53217380953`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53217380953))  
+**CI-Verified Final Code Commit:** `5203ed64fefe7b8ea6304e3edb5951c3d4c39af2` (Run [`53222476007`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53222476007))  
 **Latest Public Release (Unchanged):** `mobile-v1.0.53`  
 **Firebase Backend (Unchanged):** `cyberelle-security` (`573531028027`), Firestore `me-central1` (Doha), **Spark free tier**  
 **Completion Gate Status:** **`READY WITH CONDITIONS`**
@@ -18,8 +18,8 @@
 
 Phase 03 delivers a studio-quality, **6-step personalized onboarding journey**, an **adaptive visual presentation engine** across all 20 existing themes, **8 optional non-portrait illustrated avatars**, and **2 optimized owner-provided youth cybersecurity portraits** bundled directly into the Flutter repository (`+163.8 KB` total WebP assets, **`+0.2 MB` `arm64-v8a` APK / `+0.3 MB` Play AAB / `+0.2 MB` unsigned iOS**).
 
-- **100% Green Final CI (Run [`53217380953`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53217380953), `bddaaa9`):** **`0` analyzer errors, `0` warnings**, **`171 / 171` Flutter tests**, **`14,879 / 19,782` (`75.2%`) LCOV**, **`11 / 11` Firestore Emulator Rules tests**, Direct APK + Play AAB (`AAB_PROTOBUF_MANIFEST_OK`, unchanged signing cert), and unsigned iOS `Runner.app` (`55.8 MB`). `Publish Signed GitHub Release` was **skipped**.
-- **22 / 22 Real Rendered Screenshots & 6 Visual Contact Sheets Inspected:** Refined after inspection (eliminated a real `6.0px` Arabic-font overflow in `YouthWideHeroBanner`, wrapped `_LangSegment` in `FittedBox` for `320×568 @ 1.4×`, fixed `obChoiceFeminineSubtitle` ellipsis, tightened `OnboardingAvatarStep` so all 8 badges + skip sit above the CTA on `390×844`, widened anti-face-overlap margin to `0.51`, and switched screenshot precaching to exact mounted `ResizeImage` providers so 22/22 images decoded crisply).
+- **100% Green Final CI (Run [`53222476007`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53222476007), `5203ed6`):** **`0` analyzer errors, `0` warnings**, **`174 / 174` Flutter tests**, **`14,895 / 19,805` (`75.2%`) LCOV**, **`11 / 11` Firestore Emulator Rules tests (`2,919.78 ms`)**, Direct APK + Play AAB (`AAB_PROTOBUF_MANIFEST_OK`, unchanged signing cert), and unsigned iOS `Runner.app` (`55.8 MB`). `Publish Signed GitHub Release` was **skipped**.
+- **22 / 22 Real Rendered Screenshots & 6 Visual Contact Sheets Inspected (Glyph-Clean):** Initial visual polish eliminated a real `6.0px` Arabic-font overflow in `YouthWideHeroBanner`, wrapped `_LangSegment` in `FittedBox` for `320×568 @ 1.4×`, fixed `obChoiceFeminineSubtitle` ellipsis, tightened `OnboardingAvatarStep` above the CTA on `390×844`, widened anti-face-overlap margin to `0.51`, and switched screenshot precaching to exact mounted `ResizeImage` providers. The **Final Visual Polish Pass (`5203ed6`)** permanently fixed every missing-glyph/tofu box across AR RTL, EN LTR, and compact `320×568` screens (see Section 22.1).
 - **Zero Privacy or Brand Compromises:** `"شاب"` / `"شابة"` / `"أختار بنفسي"` (`OnboardingVisualCue`) lives **strictly in temporary RAM** and is never persisted or transmitted. Zero cloud schema or `firestore.rules` changes. App name, icon, official logo, all 49 existing `CyberelleAssets`, all 20 themes, BASIRAH AI, Cyber Guardian, and existing user data remain intact.
 
 ---
@@ -181,8 +181,9 @@ No portraits are used as default user avatars, developer profile photos, or AI a
 ## 16. Automated Test Results
 
 - **Flutter Analyzer (`flutter analyze --no-fatal-infos`):** **`0` errors, `0` warnings** *(151 Flutter 3.50.4 deprecation infos)*
-- **Flutter Unit / Widget / E2E / Privacy Tests:** **`171 / 171` passed** (`+14` vs Phase 02)
-- **Firestore Security Rules Emulator (`firebase-tools@14.27.0`, JDK 21):** **`11 / 11` passed, `0` failed (`4,216.28 ms`)**
+- **Flutter Unit / Widget / E2E / Privacy Tests:** **`174 / 174` passed** (`+17` vs Phase 02; includes 3 new Phase 03 glyph/font-fallback regression tests)
+- **Firestore Security Rules Emulator (`firebase-tools@14.27.0`, JDK 21):** **`11 / 11` passed, `0` failed (`2,919.78 ms`)**
+- **Static TTF `cmap` Glyph Audit (`mobile/lib/`):** **`0` missing glyphs** across all 26 bundled TTF fonts, **`0` emoji/symbol hits** in `U+2600..U+27BF` / `U+1F000..U+1FAFF`
 - **Legacy test alignments (transparent):** `smoke_test.dart` (Step 0 welcome headline), `audit_e2e_test.dart` (walk 6 steps to Home), `cyberelle_visual_assets_test.dart` (verify `3:4` ratio on Step 1 & walk 6 steps at `1.4×`).
 
 ---
@@ -194,7 +195,8 @@ No portraits are used as default user avatars, developer profile photos, or AI a
 | Phase 00.1 | `60c2fff` | `134 / 134` | `12,104 / 15,890` | `76.2%` |
 | Phase 01 | `87f1879` | `145 / 145` | `12,840 / 16,759` | `76.6%` |
 | Phase 02 Final | `7c38509` | `157 / 157` | `13,862 / 18,705` | `74.1%` |
-| **Phase 03 Final** | **`bddaaa9`** | **`171 / 171`** | **`14,879 / 19,782`** | **`75.2%` (`+1.1%` vs P02)** |
+| Phase 03 Visual Build | `bddaaa9` | `171 / 171` | `14,879 / 19,782` | `75.2%` |
+| **Phase 03 Final (Polish)** | **`5203ed6`** | **`174 / 174`** | **`14,895 / 19,805`** | **`75.2%` (`+1.1%` vs P02)** |
 
 ---
 
@@ -202,34 +204,35 @@ No portraits are used as default user avatars, developer profile photos, or AI a
 
 | Workflow | Run ID | Commit SHA | Result | Notes |
 | --- | :---: | :---: | :---: | --- |
-| **`NEXARYX Mobile` (`build_ios=true`) — Final** | [`53217380953`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53217380953) | `bddaaa959062cad474a28abe9fcd1cfac892a370` | **`success`** | All 4 active jobs green; **`Publish Signed GitHub Release` skipped** |
+| **`NEXARYX Mobile` (`build_ios=true`) — Final Polish** | [`53222476007`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53222476007) | `5203ed64fefe7b8ea6304e3edb5951c3d4c39af2` | **`success`** | All 4 active jobs green; **`Publish Signed GitHub Release` skipped** |
+| `NEXARYX Mobile` (`build_ios=true`) — Pre-glyph polish | [`53217380953`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53217380953) | `bddaaa959062cad474a28abe9fcd1cfac892a370` | **`success`** | All 4 active jobs green; **`Publish Signed GitHub Release` skipped** |
 | `NEXARYX Mobile` (`build_ios=true`) — Pre-polish | [`53216290363`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53216290363) | `86a1994159c5e75826e4a154a0599cea392ad241` | **`success`** | All 4 active jobs green |
 | `🚦 CI` (Workflow review) | [`53213476490`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53213476490) | `c9aab6d319ed9a36eb7ff8edd793c2d1f881177a` | `failure` (`web/` only) | `⚙️ Workflow review` (`actionlint` + `zizmor`), `🛡️ Lint`, `🦴 Typecheck`, `☑️ Checklist data` all **`success`** |
 
 ---
 
-## 19. APK and AAB Results (`1.0.76` / `2176`)
+## 19. APK and AAB Results (`1.0.77` / `2177`)
 
 - **Direct APKs:** `com.nexaryx.nexaryx_security`, `compileSdkVersion='36'`, `android.permission.REQUEST_INSTALL_PACKAGES` **present**, universal `65.7 MB`, `arm64-v8a` `28.1 MB`, `armeabi-v7a` `25.9 MB`, `x86_64` `29.5 MB`.
 - **Play Store AAB (`66.1 MB`, `CYBERELLE_PLAY_BUILD=true`):** **`AAB_PROTOBUF_MANIFEST_OK: REQUEST_INSTALL_PACKAGES absent, package ID verified.`**
 - **Signing Certificate (unchanged, identical on APK & AAB):** SHA-1 `58:F0:E6:92:E7:2F:DD:74:25:FB:28:40:B3:83:E7:71:62:C0:E9:F2` · SHA-256 `7C:9F:93:B0:7B:B4:B1:95:9A:C1:D2:CF:E1:9E:CF:23:E8:43:C0:20:9A:4A:A9:EA:71:0E:92:53:69:76:EF:DA`.
 
-| Artifact (Run `53217380953`) | Size (bytes) | SHA-256 Digest |
+| Artifact (Run `53222476007`) | Size (bytes) | SHA-256 Digest |
 | --- | ---: | --- |
-| `NEXARYX-Security-APK` | `51,388,410` | `e3ad4601dfce835cbf1450cfb65e00ae13053f91007063691a1dd78f0e0b94a8` |
-| `NEXARYX-Security-AAB` | `65,804,394` | `922d480d8f1c4f5e5fe709fd1a185bb2039759beca43d4c225bf1396d2ecbd4d` |
-| `NEXARYX-Security-iOS-Unsigned` | `22,443,189` | `dcb5f603f11246f26847ad44db50ea5ecb92c2c8b3eb03a67af16bf6e1f1bb0e` |
-| `NEXARYX-Phase03-Onboarding-Screenshots` | `9,199,065` | `505387713cf1b6f0874433ba2f3951a09de0dab3397c584f0eb3a6ddce25e943` |
-| `NEXARYX-Phase01-Theme-Screenshots` | `9,156,175` | `5e2859032ccac5ba45fc8e5cad1f17bd6ad8f7fda241851e722a851c10675a24` |
-| `NEXARYX-Security-Debug-Symbols` | `7,729,323` | `2830825426ec22046eaa66d9cad01fd3f7aaaa19c98dff7cd85d18862ec20997` |
-| `NEXARYX-Security-Coverage` | `47,392` | `df86d858df6d507c474a6f1930fd4b4558a59521a31b53e91a03ce82837767bd` |
+| `NEXARYX-Security-APK` | `51,389,485` | `6c0357afd7dc7d8dfd5425986ac1b5acb81fc006891c2713c1619b2f539e8828` |
+| `NEXARYX-Security-AAB` | `65,804,762` | `9055652feea9b63feb668fadf3e0e2ac303db388c7fab77523731f7b450ddcb0` |
+| `NEXARYX-Security-iOS-Unsigned` | `22,445,513` | `996b5e867d7910b47b2bc4ea5c44de8c30cd058ee20782ebcce9fdfcad59957e` |
+| `NEXARYX-Phase03-Onboarding-Screenshots` | `9,205,192` | `51074f1d4cad87610204b7770cdb470664f0c335d1807fdbac802c6dd0602695` |
+| `NEXARYX-Phase01-Theme-Screenshots` | `9,160,949` | `8d092903a441e8410289863874bd9b49fc574d4a5fc8dbdd2c273065de7b44c5` |
+| `NEXARYX-Security-Debug-Symbols` | `7,729,329` | `823826b335fb7c6bb7f77dcd83860c37295ee7a4ea350fc4a74b2e50f10e01e6` |
+| `NEXARYX-Security-Coverage` | `47,443` | `d9c5f3f1c31bf318b99f835f00d01e0a0d387c4c5559a283cc9e3f5b9f9bee6f` |
 
 ---
 
 ## 20. Unsigned iOS Results
 
-- **Bundle:** `build/ios/iphoneos/Runner.app` (**`55.8 MB`**) · `CYBERELLE-iOS-unsigned.zip` (`22,600,213` bytes / `22M`) · Xcode build `436.3s`.
-- **Metadata:** `CFBundleIdentifier: com.nexaryx.nexaryxSecurity`, `CFBundleDisplayName: CYBERELLE`, `CFBundleShortVersionString: 1.0.76`, `CFBundleVersion: 176`.
+- **Bundle:** `build/ios/iphoneos/Runner.app` (**`55.8 MB`**) · `CYBERELLE-iOS-unsigned.zip` (`22,602,410` bytes / `22M`).
+- **Metadata:** `CFBundleIdentifier: com.nexaryx.nexaryxSecurity`, `CFBundleDisplayName: CYBERELLE`, `CFBundleShortVersionString: 1.0.77`, `CFBundleVersion: 177`.
 - **Verified Injections:** `privacyBlurTag` in `AppDelegate.swift`, `firebase=[ios/Runner/GoogleService-Info.plist, ios/Runner/Info.plist]` (confirming `GIDClientID` & `CFBundleURLTypes`).
 
 ---
@@ -259,6 +262,23 @@ Stored under [docs/platform-evolution/screenshots/phase03/contact_sheets/](file:
 - Adjusted `YouthWideHeroBanner` overlay width to `0.51` for wide breathing space from face/glasses.
 - Switched screenshot harness precaching to exact mounted `ResizeImage` providers (`skipOffstage: false`), achieving 22/22 crisp decoded renders.
 
+### 22.1 Final Visual Polish Pass (`5203ed6` / Run [`53222476007`](https://github.com/omairalattab503-web/personal-security-checklist-omair/actions/runs/53222476007))
+
+A narrowly scoped glyph and typography polish resolved **every** missing-glyph / `NO GLYPH` placeholder square observed in the initial Phase 03 screenshots:
+
+- **Verified TTF `cmap` Root Causes:**
+  1. `✨` (`U+2728`) was absent from all 26 bundled TTFs (affecting `welcomeGreeting`, `themeAppliedSnack`, and `stepSecuredSnack`).
+  2. `Inter` (used in English LTR mode) contained zero Arabic glyphs and had no `fontFamilyFallback`, causing `'عربي'` and `'العربية'` buttons to render as missing-glyph squares in English mode.
+  3. `★` (`U+2605`) was absent from all Arabic bundled fonts, and `✓` (`U+2713`) was absent from `Alexandria`, `Cairo`, `ReadexPro`, and `Tajawal`.
+- **Fixes Applied (Zero New Dependencies, Zero Redesigns):**
+  - [nexaryx_theme.dart](file:///e:/personal-security-checklist-omair/mobile/lib/core/theme/nexaryx_theme.dart): Added `NexaryxTheme.fontFallback` (`['IBMPlexSansArabic', 'ReadexPro', 'Cairo', 'Tajawal', 'Inter']`) and wired it into `baseText`, `ThemeData`, `appBarTheme.titleTextStyle`, `inputDecorationTheme.hintStyle`, `chipTheme.labelStyle`, `filledButtonTheme`, `outlinedButtonTheme`, and `snackBarTheme.contentTextStyle`.
+  - [onboarding_screen.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/onboarding/onboarding_screen.dart), [home_screen.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/home/home_screen.dart), [settings_screen.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/settings/settings_screen.dart): Explicitly assigned `NexaryxTheme.defaultLabelFont` / `englishFont` + `fontFamilyFallback` to bilingual `'عربي'`, `'EN'`, `'العربية'`, `'English'`, and `ob-skip-btn` controls.
+  - [app_strings.dart](file:///e:/personal-security-checklist-omair/mobile/lib/core/l10n/app_strings.dart), [home_screen.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/home/home_screen.dart), [digital_security_pulse_card.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/home/digital_security_pulse_card.dart), [learning_journey_view.dart](file:///e:/personal-security-checklist-omair/mobile/lib/features/gamification/learning_journey_view.dart): Removed `✨`, `✓`, and `★` literals and rendered native Material icons (`Icons.auto_awesome_rounded` via `WidgetSpan` in the Home welcome header, `Icons.check_rounded` on `markDone` and completed pathway badges, and `Icons.star_rounded` in the achievements counter).
+  - [phase03_personalized_onboarding_test.dart](file:///e:/personal-security-checklist-omair/mobile/test/phase03_personalized_onboarding_test.dart): Added 3 regression tests enforcing zero unsupported Unicode emoji/symbols in `AppStrings`, Arabic-capable `fontFamilyFallback` on English `ThemeData`, and crisp bilingual toggle / sparkle-icon rendering.
+- **Verification:**
+  - Local TTF `cmap` audit across `mobile/lib/`: **`0` missing glyphs** across bundled fonts, **`0` emoji/symbol hits** in `U+2600..U+27BF` / `U+1F000..U+1FAFF`.
+  - Fresh 22 PNGs downloaded from Run `53222476007` and all 6 contact sheets regenerated. Visual inspection of `03_welcome_lang_en.png`, `05_personalization_en.png`, `14_home_youth_ar.png`, `15_home_youth_en.png`, `16_home_feminine_ar.png`, `17_home_neutral_ar.png`, `22_compact_320_home_youth_ar.png`, and `sheet_05_rtl_ltr_comparison.png` confirms **`0` missing glyphs or square placeholders** across Arabic RTL, English LTR, and compact `320×568` layouts.
+
 ---
 
 ## 23. Performance Results
@@ -270,7 +290,7 @@ Stored under [docs/platform-evolution/screenshots/phase03/contact_sheets/](file:
 
 ## 24. Before / After Asset & Package Size Impact
 
-| Artifact | Phase 02 (`53205322145`) | Phase 03 (`53217380953`) | Delta |
+| Artifact | Phase 02 (`53205322145`) | Phase 03 (`53222476007`) | Delta |
 | --- | :---: | :---: | :---: |
 | Bundled youth WebP portraits | `0 KB` | `163.8 KB` (`167,746` B) | `+163.8 KB` |
 | Direct universal APK | `65.3 MB` | `65.7 MB` | `+0.4 MB` |
@@ -284,7 +304,7 @@ Stored under [docs/platform-evolution/screenshots/phase03/contact_sheets/](file:
 
 ## 25. Known Limitations
 
-- **Headless-Linux test-font artifacts (not app defects):** `👋` emoji on Home and Arabic `ع` inside the EN app-bar toggle display missing-glyph boxes in Linux widget tests because bundled TTFs omit color emoji and `Inter` omits Arabic glyphs; Android/iOS render native OS fallbacks.
+- **Typography & glyph rendering (resolved):** Earlier screenshots exhibited missing-glyph boxes for `✨` (`U+2728`) and Arabic toggle text (`عربي`/`العربية`) rendered under `Inter` in English LTR mode. These were permanently fixed at the theme/icon layer in commit `5203ed6` (not a headless-Linux-only artifact); all 22 re-captured screenshots are glyph-clean.
 - **CI notices (pre-existing / non-blocking):** `actions/setup-java@v4` Node 20 deprecation warning; unrelated `web/` `Format` and sitemap `Build` failures in `ci.yml`.
 
 ---
@@ -311,7 +331,8 @@ Stored under [docs/platform-evolution/screenshots/phase03/contact_sheets/](file:
 - `6c67819` — Fixed `320px` language-picker overflow, Protection Center fold order, avatar skip scroll, and `CyberGuardianScreen` pump
 - `579bf8c` — Bounded pump after launching `AppShell` from onboarding
 - `86a1994` — Gave `YouthWideHeroBanner` vertical margin for real Arabic typography
-- `bddaaa9` — Final visual polish (feminine copy, avatar spacing, hero margin, `ResizeImage` precaching) — **Run `53217380953` 100% green**
+- `bddaaa9` — Visual polish (feminine copy, avatar spacing, hero margin, `ResizeImage` precaching) — Run `53217380953` 100% green
+- `5203ed6` — Final visual polish (global Arabic `fontFamilyFallback`, explicit Arabic/English toggle fonts, native Material icons replacing `✨`/`✓`/`★`, 3 regression tests) — **Run `53222476007` 100% green (`174/174`, `75.2%` LCOV)**
 
 ---
 
@@ -334,12 +355,16 @@ Stored under [docs/platform-evolution/screenshots/phase03/contact_sheets/](file:
 | 6-step personalized onboarding & adaptive artwork layer | **`COMPLETED AND VERIFIED`** |
 | RAM-only personalization privacy (zero gender storage) | **`COMPLETED AND VERIFIED`** |
 | All 20 themes, 49 existing assets & upgrade preservation | **`COMPLETED AND VERIFIED`** |
-| Automated tests (`171/171`), Emulator (`11/11`) & CI (`53217380953`) | **`COMPLETED AND VERIFIED`** |
-| 22 real screenshots & 6 contact sheets visually inspected | **`COMPLETED AND VERIFIED`** |
+| Automated tests (`174/174`), Emulator (`11/11`) & CI (`53222476007`) | **`COMPLETED AND VERIFIED`** |
+| 22 real screenshots & 6 contact sheets visually inspected (glyph-clean) | **`COMPLETED AND VERIFIED`** |
 | End-to-end Google Sign-In, sync & account lifecycle on devices | **`CONFIGURED BUT NOT PHYSICALLY VERIFIED`** |
 | Firebase App Check monitoring registration & Apple `.p8` key | **`OWNER ACTION REQUIRED`** |
 | Physical Android/iOS device testing & performance benchmarks | **`OWNER ACTION REQUIRED`** |
 | Legal `18+` review & deferred Phase 00.1 items (`F-05`/`08`/`11`/`12`/`15`) | **`OWNER ACTION REQUIRED`** |
 | Blockers | **None (`0` `BLOCKED`)** |
+
+### Phase 04 Readiness
+
+**Phase 03 is complete, polished, and verified.** All 22 refreshed screenshots and 6 contact sheets are glyph-clean, `174/174` Flutter tests and `11/11` Firestore Emulator rules pass, and Direct APK / Play AAB / unsigned iOS builds succeed with unchanged signing and zero public release changes. The branch is ready to serve as the visual and onboarding baseline for **Phase 04 — Dynamic Publishing Platform & Admin Portal** upon explicit project-owner approval.
 
 **Stopping here — awaiting project-owner review and explicit approval before merging into `master`, publishing a release, or starting Phase 04.**
