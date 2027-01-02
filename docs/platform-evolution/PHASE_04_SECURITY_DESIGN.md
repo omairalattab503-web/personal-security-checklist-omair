@@ -158,4 +158,27 @@ function isSuperAdmin()     { return hasRole(['super_admin']); }
 - **Rate Limiting:** Per-UID & per-endpoint sliding-window limiter stored server-side (e.g., max `20` upload tickets / hour per editor, max `5` FCM broadcasts / hour per admin, max `60` write ops / min per staff UID) to protect free-tier quotas.
 - **Audit Logging (`admin_activity_logs`):** Records `actorUid`, `actorRole`, `action`, `targetType`, `targetId`, `summary`, `diffKeys` (field names only — **never** full text secrets or tokens), and server `createdAt`.
 - **Log Redaction:** Backend error logger strips `authorization`, `cookie`, `api_key`, `api_secret`, `signature`, `password`, and `token` keys before writing any diagnostic output.
-- **App Check Roadmap:** Continue in **monitoring mode** through M2–M8; enable enforcement only after Direct APK, Play AAB, iOS, and Admin Portal reCAPTCHA Enterprise verification are complete on real devices.
+- **App Check Roadmap:** Continue in **monitoring mode** through M2–M8; see **Section 9** for exact monitoring-mode limitations and the 4-stage enforcement strategy.
+
+---
+
+## 9. Firebase App Check Monitoring-Mode Limitations & Enforcement Strategy
+
+### Current State (M2 / M3)
+- **Mobile SDK wired (monitoring mode):** `mobile/lib/core/firebase/firebase_bootstrap.dart` activates `AndroidPlayIntegrityProvider` (release Android), `AppleAppAttestWithDeviceCheckFallbackProvider` (release iOS), and debug providers strictly behind `!kReleaseMode || kUseAppCheckDebug`.
+- **Cloud Functions v2:** All callable endpoints specify `enforceAppCheck: false` while monitoring is active.
+- **Pending Owner Enablement:** `firebaseappcheck.googleapis.com` is not yet enabled on `cyberelle-security` (`OWNER ACTION REQUIRED` carried forward from Phase 02).
+
+### Honest Monitoring-Mode Limitations
+1. **Unverified requests are NOT blocked.** App Check currently records token presence/validity metrics without rejecting missing, forged, or replayed app tokens.
+2. **Primary defenses remain active independently:** Even while App Check is in monitoring mode, every request is protected by Firebase Authentication ID tokens, `email_verified == true`, dual-layer RBAC (`cyberelleRole` claim + live `/admin_roles/{uid}.active`), strict Firestore Security Rules, Zod runtime validation, and per-UID rate limiting.
+3. **Direct APK sideloading consideration:** Play Integrity's `MEETS_STRONG_INTEGRITY` verdict rejects non-Play-Store sideloaded Direct APKs. Before enforcement, Play Integrity registration must be calibrated for both Google Play AAB and Direct APK distribution (`--allow-unrecognized-version --no-require-licensed`) or verified on real devices.
+4. **Admin Portal web attestation:** Web App Check requires registering a reCAPTCHA Enterprise / v3 site key during M4 before enforcing App Check on browser-callable Admin endpoints.
+
+### 4-Stage Phased Enforcement Rollout
+| Stage | Gate / Action | Exit Criterion |
+| --- | --- | --- |
+| **Stage 1 — Enable & Register** | Enable `firebaseappcheck.googleapis.com`; register Android Play Integrity, iOS App Attest/DeviceCheck (requires Apple Team ID / `.p8` key), and Admin Portal reCAPTCHA site key in **monitoring mode** | All 3 platforms emit valid App Check tokens |
+| **Stage 2 — Telemetry Observation** | Collect **14 days** of real-device monitoring metrics across Direct APK, Play AAB, iOS, and Admin Portal | `>= 99%` verified requests; zero unexplained failures on legitimate devices |
+| **Stage 3 — Privileged Backend Enforcement** | Flip `enforceAppCheck: true` on high-risk Cloud Functions v2 first (`createMediaUploadTicket`, `finalizeMediaUpload`, `deleteMediaAsset`, `setAdminRole`, `revokeAdminRole`, `updatePlatformSettings`) | Zero false rejections across Admin Portal staff workflow |
+| **Stage 4 — Full Platform Enforcement** | Enable App Check enforcement on Cloud Firestore and remaining mobile callables | Verified on real Direct APK, Play AAB, and iOS TestFlight devices |

@@ -2,6 +2,7 @@ import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
+import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
   requireActiveRole,
@@ -9,10 +10,25 @@ import {
   setAdminRoleService,
 } from './auth/rbac';
 import {
+  HttpCloudinaryClient,
+  MockCloudinaryClient,
+  type CloudinaryClient,
+  type CloudinaryRuntimeConfig,
+} from './cloudinary/client';
+import {
+  createMediaUploadTicketService,
+  deleteMediaAssetService,
+  finalizeMediaUploadService,
+  getCloudinaryUsageService,
+  getPrivateMediaUrlService,
+  retryPendingMediaCleanupService,
+} from './cloudinary/service';
+import {
   getDashboardStatsService,
   seedDefaultCategoriesService,
   updatePlatformSettingsService,
 } from './services/platform';
+import { SlidingWindowRateLimiter } from './services/rateLimit';
 import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from './types/models';
 
 if (getApps().length === 0) {
@@ -26,8 +42,37 @@ setGlobalOptions({
   maxInstances: 5,
 });
 
+// Production secrets (Firebase Secret Manager — populated ONLY after Blaze upgrade).
+// Never hardcoded, logged, or exposed to Flutter/React clients.
+const cloudinaryApiKey = defineSecret('CLOUDINARY_API_KEY');
+const cloudinaryApiSecret = defineSecret('CLOUDINARY_API_SECRET');
+
 const getDb = () => getFirestore();
 const getAdminAuth = () => getAuth();
+const uploadRateLimiter = new SlidingWindowRateLimiter();
+const mockCloudinary = new MockCloudinaryClient();
+
+function resolveCloudinaryRuntime(): {
+  client: CloudinaryClient;
+  config: CloudinaryRuntimeConfig;
+} {
+  if (process.env.CLOUDINARY_MOCK === 'true') {
+    const config: CloudinaryRuntimeConfig = {
+      cloudName: CLOUDINARY_CLOUD_NAME,
+      uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+      apiKey: 'mock-api-key',
+      apiSecret: 'mock-api-secret-local-only',
+    };
+    return { client: mockCloudinary, config };
+  }
+  const config: CloudinaryRuntimeConfig = {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME,
+    uploadPreset: process.env.CLOUDINARY_UPLOAD_PRESET || CLOUDINARY_UPLOAD_PRESET,
+    apiKey: cloudinaryApiKey.value(),
+    apiSecret: cloudinaryApiSecret.value(),
+  };
+  return { client: new HttpCloudinaryClient(config), config };
+}
 
 export const healthCheck = onCall({ enforceAppCheck: false }, () => ({
   ok: true,
@@ -138,5 +183,114 @@ export const updatePlatformSettings = onCall(
       if (err instanceof HttpsError) throw err;
       throw new HttpsError('internal', 'Failed to update platform settings.');
     }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Phase 04 M3 — Secure Cloudinary Integration (un4xuu8y / cyberelle_media)
+// ---------------------------------------------------------------------------
+
+export const createMediaUploadTicket = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    const { config } = resolveCloudinaryRuntime();
+    return createMediaUploadTicketService(
+      getDb(),
+      actor,
+      request.data,
+      config,
+      uploadRateLimiter,
+    );
+  },
+);
+
+export const finalizeMediaUpload = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    const { client, config } = resolveCloudinaryRuntime();
+    return finalizeMediaUploadService(
+      getDb(),
+      client,
+      actor,
+      request.data,
+      config,
+    );
+  },
+);
+
+export const getPrivateMediaUrl = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    const { config } = resolveCloudinaryRuntime();
+    return getPrivateMediaUrlService(getDb(), request.data, config);
+  },
+);
+
+export const deleteMediaAsset = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    const { client } = resolveCloudinaryRuntime();
+    return deleteMediaAssetService(getDb(), client, actor, request.data);
+  },
+);
+
+export const retryPendingMediaCleanup = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    const { client } = resolveCloudinaryRuntime();
+    return retryPendingMediaCleanupService(getDb(), client, actor);
+  },
+);
+
+export const getCloudinaryUsage = onCall(
+  {
+    enforceAppCheck: false,
+    secrets: [cloudinaryApiKey, cloudinaryApiSecret],
+  },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    const { client } = resolveCloudinaryRuntime();
+    return getCloudinaryUsageService(getDb(), client, actor);
   },
 );
