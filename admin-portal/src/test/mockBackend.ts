@@ -1,11 +1,16 @@
 import { vi } from 'vitest';
 import type {
   AdminProfile,
+  AdminRole,
+  AuditLogFullEntry,
   AuthUserSnapshot,
   CategoryItem,
   CloudinaryUsageSummary,
   DashboardStats,
   MediaAssetItem,
+  NotificationItem,
+  NotificationTopic,
+  PlatformSettingsResponse,
   PortalBackend,
   PostDetailResponse,
   PostFull,
@@ -13,6 +18,7 @@ import type {
   PostStatus,
   PostVersionEntry,
   RecentPostSummary,
+  StaffMember,
   TagItem,
   VerifiedMediaItem,
 } from '../services/portalBackend';
@@ -246,6 +252,10 @@ export function createMockBackend(overrides: {
   });
 
   let shouldFailUpload = Boolean(overrides.failUploadOnce);
+  const mockNotifications: NotificationItem[] = structuredClone(DEFAULT_MOCK_NOTIFICATIONS);
+  const mockStaff: StaffMember[] = structuredClone(DEFAULT_MOCK_STAFF);
+  const mockLogs: AuditLogFullEntry[] = structuredClone(DEFAULT_MOCK_LOGS);
+  const mockSettings: PlatformSettingsResponse = structuredClone(DEFAULT_MOCK_SETTINGS);
   const mediaState: MediaAssetItem[] = overrides.mediaAssets
     ? structuredClone(overrides.mediaAssets)
     : [
@@ -870,5 +880,491 @@ export function createMockBackend(overrides: {
     deleteMediaAsset: deleteMediaSpy,
     bulkDeleteMediaAssets: bulkDeleteSpy,
     retryPendingMediaCleanup: retryCleanupSpy,
+
+    // Phase 04 M8 — Governance Mock Implementations
+    async listNotifications(filters = {}) {
+      if (!mockNotifications.length) {
+        mockNotifications.push(...DEFAULT_MOCK_NOTIFICATIONS);
+      }
+      let items = [...mockNotifications];
+      if (filters.status) items = items.filter((n) => n.status === filters.status);
+      if (filters.type) items = items.filter((n) => n.type === filters.type);
+      if (filters.search?.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        items = items.filter((n) =>
+          `${n.titleAr} ${n.titleEn} ${n.bodyAr} ${n.bodyEn}`.toLowerCase().includes(q),
+        );
+      }
+      return {
+        notifications: items.slice(0, filters.limit ?? 20),
+        nextCursorId: null,
+        summary: {
+          draft: mockNotifications.filter((n) => n.status === 'draft').length,
+          queued: mockNotifications.filter((n) => n.status === 'queued').length,
+          accepted: mockNotifications.filter((n) => n.status === 'accepted').length,
+          partialFailure: mockNotifications.filter((n) => n.status === 'partial_failure').length,
+          failed: mockNotifications.filter((n) => n.status === 'failed').length,
+        },
+      };
+    },
+    async saveNotificationDraft(input) {
+      if (!mockNotifications.length) mockNotifications.push(...DEFAULT_MOCK_NOTIFICATIONS);
+      const topics = resolveMockTopics(input.type, input.audience);
+      const route = input.targetPostId
+        ? input.type === 'security_alert'
+          ? `cyberelle://alerts/${input.targetPostId}`
+          : input.type === 'announcement'
+            ? `cyberelle://announcements/${input.targetPostId}`
+            : `cyberelle://posts/${input.targetPostId}`
+        : 'cyberelle://inbox';
+      const id = input.notificationId ?? `notif-${Date.now()}`;
+      const existing = mockNotifications.find((n) => n.id === id);
+      if (existing) {
+        Object.assign(existing, {
+          ...input,
+          route,
+          topics,
+          status: 'draft',
+          updatedAt: new Date().toISOString(),
+        });
+      } else {
+        mockNotifications.unshift({
+          id,
+          type: input.type,
+          audience: input.audience,
+          titleAr: input.titleAr,
+          titleEn: input.titleEn,
+          bodyAr: input.bodyAr,
+          bodyEn: input.bodyEn,
+          targetPostId: input.targetPostId,
+          route,
+          topics,
+          status: 'draft',
+          deliveryResults: [],
+          failedTopics: [],
+          acceptedCount: 0,
+          failedCount: 0,
+          attemptCount: 0,
+          createdByRole: 'super_admin',
+          dispatchedAt: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      return { notificationId: id, status: 'draft', topics, route };
+    },
+    async dispatchNotification(input) {
+      if (!mockNotifications.length) mockNotifications.push(...DEFAULT_MOCK_NOTIFICATIONS);
+      if (!mockSettings.adminSettings.notificationsEnabled) {
+        throw new Error('Notifications are currently paused in platform settings.');
+      }
+      const topics = resolveMockTopics(input.type, input.audience);
+      const route = input.targetPostId
+        ? `cyberelle://posts/${input.targetPostId}`
+        : 'cyberelle://inbox';
+      const id = input.notificationId ?? `notif-${Date.now()}`;
+      const deliveryResults = topics.map((topic) => ({
+        topic,
+        outcome: 'accepted' as const,
+        messageId: `mock-${id}-${topic}`,
+        errorCode: null,
+        errorMessage: null,
+      }));
+      const item: NotificationItem = {
+        id,
+        type: input.type,
+        audience: input.audience,
+        titleAr: input.titleAr,
+        titleEn: input.titleEn,
+        bodyAr: input.bodyAr,
+        bodyEn: input.bodyEn,
+        targetPostId: input.targetPostId,
+        route,
+        topics,
+        status: 'accepted',
+        deliveryResults,
+        failedTopics: [],
+        acceptedCount: topics.length,
+        failedCount: 0,
+        attemptCount: 1,
+        createdByRole: 'super_admin',
+        dispatchedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const idx = mockNotifications.findIndex((n) => n.id === id);
+      if (idx >= 0) mockNotifications[idx] = item;
+      else mockNotifications.unshift(item);
+      return {
+        duplicate: false,
+        notificationId: id,
+        status: 'accepted',
+        topics,
+        route,
+        acceptedCount: topics.length,
+        failedCount: 0,
+        deliveryResults,
+      };
+    },
+    async retryNotificationDispatch(notificationId) {
+      const target = mockNotifications.find((n) => n.id === notificationId);
+      if (!target) throw new Error('Notification not found.');
+      const deliveryResults = target.topics.map((topic) => ({
+        topic,
+        outcome: 'accepted' as const,
+        messageId: `retry-${topic}`,
+        errorCode: null,
+        errorMessage: null,
+      }));
+      target.status = 'accepted';
+      target.failedTopics = [];
+      target.failedCount = 0;
+      target.acceptedCount = target.topics.length;
+      target.attemptCount += 1;
+      target.deliveryResults = deliveryResults;
+      return {
+        notificationId,
+        status: 'accepted',
+        acceptedCount: target.topics.length,
+        failedCount: 0,
+        deliveryResults,
+      };
+    },
+    async listStaffDirectory(filters = {}) {
+      let list = [...mockStaff];
+      if (filters.role) list = list.filter((s) => s.role === filters.role);
+      if (filters.status === 'active') list = list.filter((s) => s.active);
+      if (filters.status === 'revoked') list = list.filter((s) => !s.active);
+      if (filters.search?.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        list = list.filter((s) => `${s.displayName} ${s.uid} ${s.role}`.toLowerCase().includes(q));
+      }
+      return {
+        roles: list,
+        summary: {
+          total: mockStaff.length,
+          active: mockStaff.filter((s) => s.active).length,
+          revoked: mockStaff.filter((s) => !s.active).length,
+          superAdmins: mockStaff.filter((s) => s.active && s.role === 'super_admin').length,
+        },
+      };
+    },
+    async setAdminRole(input) {
+      const existing = mockStaff.find((s) => s.uid === input.targetUid);
+      if (existing) {
+        existing.role = input.role;
+        existing.displayName = input.displayName;
+        existing.active = true;
+        existing.revokedAt = null;
+        existing.updatedAt = new Date().toISOString();
+      } else {
+        mockStaff.unshift({
+          uid: input.targetUid,
+          role: input.role,
+          active: true,
+          displayName: input.displayName,
+          assignedByUid: currentUser?.uid ?? 'uid-super',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          revokedAt: null,
+          lastActivityAt: null,
+        });
+      }
+      return { uid: input.targetUid, role: input.role, active: true };
+    },
+    async revokeAdminRole(input) {
+      const actorUid = currentUser?.uid ?? 'uid-super';
+      if (input.targetUid === actorUid) {
+        throw new Error('Administrators cannot revoke their own access.');
+      }
+      const existing = mockStaff.find((s) => s.uid === input.targetUid);
+      if (!existing) throw new Error('Staff role not found.');
+      if (existing.role === 'super_admin') {
+        const activeSupers = mockStaff.filter((s) => s.active && s.role === 'super_admin').length;
+        if (activeSupers <= 1) {
+          throw new Error('Cannot revoke the last active super_admin.');
+        }
+      }
+      existing.active = false;
+      existing.revokedAt = new Date().toISOString();
+      return { uid: input.targetUid, active: false };
+    },
+    async listActivityLogs(filters = {}) {
+      let items = [...mockLogs];
+      if (filters.category) {
+        const prefixMap: Record<string, string[]> = {
+          posts: ['post.', 'category.', 'tag.', 'scheduler.'],
+          media: ['media.'],
+          notifications: ['notifications.'],
+          roles: ['role.'],
+          settings: ['settings.'],
+          platform: ['platform.'],
+        };
+        const prefixes = prefixMap[filters.category] ?? [];
+        items = items.filter((l) => prefixes.some((p) => l.action.startsWith(p)));
+      }
+      if (filters.search?.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        items = items.filter((l) => `${l.action} ${l.summary} ${l.targetId}`.toLowerCase().includes(q));
+      }
+      return { logs: items.slice(0, filters.limit ?? 25), nextCursorId: null };
+    },
+    async getPlatformSettings() {
+      return structuredClone(mockSettings);
+    },
+    async updatePlatformSettings(input) {
+      const updatedKeys = Object.keys(input);
+      if (input.publishingEnabled !== undefined) mockSettings.publicSettings.publishingEnabled = input.publishingEnabled;
+      if (input.schedulingEnabled !== undefined) mockSettings.publicSettings.schedulingEnabled = input.schedulingEnabled;
+      if (input.featuredPostLimit !== undefined) mockSettings.publicSettings.featuredPostLimit = input.featuredPostLimit;
+      if (input.maintenanceBannerAr !== undefined) mockSettings.publicSettings.maintenanceBannerAr = input.maintenanceBannerAr;
+      if (input.maintenanceBannerEn !== undefined) mockSettings.publicSettings.maintenanceBannerEn = input.maintenanceBannerEn;
+      if (input.notificationsEnabled !== undefined) mockSettings.adminSettings.notificationsEnabled = input.notificationsEnabled;
+      if (input.enabledNotificationCategories !== undefined) mockSettings.adminSettings.enabledNotificationCategories = input.enabledNotificationCategories;
+      if (input.maxNotificationsPerHour !== undefined) mockSettings.adminSettings.maxNotificationsPerHour = input.maxNotificationsPerHour;
+      if (input.maxImageBytes !== undefined) mockSettings.adminSettings.maxImageBytes = input.maxImageBytes;
+      if (input.maxImageMegapixels !== undefined) mockSettings.adminSettings.maxImageMegapixels = input.maxImageMegapixels;
+      if (input.maxVideoBytes !== undefined) mockSettings.adminSettings.maxVideoBytes = input.maxVideoBytes;
+      if (input.maxVideoDurationSec !== undefined) mockSettings.adminSettings.maxVideoDurationSec = input.maxVideoDurationSec;
+      if (input.cloudinaryWarnPercent !== undefined) mockSettings.adminSettings.cloudinaryWarnPercent = input.cloudinaryWarnPercent;
+      mockSettings.updatedAt = new Date().toISOString();
+      return { updatedKeys };
+    },
   };
 }
+
+function resolveMockTopics(
+  type: string,
+  audience: 'ar' | 'en' | 'both',
+): NotificationTopic[] {
+  const pair: [NotificationTopic, NotificationTopic] =
+    type === 'security_alert'
+      ? ['security_alerts_ar', 'security_alerts_en']
+      : type === 'announcement'
+        ? ['announcements_ar', 'announcements_en']
+        : ['posts_ar', 'posts_en'];
+  if (audience === 'ar') return [pair[0]];
+  if (audience === 'en') return [pair[1]];
+  return pair;
+}
+
+const DEFAULT_MOCK_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'notif-alert-1',
+    type: 'security_alert',
+    audience: 'both',
+    titleAr: 'تنبيه أمني: روابط تصيّد عبر واتساب',
+    titleEn: 'Security Alert: WhatsApp Phishing Links',
+    bodyAr: 'تجنّبي الضغط على روابط تفعيل الحساب أو مشاركة رمز التحقق مع أي جهة.',
+    bodyEn: 'Avoid clicking account-verification links or sharing OTP codes with anyone.',
+    targetPostId: 'post-1',
+    route: 'cyberelle://alerts/post-1',
+    topics: ['security_alerts_ar', 'security_alerts_en'],
+    status: 'accepted',
+    deliveryResults: [
+      { topic: 'security_alerts_ar', outcome: 'accepted', messageId: 'm-1', errorCode: null, errorMessage: null },
+      { topic: 'security_alerts_en', outcome: 'accepted', messageId: 'm-2', errorCode: null, errorMessage: null },
+    ],
+    failedTopics: [],
+    acceptedCount: 2,
+    failedCount: 0,
+    attemptCount: 1,
+    createdByRole: 'super_admin',
+    dispatchedAt: '2027-01-02T14:20:00.000Z',
+    createdAt: '2027-01-02T14:15:00.000Z',
+    updatedAt: '2027-01-02T14:20:00.000Z',
+  },
+  {
+    id: 'notif-partial-1',
+    type: 'new_post',
+    audience: 'both',
+    titleAr: 'دليل جديد: المصادقة الثنائية بخطوات بسيطة',
+    titleEn: 'New Guide: Simple Two-Factor Setup',
+    bodyAr: 'تعرّفي على أسرع طريقة لتأمين حساباتك ضد الاختراق.',
+    bodyEn: 'Learn the fastest way to protect your accounts from takeover.',
+    targetPostId: 'post-1',
+    route: 'cyberelle://posts/post-1',
+    topics: ['posts_ar', 'posts_en'],
+    status: 'partial_failure',
+    deliveryResults: [
+      { topic: 'posts_ar', outcome: 'accepted', messageId: 'm-3', errorCode: null, errorMessage: null },
+      { topic: 'posts_en', outcome: 'transient_failure', messageId: null, errorCode: 'messaging/server-unavailable', errorMessage: 'Simulated outage' },
+    ],
+    failedTopics: ['posts_en'],
+    acceptedCount: 1,
+    failedCount: 1,
+    attemptCount: 1,
+    createdByRole: 'admin',
+    dispatchedAt: '2027-01-02T10:00:00.000Z',
+    createdAt: '2027-01-02T09:50:00.000Z',
+    updatedAt: '2027-01-02T10:00:00.000Z',
+  },
+  {
+    id: 'notif-draft-1',
+    type: 'educational_update',
+    audience: 'ar',
+    titleAr: 'مسودة: تحديث مكتبة الوعي الرقمي',
+    titleEn: 'Draft: Awareness Library Update',
+    bodyAr: 'إضافة نصائح عملية لحماية الخصوصية على منصات التواصل.',
+    bodyEn: 'Practical tips added for social media privacy protection.',
+    targetPostId: null,
+    route: 'cyberelle://inbox',
+    topics: ['posts_ar'],
+    status: 'draft',
+    deliveryResults: [],
+    failedTopics: [],
+    acceptedCount: 0,
+    failedCount: 0,
+    attemptCount: 0,
+    createdByRole: 'admin',
+    dispatchedAt: null,
+    createdAt: '2027-01-02T08:00:00.000Z',
+    updatedAt: '2027-01-02T08:15:00.000Z',
+  },
+];
+
+const DEFAULT_MOCK_STAFF: StaffMember[] = [
+  {
+    uid: 'uid-staff',
+    role: 'super_admin' as AdminRole,
+    active: true,
+    displayName: 'م. عمير العطاب',
+    assignedByUid: 'bootstrap-cli',
+    createdAt: '2026-12-01T08:00:00.000Z',
+    updatedAt: '2027-01-02T12:00:00.000Z',
+    revokedAt: null,
+    lastActivityAt: '2027-01-02T14:20:00.000Z',
+  },
+  {
+    uid: 'uid-admin-noura',
+    role: 'admin' as AdminRole,
+    active: true,
+    displayName: 'Noura Editorial Admin',
+    assignedByUid: 'uid-staff',
+    createdAt: '2026-12-10T10:00:00.000Z',
+    updatedAt: '2027-01-01T18:30:00.000Z',
+    revokedAt: null,
+    lastActivityAt: '2027-01-02T10:00:00.000Z',
+  },
+  {
+    uid: 'uid-editor-sara',
+    role: 'editor' as AdminRole,
+    active: true,
+    displayName: 'Sara Awareness Editor',
+    assignedByUid: 'uid-staff',
+    createdAt: '2026-12-15T11:00:00.000Z',
+    updatedAt: '2026-12-28T09:15:00.000Z',
+    revokedAt: null,
+    lastActivityAt: '2027-01-01T16:45:00.000Z',
+  },
+  {
+    uid: 'uid-editor-old',
+    role: 'editor' as AdminRole,
+    active: false,
+    displayName: 'Former Contributor',
+    assignedByUid: 'uid-staff',
+    createdAt: '2026-11-20T08:00:00.000Z',
+    updatedAt: '2026-12-20T17:00:00.000Z',
+    revokedAt: '2026-12-20T17:00:00.000Z',
+    lastActivityAt: '2026-12-19T13:10:00.000Z',
+  },
+];
+
+const DEFAULT_MOCK_LOGS: AuditLogFullEntry[] = [
+  {
+    id: 'log-1',
+    actorUid: 'uid-staff',
+    actorRole: 'super_admin',
+    action: 'notifications.dispatch',
+    severity: 'info',
+    targetType: 'notifications',
+    targetId: 'notif-alert-1',
+    summary: 'Dispatched security_alert (accepted: 2/2 topics accepted)',
+    diffKeys: ['status', 'topics', 'acceptedCount'],
+    createdAt: '2027-01-02T14:20:00.000Z',
+  },
+  {
+    id: 'log-2',
+    actorUid: 'uid-staff',
+    actorRole: 'super_admin',
+    action: 'settings.update',
+    severity: 'warning',
+    targetType: 'platform_settings',
+    targetId: 'global',
+    summary: 'Updated platform settings: maxNotificationsPerHour, schedulingEnabled',
+    diffKeys: ['maxNotificationsPerHour', 'schedulingEnabled'],
+    createdAt: '2027-01-02T11:30:00.000Z',
+  },
+  {
+    id: 'log-3',
+    actorUid: 'uid-staff',
+    actorRole: 'super_admin',
+    action: 'role.revoke',
+    severity: 'critical',
+    targetType: 'admin_roles',
+    targetId: 'uid-editor-old',
+    summary: 'Revoked role for Former Contributor (rotation)',
+    diffKeys: ['active', 'revokedAt'],
+    createdAt: '2026-12-20T17:00:00.000Z',
+  },
+  {
+    id: 'log-4',
+    actorUid: 'uid-editor-sara',
+    actorRole: 'editor',
+    action: 'post.create',
+    severity: 'info',
+    targetType: 'posts',
+    targetId: 'post-1',
+    summary: 'Created article draft: Protect Your Accounts With 2FA',
+    diffKeys: ['titleAr', 'titleEn', 'categoryId'],
+    createdAt: '2027-01-01T10:00:00.000Z',
+  },
+  {
+    id: 'log-5',
+    actorUid: 'uid-admin-noura',
+    actorRole: 'admin',
+    action: 'media.upload_rejected',
+    severity: 'critical',
+    targetType: 'media_upload_tickets',
+    targetId: 'ticket-99',
+    summary: 'Rejected upload: invalid Cloudinary signature',
+    diffKeys: ['status'],
+    createdAt: '2026-12-30T15:10:00.000Z',
+  },
+];
+
+const DEFAULT_MOCK_SETTINGS: PlatformSettingsResponse = {
+  publicSettings: {
+    publishingEnabled: true,
+    schedulingEnabled: true,
+    featuredPostLimit: 5,
+    maintenanceBannerAr: null,
+    maintenanceBannerEn: null,
+  },
+  adminSettings: {
+    maxImageBytes: 8 * 1024 * 1024,
+    maxImageMegapixels: 25,
+    maxVideoBytes: 50 * 1024 * 1024,
+    maxVideoDurationSec: 180,
+    cloudinaryWarnPercent: 70,
+    notificationsEnabled: true,
+    enabledNotificationCategories: [
+      'new_post',
+      'security_alert',
+      'featured_content',
+      'educational_update',
+      'announcement',
+    ],
+    maxNotificationsPerHour: 5,
+  },
+  environment: {
+    projectId: 'cyberelle-security',
+    region: 'me-central1',
+    plan: 'Spark (Free) — Local/Emulator mode',
+    appCheckMode: 'monitoring',
+    cloudinaryCloudName: 'un4xuu8y',
+    cloudinaryUploadPreset: 'cyberelle_media',
+    canEdit: true,
+  },
+  updatedAt: '2027-01-02T11:30:00.000Z',
+};

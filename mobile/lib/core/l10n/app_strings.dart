@@ -1768,4 +1768,85 @@ class AppStrings {
   String get pubWarningLabel => t('تنبيه أمني', 'Security Warning');
   String get pubCategoriesLabel => t('التصنيفات', 'Categories');
   String get pubTagsLabel => t('الوسوم', 'Tags');
+
+  // =========================================================================
+  // Phase 04 M8 — Smart Notifications, Language Topics & Public Inbox
+  // =========================================================================
+  String get m8NotifTitle => t('الإشعارات الذكية والتنبيهات', 'Smart Notifications & Alerts');
+  String get m8NotifSubtitle => t(
+        'إشعارات اختيارية حسب لغتك وفئاتك دون أي تتبع أو بيانات خاصة.',
+        'Optional alerts tailored to your language and topics with zero tracking or PII.',
+      );
+  String get m8NotifSettingsTitle => t('إعدادات الإشعارات', 'Notification Preferences');
+  String get m8NotifInboxTitle => t('صندوق الإشعارات العامة', 'Public Notification Inbox');
+  String get m8NotifOpenInbox => t('فتح صندوق الإشعارات', 'Open Notification Inbox');
+  String get m8OptInHeroTitle => t(
+        'ابقي مطلعة على التنبيهات الأمنية المهمة',
+        'Stay Informed About Important Security Alerts',
+      );
+  String get m8OptInHeroBody => t(
+        'نرسل فقط تنبيهات التوعية والمقالات الجديدة والتحذيرات الأمنية العامة بلغة التطبيق. يمكنك إيقافها أو تعديل الفئات في أي وقت.',
+        'We only send public awareness posts, advisories, and announcements in your app language. Disable or customize categories anytime.',
+      );
+  String get m8EnableBtn => t('تفعيل الإشعارات', 'Enable Notifications');
+  String get m8StatusAuthorized => t('مفعّلة', 'Enabled');
+  String get m8StatusDenied => t('الإذن مرفوض', 'Permission Denied');
+  String get m8StatusUnavailable => t('غير متاحة محلياً', 'Unavailable Offline');
+  String get m8StatusNotDetermined => t('لم يُطلب الإذن بعد', 'Not Enabled Yet');
+  String get m8MasterSwitchTitle => t('استقبال إشعارات الدفع', 'Receive Push Notifications');
+  String get m8MasterSwitchSubtitle => t(
+        'اختياري بالكامل — يعمل التطبيق بشكل طبيعي دون تفعيل الإشعارات.',
+        'Fully optional — every feature works normally without push notifications.',
+      );
+  String get m8CatNewPosts => t('المقالات والمواد التوعوية الجديدة', 'New Awareness Posts');
+  String get m8CatNewPostsSub => t(
+        'أدلة حماية ومقالات وقصص منشورة حديثاً.',
+        'Newly published protection guides, articles, and stories.',
+      );
+  String get m8CatSecurityAlerts => t('التنبيهات والتحذيرات الأمنية', 'Security Alerts & Advisories');
+  String get m8CatSecurityAlertsSub => t(
+        'تحذيرات عاجلة عن التصيد والاحتيال والثغرات المؤثرة.',
+        'Urgent advisories about phishing, scams, and critical updates.',
+      );
+  String get m8CatAnnouncements => t('إعلانات المنصة العامة', 'Platform Announcements');
+  String get m8CatAnnouncementsSub => t(
+        'أخبار عامة وتحديثات مهمة لمنصة CYBERELLE.',
+        'General updates and announcements for CYBERELLE.',
+      );
+  String get m8TopicsHeading => t('مواضيع الاشتراك النشطة', 'Active Language Topics');
+  String get m8TopicsEmpty => t(
+        'لا توجد مواضيع نشطة حالياً.',
+        'No active topic subscriptions right now.',
+      );
+  String get m8PrivacyFootnote => t(
+        'مواضيع الإشعارات عامة وتعتمد فقط على اللغة والفئات المختارة — لا تتضمن أبداً محادثات بصيرة أو جهات الاتصال أو النوع الاجتماعي أو البريد الإلكتروني.',
+        'Notification topics are strictly public and based only on language and chosen categories — never BASIRAH chats, contacts, gender, or email.',
+      );
+  String get m8DeniedHint => t(
+        'تم رفض إذن الإشعارات من النظام. يمكنك إعادة تفعيله من إعدادات الجهاز متى أردت، كما يمكنك تصفح صندوق الإشعارات العامة داخل التطبيق.',
+        'System notification permission is denied. Re-enable it anytime in device settings, or browse the public inbox right inside the app.',
+      );
+  String get m8InboxEmptyTitle => t('صندوق الإشعارات فارغ حالياً', 'No Notifications Yet');
+  String get m8InboxEmptySub => t(
+        'ستظهر التنبيهات الأمنية والإعلانات المنشورة هنا فور وصولها.',
+        'Published security advisories and announcements will appear here.',
+      );
+  String get m8InboxOfflineBanner => t(
+        'أنت غير متصل — تُعرض آخر الإشعارات المحفوظة محلياً.',
+        'You are offline — showing the last locally saved announcements.',
+      );
+  String get m8InboxErrorBanner => t(
+        'تعذر تحديث صندوق الإشعارات حالياً.',
+        'Could not refresh the notification inbox right now.',
+      );
+  String get m8InboxMarkAllRead => t('تحديد الكل كمقروء', 'Mark all read');
+  String m8InboxUnreadCount(int count) => isAr
+      ? '$count غير مقروء'
+      : '$count unread';
+  String get m8PostUnavailableSnack => t(
+        'المنشور المرتبط غير متاح حالياً أو تمت أرشفته.',
+        'The linked post is currently unavailable or archived.',
+      );
+  String get m8BannerDismiss => t('إغلاق', 'Dismiss');
+  String get m8BannerOpen => t('عرض', 'Open');
 }

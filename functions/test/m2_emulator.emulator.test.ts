@@ -105,14 +105,14 @@ if (!hasEmulator) {
       );
       assert.equal(superActor.role, 'super_admin');
 
-      // Cannot revoke last active super_admin
+      // Cannot revoke own access (self-revocation guard runs before transaction)
       await assert.rejects(
         () =>
           revokeAdminRoleService(auth, db, superActor, {
             targetUid: superUser.uid,
             reason: 'self test',
           }),
-        /last active super_admin/i,
+        /own access/i,
       );
 
       // Cannot assign role to unverified user

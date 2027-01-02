@@ -340,6 +340,7 @@ export interface UploadTicketResponse {
     asset_folder: string;
     context: string;
     overwrite: 'false';
+    public_id?: string;
     timestamp: number;
     type: 'upload' | 'authenticated';
     upload_preset: string;
@@ -358,6 +359,189 @@ export interface BulkDeleteMediaResponse {
   cleanupPending: string[];
   blockedInUse: Array<{ mediaId: string; message: string }>;
   failed: Array<{ mediaId: string; message: string }>;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 04 M8 — Smart Notifications, Staff RBAC, Audit Logs & Settings
+// ---------------------------------------------------------------------------
+
+export type NotificationType =
+  | 'new_post'
+  | 'security_alert'
+  | 'featured_content'
+  | 'educational_update'
+  | 'announcement';
+
+export type NotificationTopic =
+  | 'posts_ar'
+  | 'posts_en'
+  | 'security_alerts_ar'
+  | 'security_alerts_en'
+  | 'announcements_ar'
+  | 'announcements_en';
+
+export type NotificationAudience = 'ar' | 'en' | 'both';
+
+export type NotificationStatus =
+  | 'draft'
+  | 'queued'
+  | 'accepted'
+  | 'partial_failure'
+  | 'failed';
+
+export interface NotificationDeliveryResult {
+  topic: NotificationTopic;
+  outcome: 'accepted' | 'transient_failure' | 'permanent_failure' | 'ambiguous';
+  messageId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+}
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType;
+  audience: NotificationAudience;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+  targetPostId: string | null;
+  route: string;
+  topics: NotificationTopic[];
+  status: NotificationStatus;
+  deliveryResults: NotificationDeliveryResult[];
+  failedTopics: NotificationTopic[];
+  acceptedCount: number;
+  failedCount: number;
+  attemptCount: number;
+  createdByRole: string;
+  dispatchedAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface NotificationListSummary {
+  draft: number;
+  queued: number;
+  accepted: number;
+  partialFailure: number;
+  failed: number;
+}
+
+export interface NotificationListResponse {
+  notifications: NotificationItem[];
+  nextCursorId: string | null;
+  summary: NotificationListSummary;
+}
+
+export interface NotificationDraftInput {
+  notificationId?: string;
+  type: NotificationType;
+  audience: NotificationAudience;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+  targetPostId: string | null;
+}
+
+export interface NotificationDispatchInput extends NotificationDraftInput {
+  idempotencyKey: string;
+}
+
+export interface StaffMember {
+  uid: string;
+  role: AdminRole;
+  active: boolean;
+  displayName: string;
+  assignedByUid: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  revokedAt: string | null;
+  lastActivityAt: string | null;
+}
+
+export interface StaffDirectoryResponse {
+  roles: StaffMember[];
+  summary: {
+    total: number;
+    active: number;
+    revoked: number;
+    superAdmins: number;
+  };
+}
+
+export type AuditSeverity = 'info' | 'warning' | 'critical';
+export type AuditCategory =
+  | 'posts'
+  | 'media'
+  | 'notifications'
+  | 'roles'
+  | 'settings'
+  | 'platform';
+
+export interface AuditLogFullEntry {
+  id: string;
+  actorUid: string;
+  actorRole: string;
+  action: string;
+  severity: AuditSeverity;
+  targetType: string;
+  targetId: string;
+  summary: string;
+  diffKeys: string[];
+  createdAt: string | null;
+}
+
+export interface AuditLogsResponse {
+  logs: AuditLogFullEntry[];
+  nextCursorId: string | null;
+}
+
+export interface PlatformSettingsResponse {
+  publicSettings: {
+    publishingEnabled: boolean;
+    schedulingEnabled: boolean;
+    featuredPostLimit: number;
+    maintenanceBannerAr: string | null;
+    maintenanceBannerEn: string | null;
+  };
+  adminSettings: {
+    maxImageBytes: number;
+    maxImageMegapixels: number;
+    maxVideoBytes: number;
+    maxVideoDurationSec: number;
+    cloudinaryWarnPercent: number;
+    notificationsEnabled: boolean;
+    enabledNotificationCategories: NotificationType[];
+    maxNotificationsPerHour: number;
+  };
+  environment: {
+    projectId: string;
+    region: string;
+    plan: string;
+    appCheckMode: string;
+    cloudinaryCloudName: string;
+    cloudinaryUploadPreset: string;
+    canEdit: boolean;
+  };
+  updatedAt: string | null;
+}
+
+export interface PlatformSettingsUpdateInput {
+  publishingEnabled?: boolean;
+  schedulingEnabled?: boolean;
+  featuredPostLimit?: number;
+  maintenanceBannerAr?: string | null;
+  maintenanceBannerEn?: string | null;
+  maxImageBytes?: number;
+  maxImageMegapixels?: number;
+  maxVideoBytes?: number;
+  maxVideoDurationSec?: number;
+  cloudinaryWarnPercent?: number;
+  notificationsEnabled?: boolean;
+  enabledNotificationCategories?: NotificationType[];
+  maxNotificationsPerHour?: number;
 }
 
 /**
@@ -487,6 +671,65 @@ export interface PortalBackend {
     failedJobs: number;
     expiredTickets: number;
   }>;
+
+  // M8 — Notifications, Staff RBAC, Audit Logs & Platform Settings
+  listNotifications(filters?: {
+    limit?: number;
+    cursorId?: string;
+    status?: NotificationStatus;
+    type?: NotificationType;
+    search?: string;
+  }): Promise<NotificationListResponse>;
+  saveNotificationDraft(input: NotificationDraftInput): Promise<{
+    notificationId: string;
+    status: 'draft';
+    topics: NotificationTopic[];
+    route: string;
+  }>;
+  dispatchNotification(input: NotificationDispatchInput): Promise<{
+    duplicate: boolean;
+    notificationId: string;
+    status: NotificationStatus;
+    topics: NotificationTopic[];
+    route: string;
+    acceptedCount?: number;
+    failedCount?: number;
+    deliveryResults: NotificationDeliveryResult[];
+  }>;
+  retryNotificationDispatch(notificationId: string): Promise<{
+    notificationId: string;
+    status: NotificationStatus;
+    acceptedCount: number;
+    failedCount: number;
+    deliveryResults: NotificationDeliveryResult[];
+  }>;
+  listStaffDirectory(filters?: {
+    role?: AdminRole;
+    status?: 'active' | 'revoked' | 'all';
+    search?: string;
+  }): Promise<StaffDirectoryResponse>;
+  setAdminRole(input: {
+    targetUid: string;
+    role: AdminRole;
+    displayName: string;
+  }): Promise<{ uid: string; role: AdminRole; active: true }>;
+  revokeAdminRole(input: {
+    targetUid: string;
+    reason?: string;
+  }): Promise<{ uid: string; active: false }>;
+  listActivityLogs(filters?: {
+    limit?: number;
+    cursorId?: string;
+    category?: AuditCategory;
+    actorUid?: string;
+    dateFromIso?: string;
+    dateToIso?: string;
+    search?: string;
+  }): Promise<AuditLogsResponse>;
+  getPlatformSettings(): Promise<PlatformSettingsResponse>;
+  updatePlatformSettings(
+    input: PlatformSettingsUpdateInput,
+  ): Promise<{ updatedKeys: string[] }>;
 }
 
 export function normalizeAuthErrorCode(err: unknown): string {

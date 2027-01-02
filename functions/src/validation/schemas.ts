@@ -379,31 +379,118 @@ export const uploadTicketRequestSchema = z
     }
   });
 
+export const notificationTypeSchema = z.enum([
+  'new_post',
+  'security_alert',
+  'featured_content',
+  'educational_update',
+  'announcement',
+]);
+
+export const notificationTopicSchema = z.enum([
+  'posts_ar',
+  'posts_en',
+  'security_alerts_ar',
+  'security_alerts_en',
+  'announcements_ar',
+  'announcements_en',
+]);
+
+export const notificationAudienceSchema = z.enum(['ar', 'en', 'both']);
+
+export const notificationStatusSchema = z.enum([
+  'draft',
+  'queued',
+  'accepted',
+  'partial_failure',
+  'failed',
+]);
+
 export const notificationDraftSchema = z
   .object({
-    type: z.enum([
-      'new_post',
-      'security_alert',
-      'featured_content',
-      'announcement',
-    ]),
+    type: notificationTypeSchema,
     titleAr: plainTextSchema(2, 100),
     titleEn: plainTextSchema(2, 100),
     bodyAr: plainTextSchema(2, 240),
     bodyEn: plainTextSchema(2, 240),
     targetPostId: docIdSchema.nullable().default(null),
-    topic: z.enum([
-      'posts_ar',
-      'posts_en',
-      'security_alerts_ar',
-      'security_alerts_en',
-    ]),
+    topic: notificationTopicSchema,
     idempotencyKey: z
       .string()
       .trim()
       .min(8)
       .max(128)
       .regex(/^[A-Za-z0-9:_-]+$/),
+  })
+  .strict();
+
+export const saveNotificationDraftSchema = z
+  .object({
+    notificationId: docIdSchema.optional(),
+    type: notificationTypeSchema,
+    audience: notificationAudienceSchema.default('both'),
+    titleAr: plainTextSchema(2, 100),
+    titleEn: plainTextSchema(2, 100),
+    bodyAr: plainTextSchema(2, 240),
+    bodyEn: plainTextSchema(2, 240),
+    targetPostId: docIdSchema.nullable().default(null),
+  })
+  .strict();
+
+export const dispatchNotificationSchema = z
+  .object({
+    notificationId: docIdSchema.optional(),
+    type: notificationTypeSchema,
+    audience: notificationAudienceSchema.default('both'),
+    titleAr: plainTextSchema(2, 100),
+    titleEn: plainTextSchema(2, 100),
+    bodyAr: plainTextSchema(2, 240),
+    bodyEn: plainTextSchema(2, 240),
+    targetPostId: docIdSchema.nullable().default(null),
+    idempotencyKey: z
+      .string()
+      .trim()
+      .min(8)
+      .max(128)
+      .regex(/^[A-Za-z0-9:_-]+$/),
+  })
+  .strict();
+
+export const retryNotificationSchema = z
+  .object({
+    notificationId: docIdSchema,
+  })
+  .strict();
+
+export const listNotificationsSchema = z
+  .object({
+    limit: z.number().int().min(1).max(50).default(20),
+    cursorId: docIdSchema.optional(),
+    status: notificationStatusSchema.optional(),
+    type: notificationTypeSchema.optional(),
+    search: plainTextSchema(0, 100).optional(),
+  })
+  .strict();
+
+export const listActivityLogsSchema = z
+  .object({
+    limit: z.number().int().min(1).max(50).default(25),
+    cursorId: docIdSchema.optional(),
+    category: z
+      .enum(['posts', 'media', 'notifications', 'roles', 'settings', 'platform'])
+      .optional(),
+    actorUid: docIdSchema.optional(),
+    dateFromIso: z.string().datetime().optional(),
+    dateToIso: z.string().datetime().optional(),
+    search: plainTextSchema(0, 100).optional(),
+  })
+  .strict();
+
+export const listStaffSchema = z
+  .object({
+    role: z.enum(ADMIN_ROLES as unknown as [string, ...string[]]).optional(),
+    status: z.enum(['active', 'revoked', 'all']).default('all'),
+    search: plainTextSchema(0, 100).optional(),
   })
   .strict();
 
@@ -425,8 +512,15 @@ export const platformSettingsUpdateSchema = z
     maxVideoDurationSec: z.number().int().min(5).max(300).optional(),
     cloudinaryWarnPercent: z.number().int().min(20).max(95).optional(),
     publishingEnabled: z.boolean().optional(),
+    schedulingEnabled: z.boolean().optional(),
     featuredPostLimit: z.number().int().min(1).max(20).optional(),
     maintenanceBannerAr: plainTextSchema(0, 240).nullable().optional(),
     maintenanceBannerEn: plainTextSchema(0, 240).nullable().optional(),
+    notificationsEnabled: z.boolean().optional(),
+    enabledNotificationCategories: z
+      .array(notificationTypeSchema)
+      .max(5)
+      .optional(),
+    maxNotificationsPerHour: z.number().int().min(1).max(20).optional(),
   })
   .strict();

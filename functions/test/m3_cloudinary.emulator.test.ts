@@ -101,9 +101,10 @@ if (!hasEmulator) {
       assert.equal(ticket.signedParams.upload_preset, 'cyberelle_media');
       assert.equal(ticket.signedParams.overwrite, 'false');
       assert.equal(ticket.signedParams.type, 'upload');
+      assert.match(ticket.signedParams.public_id, /^cyberelle_[0-9a-f]{24}$/);
       assert.equal(JSON.stringify(ticket).includes(TEST_CONFIG.apiSecret), false);
 
-      const imgPublicId = 'cyberelle/public/images/rand_img_1';
+      const imgPublicId = ticket.signedParams.public_id;
       mock.seedResource({
         publicId: imgPublicId,
         assetFolder: 'cyberelle/public/images',
@@ -117,6 +118,24 @@ if (!hasEmulator) {
         secureUrl: `https://res.cloudinary.com/un4xuu8y/image/upload/v1/${imgPublicId}.webp`,
         version: 1001,
       });
+
+      // Mismatched publicId replay MUST fail
+      await assert.rejects(
+        () =>
+          finalizeMediaUploadService(
+            db,
+            mock,
+            editorActor,
+            {
+              ticketId: ticket.ticketId,
+              publicId: 'cyberelle/public/images/arbitrary_replay',
+              version: 1001,
+              signature: makeUploadSig('cyberelle/public/images/arbitrary_replay', 1001),
+            },
+            TEST_CONFIG,
+          ),
+        /does not match the authorized ticket/i,
+      );
 
       // Cross-user finalize MUST fail
       await assert.rejects(
@@ -184,7 +203,7 @@ if (!hasEmulator) {
         TEST_CONFIG,
         limiter,
       );
-      const vidPublicId = 'cyberelle/public/videos/rand_vid_1';
+      const vidPublicId = vTicket.signedParams.public_id;
       mock.seedResource({
         publicId: vidPublicId,
         assetFolder: 'cyberelle/public/videos',
@@ -240,8 +259,9 @@ if (!hasEmulator) {
         TEST_CONFIG,
         limiter,
       );
+      const spoofedId = t1.signedParams.public_id;
       mock.seedResource({
-        publicId: 'cyberelle/public/images/spoofed_svg',
+        publicId: spoofedId,
         assetFolder: 'cyberelle/public/images',
         resourceType: 'image',
         deliveryType: 'upload',
@@ -261,15 +281,15 @@ if (!hasEmulator) {
             editorActor,
             {
               ticketId: t1.ticketId,
-              publicId: 'cyberelle/public/images/spoofed_svg',
+              publicId: spoofedId,
               version: 2001,
-              signature: makeUploadSig('cyberelle/public/images/spoofed_svg', 2001),
+              signature: makeUploadSig(spoofedId, 2001),
             },
             TEST_CONFIG,
           ),
         /disallowed format/i,
       );
-      assert.ok(mock.destroyedIds.includes('cyberelle/public/images/spoofed_svg'));
+      assert.ok(mock.destroyedIds.includes(spoofedId));
 
       // Case B: Declared small, actually > 8 MB
       const t2 = await createMediaUploadTicketService(
@@ -284,8 +304,9 @@ if (!hasEmulator) {
         TEST_CONFIG,
         limiter,
       );
+      const hugeId = t2.signedParams.public_id;
       mock.seedResource({
-        publicId: 'cyberelle/public/images/huge_jpg',
+        publicId: hugeId,
         assetFolder: 'cyberelle/public/images',
         resourceType: 'image',
         deliveryType: 'upload',
@@ -305,15 +326,15 @@ if (!hasEmulator) {
             editorActor,
             {
               ticketId: t2.ticketId,
-              publicId: 'cyberelle/public/images/huge_jpg',
+              publicId: hugeId,
               version: 2002,
-              signature: makeUploadSig('cyberelle/public/images/huge_jpg', 2002),
+              signature: makeUploadSig(hugeId, 2002),
             },
             TEST_CONFIG,
           ),
         /exceeds cap/i,
       );
-      assert.ok(mock.destroyedIds.includes('cyberelle/public/images/huge_jpg'));
+      assert.ok(mock.destroyedIds.includes(hugeId));
 
       // Case C: Video longer than 180s
       const t3 = await createMediaUploadTicketService(
@@ -328,8 +349,9 @@ if (!hasEmulator) {
         TEST_CONFIG,
         limiter,
       );
+      const longId = t3.signedParams.public_id;
       mock.seedResource({
-        publicId: 'cyberelle/public/videos/too_long',
+        publicId: longId,
         assetFolder: 'cyberelle/public/videos',
         resourceType: 'video',
         deliveryType: 'upload',
@@ -349,15 +371,15 @@ if (!hasEmulator) {
             editorActor,
             {
               ticketId: t3.ticketId,
-              publicId: 'cyberelle/public/videos/too_long',
+              publicId: longId,
               version: 2003,
-              signature: makeUploadSig('cyberelle/public/videos/too_long', 2003),
+              signature: makeUploadSig(longId, 2003),
             },
             TEST_CONFIG,
           ),
         /duration/i,
       );
-      assert.ok(mock.destroyedIds.includes('cyberelle/public/videos/too_long'));
+      assert.ok(mock.destroyedIds.includes(longId));
 
       // Case D: Bad signature rejected without storing /media doc
       const t4 = await createMediaUploadTicketService(
@@ -380,7 +402,7 @@ if (!hasEmulator) {
             editorActor,
             {
               ticketId: t4.ticketId,
-              publicId: 'cyberelle/public/images/x',
+              publicId: t4.signedParams.public_id,
               version: 1,
               signature: '0000000000000000000000000000000000000000',
             },
@@ -445,7 +467,7 @@ if (!hasEmulator) {
       assert.equal(ticket.signedParams.type, 'authenticated');
       assert.equal(ticket.signedParams.asset_folder, 'cyberelle/private/images');
 
-      const pubId = 'cyberelle/private/images/priv_diag_1';
+      const pubId = ticket.signedParams.public_id;
       mock.seedResource({
         publicId: pubId,
         assetFolder: 'cyberelle/private/images',
@@ -478,11 +500,29 @@ if (!hasEmulator) {
       assert.equal(mediaDoc?.secureUrl, null);
       assert.equal(mediaDoc?.deliveryType, 'authenticated');
 
-      const signed = await getPrivateMediaUrlService(
+      const nowMs = 1_700_000_000_000;
+      const expiring = await getPrivateMediaUrlService(
         db,
         { mediaId: finalized.mediaId, variant: 'card800' },
         TEST_CONFIG,
+        nowMs,
       );
+      assert.equal(expiring.deliveryMode, 'expiring_download');
+      assert.ok(expiring.expiresAtIso);
+      assert.match(
+        expiring.url,
+        /^https:\/\/api\.cloudinary\.com\/v1_1\/un4xuu8y\/image\/download\?/,
+      );
+      assert.ok(expiring.url.includes('expires_at='));
+      assert.equal(expiring.url.includes(TEST_CONFIG.apiSecret), false);
+
+      const signed = await getPrivateMediaUrlService(
+        db,
+        { mediaId: finalized.mediaId, variant: 'card800', mode: 'authenticated_cdn' },
+        TEST_CONFIG,
+        nowMs,
+      );
+      assert.equal(signed.deliveryMode, 'authenticated_cdn');
       assert.match(signed.url, /\/image\/authenticated\/s--[A-Za-z0-9_-]{8}--\/f_auto,q_auto,c_limit,w_800\//);
     });
 

@@ -178,6 +178,24 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Capture Phase 04 M8 notification screenshots
+        working-directory: mobile
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          if [ -f test/phase04_m8_screenshots_test.dart ]; then
+            flutter test test/phase04_m8_screenshots_test.dart --dart-define=CAPTURE_PHASE04_M8_SCREENSHOTS=true --timeout 120s
+          fi
+
+      - name: Upload Phase 04 M8 screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NEXARYX-Phase04-M8-Screenshots
+          path: mobile/build/phase04-m8-screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

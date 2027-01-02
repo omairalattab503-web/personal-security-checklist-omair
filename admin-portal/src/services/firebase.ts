@@ -28,6 +28,9 @@ import {
 import { uploadToCloudinaryWithTicket } from './mediaUpload';
 import type {
   AdminProfile,
+  AdminRole,
+  AuditCategory,
+  AuditLogsResponse,
   AuthUserSnapshot,
   BulkDeleteMediaResponse,
   CategoryItem,
@@ -38,6 +41,15 @@ import type {
   MediaLibraryFilters,
   MediaLibraryListResponse,
   MediaVisibility,
+  NotificationDeliveryResult,
+  NotificationDispatchInput,
+  NotificationDraftInput,
+  NotificationListResponse,
+  NotificationStatus,
+  NotificationTopic,
+  NotificationType,
+  PlatformSettingsResponse,
+  PlatformSettingsUpdateInput,
   PortalBackend,
   PostDetailResponse,
   PostFilterParams,
@@ -45,6 +57,7 @@ import type {
   PostSavePayload,
   PostStatus,
   RecentPostSummary,
+  StaffDirectoryResponse,
   TagItem,
   UploadTicketRequest,
   UploadTicketResponse,
@@ -497,6 +510,148 @@ export class FirebasePortalBackend implements PortalBackend {
       { completedJobs: number; failedJobs: number; expiredTickets: number }
     >(this.functions, 'retryPendingMediaCleanup');
     const res = await fn();
+    return res.data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 04 M8 — Smart Notifications, Staff RBAC, Audit Logs & Settings
+  // ---------------------------------------------------------------------------
+
+  async listNotifications(
+    filters: {
+      limit?: number;
+      cursorId?: string;
+      status?: NotificationStatus;
+      type?: NotificationType;
+      search?: string;
+    } = {},
+  ): Promise<NotificationListResponse> {
+    const fn = httpsCallable<typeof filters, NotificationListResponse>(
+      this.functions,
+      'listNotifications',
+    );
+    const res = await fn(filters);
+    return res.data;
+  }
+
+  async saveNotificationDraft(input: NotificationDraftInput) {
+    const fn = httpsCallable<
+      NotificationDraftInput,
+      {
+        notificationId: string;
+        status: 'draft';
+        topics: NotificationTopic[];
+        route: string;
+      }
+    >(this.functions, 'saveNotificationDraft');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async dispatchNotification(input: NotificationDispatchInput) {
+    const fn = httpsCallable<
+      NotificationDispatchInput,
+      {
+        duplicate: boolean;
+        notificationId: string;
+        status: NotificationStatus;
+        topics: NotificationTopic[];
+        route: string;
+        acceptedCount?: number;
+        failedCount?: number;
+        deliveryResults: NotificationDeliveryResult[];
+      }
+    >(this.functions, 'dispatchNotification');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async retryNotificationDispatch(notificationId: string) {
+    const fn = httpsCallable<
+      { notificationId: string },
+      {
+        notificationId: string;
+        status: NotificationStatus;
+        acceptedCount: number;
+        failedCount: number;
+        deliveryResults: NotificationDeliveryResult[];
+      }
+    >(this.functions, 'retryNotificationDispatch');
+    const res = await fn({ notificationId });
+    return res.data;
+  }
+
+  async listStaffDirectory(
+    filters: {
+      role?: AdminRole;
+      status?: 'active' | 'revoked' | 'all';
+      search?: string;
+    } = {},
+  ): Promise<StaffDirectoryResponse> {
+    const fn = httpsCallable<typeof filters, StaffDirectoryResponse>(
+      this.functions,
+      'listAdminRoles',
+    );
+    const res = await fn(filters);
+    return res.data;
+  }
+
+  async setAdminRole(input: {
+    targetUid: string;
+    role: AdminRole;
+    displayName: string;
+  }) {
+    const fn = httpsCallable<
+      typeof input,
+      { uid: string; role: AdminRole; active: true }
+    >(this.functions, 'setAdminRole');
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async revokeAdminRole(input: { targetUid: string; reason?: string }) {
+    const fn = httpsCallable<typeof input, { uid: string; active: false }>(
+      this.functions,
+      'revokeAdminRole',
+    );
+    const res = await fn(input);
+    return res.data;
+  }
+
+  async listActivityLogs(
+    filters: {
+      limit?: number;
+      cursorId?: string;
+      category?: AuditCategory;
+      actorUid?: string;
+      dateFromIso?: string;
+      dateToIso?: string;
+      search?: string;
+    } = {},
+  ): Promise<AuditLogsResponse> {
+    const fn = httpsCallable<typeof filters, AuditLogsResponse>(
+      this.functions,
+      'listActivityLogs',
+    );
+    const res = await fn(filters);
+    return res.data;
+  }
+
+  async getPlatformSettings(): Promise<PlatformSettingsResponse> {
+    const fn = httpsCallable<undefined, PlatformSettingsResponse>(
+      this.functions,
+      'getPlatformSettings',
+    );
+    const res = await fn();
+    return res.data;
+  }
+
+  async updatePlatformSettings(input: PlatformSettingsUpdateInput) {
+    const fn = httpsCallable<
+      PlatformSettingsUpdateInput,
+      { updatedKeys: string[] }
+    >(this.functions, 'updatePlatformSettings');
+    const res = await fn(input);
     return res.data;
   }
 }

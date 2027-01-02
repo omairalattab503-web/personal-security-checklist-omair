@@ -1,25 +1,22 @@
-import {
-  Activity,
-  Bell,
-  Lock,
-  Settings,
-  ShieldCheck,
-} from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './app/AdminLayout';
 import { AuthProvider, useAuth } from './app/AuthContext';
 import { ThemeProvider } from './app/ThemeContext';
 import { EmptyState, SkeletonCard } from './design-system/States';
 import { ToastProvider } from './design-system/ToastRegion';
+import { ActivityLogsPage } from './features/activity-logs/ActivityLogsPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { AccessStatePage } from './features/auth/UnauthorizedPage';
 import { CategoriesPage } from './features/categories/CategoriesPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { MediaLibraryPage } from './features/media/MediaLibraryPage';
-import { MilestonePlaceholderPage } from './features/placeholders/MilestonePlaceholderPage';
+import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { PostEditorPage } from './features/posts/PostEditorPage';
 import { PostsPage } from './features/posts/PostsPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { TagsPage } from './features/tags/TagsPage';
+import { UsersRolesPage } from './features/users-roles/UsersRolesPage';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import type { AdminRole, PortalBackend } from './services/portalBackend';
 
@@ -95,7 +92,7 @@ function PortalRouter() {
           path="/notifications"
           element={
             <RoleGate allowed={['admin', 'super_admin']}>
-              <MilestonePlaceholderPage sectionKey="notifications" icon={Bell} />
+              <NotificationsPage />
             </RoleGate>
           }
         />
@@ -103,7 +100,7 @@ function PortalRouter() {
           path="/users-roles"
           element={
             <RoleGate allowed={['super_admin']}>
-              <MilestonePlaceholderPage sectionKey="usersRoles" icon={ShieldCheck} />
+              <UsersRolesPage />
             </RoleGate>
           }
         />
@@ -111,7 +108,7 @@ function PortalRouter() {
           path="/activity-logs"
           element={
             <RoleGate allowed={['admin', 'super_admin']}>
-              <MilestonePlaceholderPage sectionKey="activityLogs" icon={Activity} />
+              <ActivityLogsPage />
             </RoleGate>
           }
         />
@@ -119,7 +116,7 @@ function PortalRouter() {
           path="/settings"
           element={
             <RoleGate allowed={['super_admin']}>
-              <MilestonePlaceholderPage sectionKey="settings" icon={Settings} />
+              <SettingsPage />
             </RoleGate>
           }
         />

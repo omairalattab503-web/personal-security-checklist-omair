@@ -131,3 +131,49 @@ export function buildSignedPrivateDeliveryUrl(
     .slice(0, 8);
   return `https://res.cloudinary.com/${cloudName}/${resourceType}/authenticated/s--${sig}--/${cleanTransform}/${encodedPath}`;
 }
+
+/**
+ * Generates a time-limited Cloudinary Private Download API URL supported on the
+ * **Free Plan** (`https://api.cloudinary.com/v1_1/<cloud>/<resourceType>/download`).
+ *
+ * Unlike static CDN `authenticated` URLs (`s--...--`), this endpoint strictly
+ * enforces `expires_at` (UNIX seconds) server-side on every request and is not
+ * CDN-cached. Never embeds `apiSecret` in the returned URL.
+ */
+export function buildExpiringPrivateDownloadUrl(params: {
+  publicId: string;
+  format: string;
+  resourceType: MediaResourceType;
+  deliveryType: 'authenticated' | 'private';
+  apiKey: string;
+  apiSecret: string;
+  expiresAtSec: number;
+  timestampSec?: number;
+  cloudName?: string;
+}): string {
+  const cloudName = params.cloudName ?? CLOUDINARY_CLOUD_NAME;
+  const cleanFormat = params.format.replace(/^\.+/, '').toLowerCase();
+  const signTimestamp = params.timestampSec ?? params.expiresAtSec;
+  const signPayload: Record<string, string | number> = {
+    attachment: 'false',
+    expires_at: params.expiresAtSec,
+    format: cleanFormat,
+    public_id: params.publicId,
+    timestamp: signTimestamp,
+    type: params.deliveryType,
+  };
+  const signature = signCloudinaryParams(signPayload, params.apiSecret);
+  const qs = new URLSearchParams({
+    public_id: params.publicId,
+    format: cleanFormat,
+    type: params.deliveryType,
+    attachment: 'false',
+    expires_at: String(params.expiresAtSec),
+    timestamp: String(signTimestamp),
+    api_key: params.apiKey,
+    signature,
+  });
+  return `https://api.cloudinary.com/v1_1/${encodeURIComponent(
+    cloudName,
+  )}/${params.resourceType}/download?${qs.toString()}`;
+}

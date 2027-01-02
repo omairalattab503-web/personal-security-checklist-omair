@@ -31,6 +31,10 @@ import '../gamification/gamification_celebration_dialog.dart';
 import '../gamification/gamification_controller.dart';
 import '../home/home_screen.dart';
 import '../learning/learning_hub_screen.dart';
+import '../notifications/notification_controller.dart';
+import '../notifications/notification_inbox_screen.dart';
+import '../notifications/notification_models.dart';
+import '../notifications/notification_scope.dart';
 import '../protection/cyber_sos_catalog.dart';
 import '../protection/cyber_sos_screen.dart';
 import '../protection/digital_safety_checklist_screen.dart';
@@ -92,6 +96,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   GamificationController? _ownedGamificationController;
   ProtectionController? _ownedProtectionController;
   ThreatRadarController? _ownedThreatRadarController;
+  NotificationController? _boundNotificationController;
+  bool? _lastSyncedNotifIsAr;
+  bool _routeDispatchScheduled = false;
 
   BasirahController get _effectiveBasirahController {
     if (widget.basirahController != null) return widget.basirahController!;
@@ -140,6 +147,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.updateController?.addListener(_onUpdateChanged);
+    widget.controller.themeController.addListener(_onThemeLanguageChanged);
+    _lastSyncedNotifIsAr = widget.controller.isAr;
     _effectiveGamificationController.addListener(_onGamificationChanged);
     if (widget.basirahIntelligenceController == null) {
       _effectiveIntelController.init();
@@ -161,7 +170,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nc = NotificationScope.maybeOf(context);
+    if (nc != _boundNotificationController) {
+      _boundNotificationController?.removeListener(_onNotificationStateChanged);
+      _boundNotificationController = nc;
+      _boundNotificationController?.addListener(_onNotificationStateChanged);
+    }
+    _maybeFlushPendingNotificationRoute();
+  }
+
+  @override
   void dispose() {
+    _boundNotificationController?.removeListener(_onNotificationStateChanged);
+    widget.controller.themeController.removeListener(_onThemeLanguageChanged);
     widget.updateController?.removeListener(_onUpdateChanged);
     _effectiveGamificationController.removeListener(_onGamificationChanged);
     WidgetsBinding.instance.removeObserver(this);
@@ -173,6 +196,78 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _learningSubTab.dispose();
     _confetti.dispose();
     super.dispose();
+  }
+
+  void _onThemeLanguageChanged() {
+    final isAr = widget.controller.isAr;
+    if (_lastSyncedNotifIsAr == isAr) return;
+    _lastSyncedNotifIsAr = isAr;
+    _boundNotificationController?.syncLanguageTopics(isAr: isAr);
+  }
+
+  void _onNotificationStateChanged() {
+    if (!mounted) return;
+    _maybeFlushPendingNotificationRoute();
+  }
+
+  void _maybeFlushPendingNotificationRoute() {
+    final nc = _boundNotificationController;
+    if (nc == null || nc.pendingRoute == null || _routeDispatchScheduled) {
+      return;
+    }
+    // Never execute notification deep links while Cyber Guardian is locked.
+    final isGateLocked = AppSecurityGateScope.maybeOf(context)?.isLocked ?? false;
+    if (isGateLocked || _locked) return;
+
+    _routeDispatchScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _routeDispatchScheduled = false;
+      if (!mounted) return;
+      final stillLocked =
+          (AppSecurityGateScope.maybeOf(context)?.isLocked ?? false) || _locked;
+      if (stillLocked) return;
+      final route = nc.consumePendingRoute();
+      if (route != null) {
+        _openNotificationRoute(route);
+      }
+    });
+  }
+
+  Future<void> _openNotificationRoute(ParsedNotificationRoute route) async {
+    final nc = _boundNotificationController;
+    if (route.destination == NotificationDestination.inbox ||
+        route.postId == null) {
+      if (nc == null || !mounted) return;
+      Navigator.of(context).push(
+        FadeSlideRoute<void>(
+          builder: (_) => NotificationInboxScreen(
+            appController: widget.controller,
+            notificationController: nc,
+            onOpenRoute: _openNotificationRoute,
+          ),
+        ),
+      );
+      return;
+    }
+
+    final pc = DynamicPostsScope.maybeOf(context);
+    if (pc == null) return;
+    PublishedPost? resolved;
+    for (final p in pc.allLoadedPosts) {
+      if (p.id == route.postId) {
+        resolved = p;
+        break;
+      }
+    }
+    resolved ??= await pc.gateway.fetchPostById(route.postId!);
+    if (!mounted) return;
+    if (resolved != null) {
+      _openPublishedPost(resolved);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(widget.controller.strings.m8PostUnavailableSnack)),
+      );
+    }
   }
 
   void _onGamificationChanged() {
@@ -601,6 +696,31 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                           );
                         },
                       ),
+                    if (_boundNotificationController != null)
+                      ListenableBuilder(
+                        listenable: _boundNotificationController!,
+                        builder: (context, _) {
+                          final nc = _boundNotificationController!;
+                          final isGateLocked =
+                              AppSecurityGateScope.maybeOf(context)?.isLocked ??
+                                  false;
+                          if (isGateLocked ||
+                              _locked ||
+                              nc.foregroundBanner == null) {
+                            return const SizedBox.shrink();
+                          }
+                          final banner = nc.foregroundBanner!;
+                          return _ForegroundNotificationBanner(
+                            appController: widget.controller,
+                            event: banner,
+                            onDismiss: nc.dismissForegroundBanner,
+                            onOpen: () {
+                              nc.queueRouteFromBanner();
+                              _maybeFlushPendingNotificationRoute();
+                            },
+                          );
+                        },
+                      ),
                     Expanded(
                       child: IndexedStack(
                         index: _tabIndex,
@@ -681,6 +801,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             accountCoordinator: AccountScopeProvider.maybeOf(context),
                             onOpenAchievementsXp: _openAchievementsXp,
                             onOpenThreatPreferences: () => _openNotificationCenter(initialTab: 1),
+                            onOpenNotificationRoute: (route) {
+                              if (route is ParsedNotificationRoute) {
+                                _openNotificationRoute(route);
+                              }
+                            },
                             onOpenSection: _openSection,
                             onOpenLesson: _openLesson,
                             onOpenArticle: _openArticle,
@@ -998,6 +1123,92 @@ class _AutoUpdateBanner extends StatelessWidget {
                   ),
                 ),
               ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ForegroundNotificationBanner extends StatelessWidget {
+  const _ForegroundNotificationBanner({
+    required this.appController,
+    required this.event,
+    required this.onDismiss,
+    required this.onOpen,
+  });
+
+  final AppController appController;
+  final IncomingNotificationEvent event;
+  final VoidCallback onDismiss;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NexaryxPalette.of(context);
+    final s = appController.strings;
+    final isAlert = event.type == 'security_alert';
+
+    return Material(
+      color: p.panel,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: isAlert
+                    ? p.advanced.withValues(alpha: 0.45)
+                    : p.stroke,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isAlert
+                    ? Icons.shield_rounded
+                    : Icons.notifications_active_rounded,
+                color: isAlert ? p.advanced : p.gold,
+                size: 21,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: p.text,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (event.body.isNotEmpty)
+                      Text(
+                        event.body,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.sub, fontSize: 11.8),
+                      ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: onOpen,
+                child: Text(s.m8BannerOpen),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: s.m8BannerDismiss,
+                onPressed: onDismiss,
+                icon: Icon(Icons.close_rounded, color: p.sub, size: 18),
+              ),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import {
   Archive,
   ArrowLeft,
   ArrowRight,
+  Bell,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -580,14 +581,25 @@ export function PostEditorPage() {
             )}
 
           {!isNew && isAdmin && status === 'published' && (
-            <button
-              type="button"
-              className="cy-btn cy-btn-secondary"
-              onClick={() => void handleTransition('draft')}
-            >
-              <Undo2 size={15} aria-hidden="true" />
-              <span>{strings.cms.unpublish}</span>
-            </button>
+            <>
+              {visibility === 'public' && (
+                <Link
+                  to={`/notifications?postId=${encodeURIComponent(routePostId!)}`}
+                  className="cy-btn cy-btn-secondary"
+                >
+                  <Bell size={15} aria-hidden="true" />
+                  <span>{strings.governance.notifications.sendForPost}</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                className="cy-btn cy-btn-secondary"
+                onClick={() => void handleTransition('draft')}
+              >
+                <Undo2 size={15} aria-hidden="true" />
+                <span>{strings.cms.unpublish}</span>
+              </button>
+            </>
           )}
 
           {!isNew && isAdmin && status !== 'archived' && (

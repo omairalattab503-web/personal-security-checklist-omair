@@ -569,3 +569,90 @@ describe('CYBERELLE Phase 04 M5 — Post Versions & Content-Type Visibility', ()
     }
   });
 });
+
+describe('CYBERELLE Phase 04 M8 — Editorial Metadata, Published Timestamp & Public Notifications', () => {
+  it('enforces publishedAt timestamp on /posts get and protects /posts/{id}/editorial/meta', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'posts', 'pub-valid'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: Timestamp.now(),
+        titleEn: 'Clean Public Post',
+      });
+      await setDoc(doc(db, 'posts', 'pub-no-ts'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: null,
+        titleEn: 'Missing Timestamp Post',
+      });
+      await setDoc(doc(db, 'posts', 'pub-valid', 'editorial', 'meta'), {
+        authorUid: 'ed-1',
+        updatedByUid: 'ad-1',
+        lastReviewNote: 'Confidential reviewer feedback',
+        notificationSentAt: Timestamp.now(),
+      });
+    });
+
+    await seedAdminRole('ed-1', 'editor', true);
+    await seedAdminRole('ad-1', 'admin', true);
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext('u-1', { email_verified: true }).firestore();
+    const unverifiedEdDb = staffCtx('ed-1', 'editor', false).firestore();
+    const editorDb = staffCtx('ed-1', 'editor', true).firestore();
+    const adminDb = staffCtx('ad-1', 'admin', true).firestore();
+
+    // Public post has valid timestamp -> readable; null publishedAt -> denied on get
+    await assertSucceeds(getDoc(doc(anonDb, 'posts', 'pub-valid')));
+    await assertFails(getDoc(doc(anonDb, 'posts', 'pub-no-ts')));
+    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'pub-no-ts')));
+
+    // Confidential editorial metadata: strictly staff-only, zero client writes
+    await assertFails(getDoc(doc(anonDb, 'posts', 'pub-valid', 'editorial', 'meta')));
+    await assertFails(getDoc(doc(userDb, 'posts', 'pub-valid', 'editorial', 'meta')));
+    await assertFails(getDoc(doc(unverifiedEdDb, 'posts', 'pub-valid', 'editorial', 'meta')));
+    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'pub-valid', 'editorial', 'meta')));
+    await assertSucceeds(getDocs(collection(adminDb, 'posts', 'pub-valid', 'editorial')));
+    await assertFails(setDoc(doc(adminDb, 'posts', 'pub-valid', 'editorial', 'meta'), { lastReviewNote: 'tamper' }));
+    await assertFails(deleteDoc(doc(adminDb, 'posts', 'pub-valid', 'editorial', 'meta')));
+  });
+
+  it('allows public reads only on published /public_notifications and denies all client writes', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'public_notifications', 'pub-n1'), {
+        published: true,
+        type: 'security_alert',
+        titleAr: 'تنبيه أمني',
+        titleEn: 'Security Alert',
+        bodyAr: 'تحققي من أمان حسابك.',
+        bodyEn: 'Check your account security.',
+        createdAt: Timestamp.now(),
+      });
+      await setDoc(doc(db, 'public_notifications', 'priv-n2'), {
+        published: false,
+        type: 'announcement',
+        titleEn: 'Unpublished',
+        createdAt: Timestamp.now(),
+      });
+    });
+
+    await seedAdminRole('sa-1', 'super_admin', true);
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
+
+    await assertSucceeds(getDoc(doc(anonDb, 'public_notifications', 'pub-n1')));
+    await assertSucceeds(getDocs(query(
+      collection(anonDb, 'public_notifications'),
+      where('published', '==', true),
+    )));
+    await assertFails(getDoc(doc(anonDb, 'public_notifications', 'priv-n2')));
+    await assertFails(getDocs(collection(anonDb, 'public_notifications')));
+
+    // ZERO direct client writes even for super_admin
+    await assertFails(setDoc(doc(superDb, 'public_notifications', 'forged'), { published: true }));
+    await assertFails(updateDoc(doc(superDb, 'public_notifications', 'pub-n1'), { titleEn: 'Hijack' }));
+    await assertFails(deleteDoc(doc(superDb, 'public_notifications', 'pub-n1')));
+  });
+});

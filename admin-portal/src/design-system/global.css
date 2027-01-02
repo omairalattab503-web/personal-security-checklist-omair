@@ -1597,6 +1597,219 @@ dialog.cy-dialog-xl {
   }
 }
 
+/* ------------------------------------------------------------------------- */
+/* Phase 04 M8 — Governance, Notifications, Staff, Audit & Settings          */
+/* ------------------------------------------------------------------------- */
+
+.cy-gov-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem;
+}
+
+.cy-gov-stat {
+  background: var(--cy-panel);
+  border: 1px solid var(--cy-line);
+  border-radius: var(--cy-radius-md);
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cy-gov-stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cy-sub);
+}
+
+.cy-gov-stat-val {
+  font-family: var(--cy-font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--cy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cy-composer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.95fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .cy-composer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cy-phone-preview {
+  background: var(--cy-surface);
+  border: 1px solid var(--cy-stroke);
+  border-radius: 26px;
+  padding: 1.15rem 0.95rem 1.35rem;
+  box-shadow: var(--cy-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  position: relative;
+}
+
+.cy-phone-notch {
+  inline-size: 76px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--cy-line);
+  align-self: center;
+}
+
+.cy-phone-clock {
+  text-align: center;
+  font-family: var(--cy-font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--cy-text);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.cy-phone-notif-card {
+  background: var(--cy-panel);
+  border: 1px solid var(--cy-line);
+  border-radius: 16px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+
+.cy-phone-notif-icon {
+  inline-size: 36px;
+  block-size: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+  background: var(--cy-brand-gradient);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+.cy-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.cy-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.65rem;
+  border-block-end: 1px solid var(--cy-line);
+}
+
+.cy-switch-row:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+/* Native HTML <input type="checkbox" switch> with CSS fallback per Modern Web Guidance */
+.cy-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  inline-size: 46px;
+  block-size: 26px;
+  flex: 0 0 46px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--cy-track);
+  border: 1px solid var(--cy-stroke);
+  cursor: pointer;
+  transition: background 0.18s var(--cy-ease), border-color 0.18s var(--cy-ease);
+}
+
+.cy-switch::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s var(--cy-ease);
+}
+
+.cy-switch:checked {
+  background: var(--cy-primary);
+  border-color: var(--cy-primary);
+}
+
+.cy-switch:checked::before {
+  transform: translateX(20px);
+}
+
+[dir='rtl'] .cy-switch:checked::before {
+  transform: translateX(-20px);
+}
+
+.cy-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cy-settings-banner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--cy-radius-md);
+  background: color-mix(in srgb, var(--cy-info) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cy-info) 28%, transparent);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.cy-settings-banner > svg {
+  margin-block-start: 0.18rem;
+  flex-shrink: 0;
+}
+
+.cy-audit-detail {
+  background: var(--cy-elevated);
+  border-radius: var(--cy-radius-sm);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+
+.cy-chip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cy-line);
+  background: var(--cy-elevated);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cy-chip-check input {
+  accent-color: var(--cy-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

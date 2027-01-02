@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { z } from 'zod';
@@ -22,6 +23,7 @@ import type {
   CloudinaryRuntimeConfig,
 } from './client';
 import {
+  buildExpiringPrivateDownloadUrl,
   buildPublicImageDeliveryUrls,
   buildPublicVideoDeliveryUrls,
   buildSignedPrivateDeliveryUrl,
@@ -73,6 +75,9 @@ export const privateMediaUrlInputSchema = z
     variant: z
       .enum(['thumb400', 'card800', 'hero1200', 'videoStream', 'videoPoster'])
       .default('hero1200'),
+    mode: z
+      .enum(['expiring_download', 'authenticated_cdn'])
+      .default('expiring_download'),
   })
   .strict();
 
@@ -135,6 +140,7 @@ export interface UploadTicketResponse {
     asset_folder: string;
     context: string;
     overwrite: 'false';
+    public_id: string;
     timestamp: number;
     type: CloudinaryDeliveryType;
     upload_preset: string;
@@ -200,11 +206,15 @@ export async function createMediaUploadTicketService(
   const ticketRef = db.collection('media_upload_tickets').doc();
   const timestamp = Math.floor(nowMs / 1000);
   const expiresAtMs = nowMs + TICKET_TTL_MS;
+  // Server-generated unique public_id paired with overwrite: 'false' prevents
+  // Cloudinary-side signature replay for orphaned uploads.
+  const expectedPublicId = `cyberelle_${randomBytes(12).toString('hex')}`;
 
   const signedParams = {
     asset_folder: assetFolder,
     context: `ticket=${ticketRef.id}|uid=${actor.uid}`,
     overwrite: 'false' as const,
+    public_id: expectedPublicId,
     timestamp,
     type: deliveryType,
     upload_preset: config.uploadPreset,
@@ -218,6 +228,7 @@ export async function createMediaUploadTicketService(
     visibility,
     deliveryType,
     expectedMimeType: normalizedMime,
+    expectedPublicId,
     declaredBytes,
     fileName,
     altAr,
@@ -283,6 +294,16 @@ export async function finalizeMediaUploadService(
   if (ticket.status !== 'pending') {
     throw new HttpsError('failed-precondition', 'Upload ticket has already been processed.');
   }
+  if (
+    typeof ticket.expectedPublicId === 'string' &&
+    ticket.expectedPublicId.length > 0 &&
+    publicId !== ticket.expectedPublicId
+  ) {
+    throw new HttpsError(
+      'permission-denied',
+      'Uploaded asset public_id does not match the authorized ticket.',
+    );
+  }
 
   const expiresAtMs = ticket.expiresAt?.toMillis?.() ?? 0;
   if (expiresAtMs < nowMs) {
@@ -340,6 +361,13 @@ export async function finalizeMediaUploadService(
 
   if (!meta.assetFolder.startsWith('cyberelle/')) {
     return rejectAsset('unexpected asset folder');
+  }
+  if (
+    typeof ticket.expectedPublicId === 'string' &&
+    ticket.expectedPublicId.length > 0 &&
+    meta.publicId !== ticket.expectedPublicId
+  ) {
+    return rejectAsset('asset public_id mismatch');
   }
 
   const allowedFormats =
@@ -450,14 +478,28 @@ export async function finalizeMediaUploadService(
   };
 }
 
+const PRIVATE_URL_TTL_SEC = 15 * 60; // 15 minutes
+
 /**
- * Mints a signed `authenticated` Cloudinary URL for staff previewing private media.
+ * Mints a private Cloudinary delivery URL for staff previewing private media.
+ *
+ * Defaults to Cloudinary Free-Plan-supported `private_download_url` with
+ * server-enforced `expires_at` (`+15 min` UNIX timestamp). When callers pass
+ * `mode: 'authenticated_cdn'`, returns a signed static CDN transformation URL
+ * (note: static CDN `authenticated` URLs do NOT auto-expire on Cloudinary's
+ * Free Plan; only `expiring_download` enforces cryptographic expiry).
  */
 export async function getPrivateMediaUrlService(
   db: Firestore,
   rawInput: unknown,
   config: CloudinaryRuntimeConfig,
-): Promise<{ mediaId: string; url: string }> {
+  nowMs: number = Date.now(),
+): Promise<{
+  mediaId: string;
+  url: string;
+  expiresAtIso: string | null;
+  deliveryMode: 'expiring_download' | 'authenticated_cdn';
+}> {
   const parsed = privateMediaUrlInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new HttpsError('invalid-argument', 'Invalid private media request.');
@@ -474,6 +516,35 @@ export async function getPrivateMediaUrlService(
     );
   }
   const resourceType = data.resourceType as MediaResourceType;
+  const publicId = String(data.cloudinaryPublicId);
+
+  if (parsed.data.mode === 'expiring_download') {
+    const nowSec = Math.floor(nowMs / 1000);
+    const expiresAtSec = nowSec + PRIVATE_URL_TTL_SEC;
+    const format = String(
+      data.format || (resourceType === 'video' ? 'mp4' : 'webp'),
+    );
+    const deliveryType: 'authenticated' | 'private' =
+      data.deliveryType === 'private' ? 'private' : 'authenticated';
+    const url = buildExpiringPrivateDownloadUrl({
+      publicId,
+      format,
+      resourceType,
+      deliveryType,
+      apiKey: config.apiKey,
+      apiSecret: config.apiSecret,
+      expiresAtSec,
+      timestampSec: nowSec,
+      cloudName: config.cloudName,
+    });
+    return {
+      mediaId: parsed.data.mediaId,
+      url,
+      expiresAtIso: new Date(expiresAtSec * 1000).toISOString(),
+      deliveryMode: 'expiring_download',
+    };
+  }
+
   const transformation =
     resourceType === 'video'
       ? parsed.data.variant === 'videoPoster'
@@ -486,13 +557,18 @@ export async function getPrivateMediaUrlService(
           : 'f_auto,q_auto,c_limit,w_1200';
 
   const url = buildSignedPrivateDeliveryUrl(
-    String(data.cloudinaryPublicId),
+    publicId,
     resourceType,
     transformation,
     config.apiSecret,
     config.cloudName,
   );
-  return { mediaId: parsed.data.mediaId, url };
+  return {
+    mediaId: parsed.data.mediaId,
+    url,
+    expiresAtIso: null,
+    deliveryMode: 'authenticated_cdn',
+  };
 }
 
 /**

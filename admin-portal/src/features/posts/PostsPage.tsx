@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Bell,
   BookOpen,
   FileEdit,
   FileText,
@@ -60,9 +61,10 @@ function formatDate(iso: string | null, locale: 'ar' | 'en'): string {
 }
 
 export function PostsPage() {
-  const { backend } = useAuth();
+  const { backend, hasRole } = useAuth();
   const { strings, locale } = useI18n();
   const navigate = useNavigate();
+  const isAdmin = hasRole(['admin', 'super_admin']);
 
   const [posts, setPosts] = useState<PostListItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -217,15 +219,29 @@ export function PostsPage() {
       key: 'actions',
       header: strings.cms.postCols.actions,
       render: (p) => (
-        <button
-          type="button"
-          className="cy-btn cy-btn-secondary"
-          style={{ minBlockSize: '32px', paddingInline: '0.65rem', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
-          onClick={() => navigate(`/posts/${p.id}`)}
-        >
-          <FileEdit size={13} aria-hidden="true" />
-          <span>{strings.cms.edit}</span>
-        </button>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+          <button
+            type="button"
+            className="cy-btn cy-btn-secondary"
+            style={{ minBlockSize: '32px', paddingInline: '0.65rem', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+            onClick={() => navigate(`/posts/${p.id}`)}
+          >
+            <FileEdit size={13} aria-hidden="true" />
+            <span>{strings.cms.edit}</span>
+          </button>
+          {isAdmin && p.status === 'published' && p.visibility === 'public' && (
+            <button
+              type="button"
+              className="cy-icon-btn"
+              style={{ inlineSize: '32px', blockSize: '32px' }}
+              title={strings.governance.notifications.sendForPost}
+              aria-label={strings.governance.notifications.sendForPost}
+              onClick={() => navigate(`/notifications?postId=${encodeURIComponent(p.id)}`)}
+            >
+              <Bell size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       ),
     },
   ];

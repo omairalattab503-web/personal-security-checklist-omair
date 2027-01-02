@@ -38,13 +38,25 @@ export type NotificationType =
   | 'new_post'
   | 'security_alert'
   | 'featured_content'
+  | 'educational_update'
   | 'announcement';
 
 export type NotificationTopic =
   | 'posts_ar'
   | 'posts_en'
   | 'security_alerts_ar'
-  | 'security_alerts_en';
+  | 'security_alerts_en'
+  | 'announcements_ar'
+  | 'announcements_en';
+
+export type NotificationAudience = 'ar' | 'en' | 'both';
+
+export type NotificationStatus =
+  | 'draft'
+  | 'queued'
+  | 'accepted'
+  | 'partial_failure'
+  | 'failed';
 
 export type PublishingJobType =
   | 'scheduled_publish'
@@ -228,6 +240,7 @@ export interface AdminActivityLogDocument {
 export interface PlatformSettingsPublic {
   schemaVersion: 1;
   publishingEnabled: boolean;
+  schedulingEnabled: boolean;
   featuredPostLimit: number;
   maintenanceBannerAr: string | null;
   maintenanceBannerEn: string | null;
@@ -243,6 +256,9 @@ export interface PlatformSettingsAdmin {
   allowedImageMimes: string[];
   allowedVideoMimes: string[];
   cloudinaryWarnPercent: number;
+  notificationsEnabled: boolean;
+  enabledNotificationCategories: NotificationType[];
+  maxNotificationsPerHour: number;
   updatedAt: Timestamp;
   updatedByUid: string;
 }
@@ -396,6 +412,14 @@ export const CLOUDINARY_BASE_DELIVERY_PREFIX =
 export const CLOUDINARY_HARD_MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB (Free Plan)
 export const CLOUDINARY_HARD_MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB (Free Plan)
 
+export const ALL_NOTIFICATION_TYPES: readonly NotificationType[] = [
+  'new_post',
+  'security_alert',
+  'featured_content',
+  'educational_update',
+  'announcement',
+] as const;
+
 export const DEFAULT_ADMIN_SETTINGS = {
   schemaVersion: 1 as const,
   maxImageBytes: 8 * 1024 * 1024, // 8 MB safe default
@@ -405,11 +429,15 @@ export const DEFAULT_ADMIN_SETTINGS = {
   allowedImageMimes: [...DEFAULT_ALLOWED_IMAGE_MIMES],
   allowedVideoMimes: [...DEFAULT_ALLOWED_VIDEO_MIMES],
   cloudinaryWarnPercent: 70,
+  notificationsEnabled: true,
+  enabledNotificationCategories: [...ALL_NOTIFICATION_TYPES],
+  maxNotificationsPerHour: 5,
 };
 
 export const DEFAULT_PUBLIC_SETTINGS = {
   schemaVersion: 1 as const,
   publishingEnabled: true,
+  schedulingEnabled: true,
   featuredPostLimit: 5,
   maintenanceBannerAr: null as string | null,
   maintenanceBannerEn: null as string | null,

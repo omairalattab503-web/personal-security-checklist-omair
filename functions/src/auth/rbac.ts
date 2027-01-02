@@ -8,6 +8,7 @@ import {
   type AdminRole,
 } from '../types/models';
 import {
+  listStaffSchema,
   revokeAdminRoleSchema,
   setAdminRoleSchema,
 } from '../validation/schemas';
@@ -195,6 +196,13 @@ export async function revokeAdminRoleService(
   }
   const { targetUid, reason } = parsed.data;
 
+  if (targetUid === actor.uid) {
+    throw new HttpsError(
+      'failed-precondition',
+      'Administrators cannot revoke their own access.',
+    );
+  }
+
   await db.runTransaction(async (tx) => {
     const targetRef = db.collection('admin_roles').doc(targetUid);
     const targetSnap = await tx.get(targetRef);
@@ -245,4 +253,90 @@ export async function revokeAdminRoleService(
   });
 
   return { uid: targetUid, active: false };
+}
+
+/**
+ * Super-admin staff directory with last administrative activity timestamp.
+ * Exposes ZERO emails, passwords, tokens, gender fields, or private user PII.
+ */
+export async function listStaffDirectoryService(
+  db: Firestore,
+  actor: VerifiedStaffActor,
+  rawInput: unknown = {},
+) {
+  if (actor.role !== 'super_admin') {
+    throw new HttpsError(
+      'permission-denied',
+      'Only super_admin can inspect the staff directory.',
+    );
+  }
+  const parsed = listStaffSchema.safeParse(rawInput ?? {});
+  if (!parsed.success) {
+    throw new HttpsError('invalid-argument', 'Invalid staff directory filter.');
+  }
+  const { role, status, search } = parsed.data;
+  const snap = await db
+    .collection('admin_roles')
+    .orderBy('createdAt', 'desc')
+    .limit(100)
+    .get();
+
+  const lastActivityByUid = new Map<string, string>();
+  const logsSnap = await db
+    .collection('admin_activity_logs')
+    .orderBy('createdAt', 'desc')
+    .limit(200)
+    .get()
+    .catch(() => null);
+  if (logsSnap) {
+    for (const logDoc of logsSnap.docs) {
+      const ld = logDoc.data();
+      const uid = String(ld.actorUid ?? '');
+      const ts = ld.createdAt?.toDate?.()?.toISOString?.();
+      if (uid && ts && !lastActivityByUid.has(uid)) {
+        lastActivityByUid.set(uid, ts);
+      }
+    }
+  }
+
+  const term = search?.trim().toLowerCase() ?? '';
+  const allRoles = snap.docs.map((doc) => {
+    const d = doc.data();
+    return {
+      uid: doc.id,
+      role: (d.role as AdminRole) ?? 'editor',
+      active: d.active === true,
+      displayName: String(d.displayName ?? ''),
+      assignedByUid: d.assignedByUid ? String(d.assignedByUid) : null,
+      createdAt: d.createdAt?.toDate?.()?.toISOString?.() ?? null,
+      updatedAt: d.updatedAt?.toDate?.()?.toISOString?.() ?? null,
+      revokedAt: d.revokedAt?.toDate?.()?.toISOString?.() ?? null,
+      lastActivityAt: lastActivityByUid.get(doc.id) ?? null,
+    };
+  });
+
+  const activeSuperAdmins = allRoles.filter(
+    (r) => r.active && r.role === 'super_admin',
+  ).length;
+
+  const roles = allRoles.filter((item) => {
+    if (role && item.role !== role) return false;
+    if (status === 'active' && !item.active) return false;
+    if (status === 'revoked' && item.active) return false;
+    if (term) {
+      const hay = `${item.displayName} ${item.uid} ${item.role}`.toLowerCase();
+      if (!hay.includes(term)) return false;
+    }
+    return true;
+  });
+
+  return {
+    roles,
+    summary: {
+      total: allRoles.length,
+      active: allRoles.filter((r) => r.active).length,
+      revoked: allRoles.filter((r) => !r.active).length,
+      superAdmins: activeSuperAdmins,
+    },
+  };
 }

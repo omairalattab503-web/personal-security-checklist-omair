@@ -509,7 +509,12 @@ function serializePostListItem(id: string, d: Record<string, unknown>) {
   };
 }
 
-function serializePostFull(id: string, d: Record<string, unknown>) {
+function serializePostFull(
+  id: string,
+  d: Record<string, unknown>,
+  editorialMeta?: Record<string, unknown>,
+) {
+  const m = editorialMeta ?? {};
   return {
     ...serializePostListItem(id, d),
     blocksAr: Array.isArray(d.blocksAr) ? (d.blocksAr as ContentBlock[]) : [],
@@ -524,9 +529,20 @@ function serializePostFull(id: string, d: Record<string, unknown>) {
     videoMediaId: typeof d.videoMediaId === 'string' ? d.videoMediaId : null,
     videoDelivery: (d.videoDelivery as PostVideoDelivery | null) ?? null,
     seo: (d.seo as PostSeo) ?? {},
-    lastReviewNote: typeof d.lastReviewNote === 'string' ? d.lastReviewNote : null,
-    authorUid: String(d.authorUid ?? ''),
-    updatedByUid: String(d.updatedByUid ?? ''),
+    // Confidential editorial fields sourced strictly from /posts/{id}/editorial/meta
+    // (fallback kept empty/legacy-safe only for unmigrated historical fixture docs).
+    lastReviewNote:
+      typeof m.lastReviewNote === 'string'
+        ? m.lastReviewNote
+        : typeof d.lastReviewNote === 'string'
+          ? d.lastReviewNote
+          : null,
+    authorUid: String(m.authorUid ?? d.authorUid ?? ''),
+    updatedByUid: String(m.updatedByUid ?? d.updatedByUid ?? ''),
+    notificationSentAt:
+      (m.notificationSentAt as Timestamp | null)?.toDate?.()?.toISOString?.() ??
+      (d.notificationSentAt as Timestamp | null)?.toDate?.()?.toISOString?.() ??
+      null,
   };
 }
 
@@ -685,8 +701,9 @@ export async function getPostDetailService(
   }
 
   const isAdmin = actor.role === 'admin' || actor.role === 'super_admin';
-  const [versionsRes, logsSnap] = await Promise.all([
+  const [versionsRes, editorialSnap, logsSnap] = await Promise.all([
     listPostVersionsService(db, { postId }),
+    db.collection('posts').doc(postId).collection('editorial').doc('meta').get(),
     isAdmin
       ? db
           .collection('admin_activity_logs')
@@ -722,7 +739,11 @@ export async function getPostDetailService(
     : [];
 
   return {
-    post: serializePostFull(postSnap.id, postSnap.data() ?? {}),
+    post: serializePostFull(
+      postSnap.id,
+      postSnap.data() ?? {},
+      editorialSnap.exists ? (editorialSnap.data() ?? {}) : undefined,
+    ),
     versions: versionsRes.versions,
     auditLogs,
   };
@@ -787,6 +808,9 @@ export async function createPostService(
       : null;
 
   const postRef = db.collection('posts').doc();
+  const editorialRef = postRef.collection('editorial').doc('meta');
+  // Public projection — strictly ZERO authorUid, updatedByUid, lastReviewNote,
+  // or notificationSentAt stored on /posts/{postId}.
   const payload = {
     schemaVersion: 1 as const,
     slug: data.slug,
@@ -808,7 +832,6 @@ export async function createPostService(
     videoDelivery: media.videoDelivery,
     categoryId: data.categoryId,
     tagIds: uniqueTags,
-    authorUid: actor.uid,
     authorDisplayName: data.authorDisplayName || actor.displayName,
     status: 'draft' as PostStatus,
     visibility: data.visibility,
@@ -816,16 +839,23 @@ export async function createPostService(
     readingTimeMin,
     seo: data.seo,
     currentVersion: 1,
-    lastReviewNote: null,
     scheduledAt: null,
     publishedAt: null,
-    notificationSentAt: null,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-    updatedByUid: actor.uid,
   };
 
-  await postRef.set(payload);
+  const batch = db.batch();
+  batch.set(postRef, payload);
+  batch.set(editorialRef, {
+    schemaVersion: 1,
+    authorUid: actor.uid,
+    updatedByUid: actor.uid,
+    lastReviewNote: null,
+    notificationSentAt: null,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await batch.commit();
 
   await Promise.all([
     syncMediaReferences(db, postRef.id, new Set(), media.allMediaIds),
@@ -973,18 +1003,27 @@ export async function updatePostService(
     seo: data.seo,
     currentVersion: nextVersion,
     updatedAt: FieldValue.serverTimestamp(),
-    updatedByUid: actor.uid,
   };
 
   const diffKeys = Object.keys(nextFields).filter(
     (k) =>
       k !== 'updatedAt' &&
-      k !== 'updatedByUid' &&
       k !== 'currentVersion' &&
       JSON.stringify(prev[k]) !== JSON.stringify((nextFields as Record<string, unknown>)[k]),
   );
 
-  await postRef.update(nextFields);
+  const editBatch = db.batch();
+  editBatch.update(postRef, nextFields);
+  editBatch.set(
+    postRef.collection('editorial').doc('meta'),
+    {
+      schemaVersion: 1,
+      updatedByUid: actor.uid,
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  await editBatch.commit();
 
   const prevMediaIds = collectMediaIdsFromRawPost(prev);
   const prevTags = Array.isArray(prev.tagIds) ? prev.tagIds.map(String) : [];
@@ -1086,12 +1125,18 @@ export async function transitionPostStatusService(
     }
   }
 
-  if (targetStatus === 'published') {
+  if (targetStatus === 'published' || targetStatus === 'scheduled') {
     const pubSettings = await db.collection('platform_settings').doc('public').get();
-    if (pubSettings.exists && pubSettings.data()?.publishingEnabled === false) {
+    if (targetStatus === 'published' && pubSettings.exists && pubSettings.data()?.publishingEnabled === false) {
       throw new HttpsError(
         'failed-precondition',
         'Public publishing is currently disabled in platform settings.',
+      );
+    }
+    if (targetStatus === 'scheduled' && pubSettings.exists && pubSettings.data()?.schedulingEnabled === false) {
+      throw new HttpsError(
+        'failed-precondition',
+        'Post scheduling is currently disabled in platform settings.',
       );
     }
   }
@@ -1119,11 +1164,16 @@ export async function transitionPostStatusService(
     status: targetStatus,
     currentVersion: nextVersion,
     updatedAt: FieldValue.serverTimestamp(),
-    updatedByUid: actor.uid,
   };
 
+  const editorialMetaRef = postRef.collection('editorial').doc('meta');
+  const editorialPatch: Record<string, unknown> = {
+    schemaVersion: 1,
+    updatedByUid: actor.uid,
+    updatedAt: FieldValue.serverTimestamp(),
+  };
   if (typeof reviewNote === 'string' && reviewNote.trim().length > 0) {
-    patch.lastReviewNote = reviewNote.trim();
+    editorialPatch.lastReviewNote = reviewNote.trim();
   }
 
   const jobRef = db.collection('publishing_jobs').doc(`scheduled_publish_${postId}`);
@@ -1132,6 +1182,7 @@ export async function transitionPostStatusService(
     patch.scheduledAt = scheduledTimestamp;
     await db.runTransaction(async (tx) => {
       tx.update(postRef, patch);
+      tx.set(editorialMetaRef, editorialPatch, { merge: true });
       tx.set(jobRef, {
         schemaVersion: 1,
         jobType: 'scheduled_publish',
@@ -1154,6 +1205,7 @@ export async function transitionPostStatusService(
     await db.runTransaction(async (tx) => {
       const jobSnap = await tx.get(jobRef);
       tx.update(postRef, patch);
+      tx.set(editorialMetaRef, editorialPatch, { merge: true });
       if (jobSnap.exists && jobSnap.data()?.status === 'pending') {
         tx.update(jobRef, {
           status: 'cancelled',
@@ -1300,10 +1352,20 @@ export async function restorePostVersionService(
     seo: snapData.seo ?? {},
     currentVersion: nextVersion,
     updatedAt: FieldValue.serverTimestamp(),
-    updatedByUid: actor.uid,
   };
 
-  await postRef.update(restoredFields);
+  const restoreBatch = db.batch();
+  restoreBatch.update(postRef, restoredFields);
+  restoreBatch.set(
+    postRef.collection('editorial').doc('meta'),
+    {
+      schemaVersion: 1,
+      updatedByUid: actor.uid,
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  await restoreBatch.commit();
 
   const prevMediaIds = collectMediaIdsFromRawPost(prev);
   const prevTags = Array.isArray(prev.tagIds) ? prev.tagIds.map(String) : [];
@@ -1389,6 +1451,7 @@ export async function deletePostService(
   for (const vDoc of versionsSnap.docs) {
     batch.delete(vDoc.ref);
   }
+  batch.delete(postRef.collection('editorial').doc('meta'));
   const jobRef = db.collection('publishing_jobs').doc(`scheduled_publish_${postId}`);
   const jobSnap = await jobRef.get();
   if (jobSnap.exists) {

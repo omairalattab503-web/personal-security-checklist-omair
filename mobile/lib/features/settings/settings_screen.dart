@@ -22,6 +22,8 @@ import '../basirah/basirah_status_helper.dart';
 import '../biometric/biometric_auth_controller.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/gamification_models.dart';
+import '../notifications/notification_scope.dart';
+import '../notifications/notification_settings_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../account/account_coordinator.dart';
 import 'developer_screen.dart';
@@ -39,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
     this.accountCoordinator,
     this.onOpenAchievementsXp,
     this.onOpenThreatPreferences,
+    this.onOpenNotificationRoute,
     required this.onOpenSection,
     this.onOpenLesson,
     required this.onOpenArticle,
@@ -53,6 +56,7 @@ class SettingsScreen extends StatelessWidget {
   final AccountCoordinator? accountCoordinator;
   final VoidCallback? onOpenAchievementsXp;
   final VoidCallback? onOpenThreatPreferences;
+  final void Function(dynamic route)? onOpenNotificationRoute;
   final void Function(SecuritySection section, {String? highlightItemId}) onOpenSection;
   final void Function(SecuritySection section, ChecklistItem item)? onOpenLesson;
   final void Function(GuideArticle article) onOpenArticle;
@@ -784,6 +788,63 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (next) => _handleBiometricToggle(context, next),
             ),
           ),
+          if (NotificationScope.maybeOf(context) != null) ...[
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: NotificationScope.maybeOf(context)!,
+              builder: (context, _) {
+                final nc = NotificationScope.maybeOf(context)!;
+                final statusText = switch (nc.permissionStatus) {
+                  _ when nc.permissionStatus.isGranted && nc.preferences.pushEnabled =>
+                    s.m8StatusAuthorized,
+                  _ when nc.permissionStatus.name == 'denied' => s.m8StatusDenied,
+                  _ when nc.permissionStatus.name == 'unavailable' => s.m8StatusUnavailable,
+                  _ => s.m8StatusNotDetermined,
+                };
+                return Card(
+                  child: ListTile(
+                    leading: GradientMedallion(
+                      icon: Icons.notifications_active_rounded,
+                      colors: [p.info, p.accentSecondary],
+                      size: 38,
+                      iconSize: 20,
+                      radius: 12,
+                    ),
+                    title: Text(
+                      s.m8NotifTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                    ),
+                    subtitle: Text(
+                      nc.unreadCount > 0
+                          ? '$statusText · ${s.m8InboxUnreadCount(nc.unreadCount)}'
+                          : '$statusText · ${s.m8NotifSubtitle}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.sub, fontSize: 12),
+                    ),
+                    trailing: Icon(
+                      controller.isAr ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                      color: p.sub,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        FadeSlideRoute<void>(
+                          builder: (_) => NotificationSettingsScreen(
+                            appController: controller,
+                            notificationController: nc,
+                            onOpenRoute: (route) {
+                              Navigator.of(context).popUntil((r) => r.isFirst);
+                              onOpenNotificationRoute?.call(route);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ],
           if (basirahController != null) ...[
             const SizedBox(height: 12),
             ListenableBuilder(

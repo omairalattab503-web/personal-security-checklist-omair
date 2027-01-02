@@ -218,10 +218,20 @@ if (!hasEmulator) {
       assert.equal(searched.items.length, 1);
       assert.equal(searched.items[0].id, 'med-vid-b');
 
-      // Private signed videoPoster URL works without leaking secret
-      const poster = await getPrivateMediaUrlService(
+      // Private expiring download URL (default) & signed videoPoster URL both avoid leaking secret
+      const expiring = await getPrivateMediaUrlService(
         db,
         { mediaId: 'med-priv-vid', variant: 'videoPoster' },
+        TEST_CONFIG,
+      );
+      assert.equal(expiring.deliveryMode, 'expiring_download');
+      assert.ok(expiring.expiresAtIso);
+      assert.match(expiring.url, /^https:\/\/api\.cloudinary\.com\/v1_1\/un4xuu8y\/video\/download\?/);
+      assert.equal(expiring.url.includes(TEST_CONFIG.apiSecret), false);
+
+      const poster = await getPrivateMediaUrlService(
+        db,
+        { mediaId: 'med-priv-vid', variant: 'videoPoster', mode: 'authenticated_cdn' },
         TEST_CONFIG,
       );
       assert.match(poster.url, /\/video\/authenticated\/s--[A-Za-z0-9_-]{8}--\/so_0,f_auto,q_auto,c_limit,w_800\//);
@@ -255,7 +265,7 @@ if (!hasEmulator) {
         TEST_CONFIG,
         limiter,
       );
-      const pubId = 'cyberelle/public/images/m6_banner_1';
+      const pubId = ticket.signedParams.public_id;
       mock.seedResource({
         publicId: pubId,
         assetFolder: 'cyberelle/public/images',

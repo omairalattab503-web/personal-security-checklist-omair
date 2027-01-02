@@ -20,7 +20,11 @@ export async function runScheduledPublishingService(
   nowMs: number = Date.now(),
 ): Promise<ScheduledPublishSummary> {
   const pubSettings = await db.collection('platform_settings').doc('public').get();
-  if (pubSettings.exists && pubSettings.data()?.publishingEnabled === false) {
+  if (
+    pubSettings.exists &&
+    (pubSettings.data()?.publishingEnabled === false ||
+      pubSettings.data()?.schedulingEnabled === false)
+  ) {
     return { checked: 0, publishedPostIds: [], skippedDisabled: true };
   }
 
@@ -57,8 +61,16 @@ export async function runScheduledPublishingService(
         scheduledAt: null,
         currentVersion: nextVersion,
         updatedAt: FieldValue.serverTimestamp(),
-        updatedByUid: 'system',
       });
+      tx.set(
+        postRef.collection('editorial').doc('meta'),
+        {
+          schemaVersion: 1,
+          updatedByUid: 'system',
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
 
       if (jobSnap.exists) {
         tx.update(jobRef, {

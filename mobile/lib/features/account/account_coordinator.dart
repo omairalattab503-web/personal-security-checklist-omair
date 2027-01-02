@@ -9,6 +9,7 @@ import '../auth/auth_screen.dart';
 import '../gamification/gamification_controller.dart';
 import '../gamification/gamification_models.dart';
 import '../gamification/gamification_repository.dart';
+import '../notifications/notification_controller.dart';
 import '../publishing/dynamic_posts_controller.dart';
 import '../sync/cloud_sync_models.dart';
 import '../sync/sync_controller.dart';
@@ -29,6 +30,7 @@ class AccountCoordinator {
     this.gamificationController,
     this.threatRadarController,
     this.dynamicPostsController,
+    this.notificationController,
     this.onWipeTier1Local,
   }) : migrationService = AccountMigrationService(
           scopeManager: scopeManager,
@@ -44,6 +46,7 @@ class AccountCoordinator {
   final GamificationController? gamificationController;
   final ThreatRadarController? threatRadarController;
   final DynamicPostsController? dynamicPostsController;
+  final NotificationController? notificationController;
   final Future<void> Function()? onWipeTier1Local;
   final AccountMigrationService migrationService;
 
@@ -249,12 +252,20 @@ class AccountCoordinator {
                   uid: user.uid,
                   syncEnabled: syncEnabled,
                 );
+                await notificationController?.reloadForAccountScope(
+                  prefix,
+                  isAr: appController.isAr,
+                );
               } catch (_) {
                 syncController.configureSession(uid: user.uid, syncEnabled: false);
                 await dynamicPostsController?.reloadForAccountScope(
                   prefix,
                   uid: user.uid,
                   syncEnabled: false,
+                );
+                await notificationController?.reloadForAccountScope(
+                  prefix,
+                  isAr: appController.isAr,
                 );
               }
               if (authCtx.mounted) Navigator.of(authCtx).pop(true);
@@ -303,6 +314,10 @@ class AccountCoordinator {
                   uid: user.uid,
                   syncEnabled: res.syncEnabled,
                 );
+                await notificationController?.reloadForAccountScope(
+                  AccountScopeManager.prefixForUid(user.uid),
+                  isAr: appController.isAr,
+                );
                 if (authCtx.mounted) Navigator.of(authCtx).pop(true);
                 return;
               }
@@ -345,6 +360,10 @@ class AccountCoordinator {
             await gamificationController?.reloadFromScope('');
             await threatRadarController?.reloadFromScope('');
             await dynamicPostsController?.reloadForAccountScope('');
+            await notificationController?.reloadForAccountScope(
+              '',
+              isAr: appController.isAr,
+            );
             if (wipeTier1 && onWipeTier1Local != null) {
               await onWipeTier1Local!();
             }
@@ -359,6 +378,10 @@ class AccountCoordinator {
               await gamificationController?.reloadFromScope('');
               await threatRadarController?.reloadFromScope('');
               await dynamicPostsController?.reloadForAccountScope('');
+              await notificationController?.reloadForAccountScope(
+                '',
+                isAr: appController.isAr,
+              );
               return true;
             } catch (_) {
               return false;

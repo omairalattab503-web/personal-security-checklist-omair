@@ -73,7 +73,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'governance',
     icon: Bell,
     allowedRoles: ADMIN_PLUS,
-    milestoneBadge: 'M8',
   },
   {
     id: 'usersRoles',
@@ -81,7 +80,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'governance',
     icon: ShieldCheck,
     allowedRoles: SUPER_ONLY,
-    milestoneBadge: 'M8',
   },
   {
     id: 'activityLogs',
@@ -89,7 +87,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'governance',
     icon: Activity,
     allowedRoles: ADMIN_PLUS,
-    milestoneBadge: 'M8',
   },
   {
     id: 'settings',
@@ -97,6 +94,5 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     group: 'governance',
     icon: Settings,
     allowedRoles: SUPER_ONLY,
-    milestoneBadge: 'M8',
   },
 ];

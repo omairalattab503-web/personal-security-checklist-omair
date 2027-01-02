@@ -6,10 +6,23 @@ import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import {
+  listStaffDirectoryService,
   requireActiveRole,
   revokeAdminRoleService,
   setAdminRoleService,
 } from './auth/rbac';
+import { listActivityLogsService } from './audit/query';
+import {
+  FirebaseAdminFcmTransport,
+  MockFcmTransport,
+  type FcmTransport,
+} from './notifications/fcmClient';
+import {
+  dispatchNotificationService,
+  listNotificationsService,
+  retryNotificationDispatchService,
+  saveNotificationDraftService,
+} from './notifications/service';
 import {
   HttpCloudinaryClient,
   MockCloudinaryClient,
@@ -52,6 +65,7 @@ import {
 } from './publishing/taxonomy';
 import {
   getDashboardStatsService,
+  getPlatformSettingsService,
   seedDefaultCategoriesService,
   updatePlatformSettingsService,
 } from './services/platform';
@@ -79,6 +93,17 @@ const getAdminAuth = () => getAuth();
 const uploadRateLimiter = new SlidingWindowRateLimiter();
 const writeRateLimiter = new SlidingWindowRateLimiter();
 const mockCloudinary = new MockCloudinaryClient();
+const mockFcm = new MockFcmTransport();
+
+function resolveFcmTransport(): FcmTransport {
+  if (
+    process.env.FCM_MOCK === 'true' ||
+    process.env.FUNCTIONS_EMULATOR === 'true'
+  ) {
+    return mockFcm;
+  }
+  return new FirebaseAdminFcmTransport();
+}
 
 function resolveCloudinaryRuntime(): {
   client: CloudinaryClient;
@@ -105,7 +130,7 @@ function resolveCloudinaryRuntime(): {
 export const healthCheck = onCall({ enforceAppCheck: false }, () => ({
   ok: true,
   service: 'cyberelle-functions',
-  phase: '04-m6',
+  phase: '04-m8',
   region: 'me-central1',
   cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
   cloudinaryUploadPreset: CLOUDINARY_UPLOAD_PRESET,
@@ -144,27 +169,10 @@ export const getDashboardStats = onCall(
 export const listAdminRoles = onCall(
   { enforceAppCheck: false },
   async (request) => {
-    await requireActiveRole(request.auth, getDb(), ['super_admin']);
-    const snap = await getDb()
-      .collection('admin_roles')
-      .orderBy('createdAt', 'desc')
-      .limit(100)
-      .get();
-    return {
-      roles: snap.docs.map((doc) => {
-        const d = doc.data();
-        return {
-          uid: doc.id,
-          role: d.role,
-          active: d.active === true,
-          displayName: d.displayName ?? '',
-          assignedByUid: d.assignedByUid ?? null,
-          createdAt: d.createdAt?.toDate?.()?.toISOString?.() ?? null,
-          updatedAt: d.updatedAt?.toDate?.()?.toISOString?.() ?? null,
-          revokedAt: d.revokedAt?.toDate?.()?.toISOString?.() ?? null,
-        };
-      }),
-    };
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'super_admin',
+    ]);
+    return listStaffDirectoryService(getDb(), actor, request.data);
   },
 );
 
@@ -553,5 +561,86 @@ export const bulkDeleteMediaAssets = onCall(
     ]);
     const { client } = resolveCloudinaryRuntime();
     return bulkDeleteMediaAssetsService(getDb(), client, actor, request.data);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Phase 04 M8 — Smart Notifications, Audit Log Center & Platform Settings
+// ---------------------------------------------------------------------------
+
+export const listNotifications = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return listNotificationsService(getDb(), actor, request.data);
+  },
+);
+
+export const saveNotificationDraft = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return saveNotificationDraftService(getDb(), actor, request.data);
+  },
+);
+
+export const dispatchNotification = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return dispatchNotificationService(
+      getDb(),
+      resolveFcmTransport(),
+      actor,
+      request.data,
+    );
+  },
+);
+
+export const retryNotificationDispatch = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return retryNotificationDispatchService(
+      getDb(),
+      resolveFcmTransport(),
+      actor,
+      request.data,
+    );
+  },
+);
+
+export const listActivityLogs = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'editor',
+      'admin',
+      'super_admin',
+    ]);
+    return listActivityLogsService(getDb(), actor, request.data);
+  },
+);
+
+export const getPlatformSettings = onCall(
+  { enforceAppCheck: false },
+  async (request) => {
+    const actor = await requireActiveRole(request.auth, getDb(), [
+      'admin',
+      'super_admin',
+    ]);
+    return getPlatformSettingsService(getDb(), actor);
   },
 );

@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// CYBERELLE — Cloud Firestore Security Rules (Phase 02 + Phase 04 M2)
+// CYBERELLE — Cloud Firestore Security Rules (Phase 02 + Phase 04 M2/M8)
 // Plan: Phase 02 (client-owned private sync) + Phase 04 (backend-managed CMS)
 // ===============================================================
 //
@@ -66,19 +66,29 @@ rules_version = '2';
 //      - postIds: list (size <= 300)
 //      - updatedAt: timestamp (must equal request.time on create and update)
 //
-// B. Phase 04 M2 — Dual-Layer RBAC & Backend-Managed Collections
+// B. Phase 04 M2/M8 — Dual-Layer RBAC & Backend-Managed Collections
 //    All client writes are denied; mutations occur exclusively via Admin SDK.
 //    RBAC requires verified email + matching custom claim `cyberelleRole` +
 //    live active `/admin_roles/{uid}` document.
-//    - /posts/{postId}: public read only when published, public visibility, and
-//      publishedAt is a timestamp; full read for editorial staff.
+//    - /posts/{postId}: public get only when published, public visibility, and
+//      publishedAt is timestamp; public list when published and public
+//      visibility (Firestore's static query analyzer cannot prove
+//      `publishedAt is timestamp` on list queries; all writes are Admin SDK
+//      backend-only and published posts always carry a timestamp publishedAt);
+//      full read for editorial staff.
 //    - /posts/{postId}/versions/{versionId}: read for editorial staff only;
 //      all client writes denied (Admin SDK backend-only).
+//    - /posts/{postId}/editorial/{metaDoc}: confidential editorial metadata
+//      (lastReviewNote, authorUid, updatedByUid, notificationSentAt); read for
+//      editorial staff only; all client writes denied (M8).
 //    - /categories/{categoryId}, /tags/{tagId}: public read when active == true;
 //      full read for editorial staff.
 //    - /media/{mediaId}: read for editorial staff only.
 //    - /media_upload_tickets/{ticketId}: fully denied to clients.
 //    - /notifications/{notificationId}: read for admin / super_admin only.
+//    - /public_notifications/{notificationId}: backend-managed non-PII public
+//      notification inbox; public read when published == true; all client writes
+//      denied (M8).
 //    - /admin_roles/{uid}: get for owner or super_admin; list for super_admin only.
 //    - /admin_activity_logs/{logId}: read for admin/super_admin, or editorial staff
 //      for their own actorUid entries.
@@ -447,13 +457,26 @@ service cloud.firestore {
 
     // All /posts writes are Admin SDK backend-only; future-dated posts strictly
     // hold status == 'scheduled', and published posts always carry publishedAt.
+    // Note: `publishedAt is timestamp` is enforced on `get`, while `list` checks
+    // `status` and `visibility` because Firestore's static query analyzer
+    // rejects `is timestamp` on list queries (even with orderBy/range filters).
     match /posts/{postId} {
-      allow get, list: if (resource.data.status == 'published' &&
-                           resource.data.visibility == 'public') ||
-                          isEditorialStaff();
+      allow get: if (resource.data.status == 'published' &&
+                     resource.data.visibility == 'public' &&
+                     ('publishedAt' in resource.data) &&
+                     resource.data.publishedAt is timestamp) ||
+                    isEditorialStaff();
+      allow list: if (resource.data.status == 'published' &&
+                      resource.data.visibility == 'public') ||
+                     isEditorialStaff();
       allow create, update, delete: if false;
 
       match /versions/{versionId} {
+        allow get, list: if isEditorialStaff();
+        allow create, update, delete: if false;
+      }
+
+      match /editorial/{metaDoc} {
         allow get, list: if isEditorialStaff();
         allow create, update, delete: if false;
       }
@@ -480,6 +503,11 @@ service cloud.firestore {
 
     match /notifications/{notificationId} {
       allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /public_notifications/{notificationId} {
+      allow get, list: if resource.data.published == true;
       allow create, update, delete: if false;
     }
 

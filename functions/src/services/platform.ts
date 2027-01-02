@@ -3,6 +3,9 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { writeActivityLog } from '../audit/log';
 import type { VerifiedStaffActor } from '../auth/rbac';
 import {
+  ALL_NOTIFICATION_TYPES,
+  CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_UPLOAD_PRESET,
   DEFAULT_ADMIN_SETTINGS,
   DEFAULT_CATEGORIES,
   DEFAULT_PUBLIC_SETTINGS,
@@ -166,6 +169,92 @@ export async function getDashboardStatsService(
   };
 }
 
+export async function getPlatformSettingsService(
+  db: Firestore,
+  actor: VerifiedStaffActor,
+) {
+  if (actor.role !== 'admin' && actor.role !== 'super_admin') {
+    throw new HttpsError(
+      'permission-denied',
+      'Only admin or super_admin can inspect platform settings.',
+    );
+  }
+
+  const [publicSnap, adminSnap] = await Promise.all([
+    db.collection('platform_settings').doc('public').get(),
+    db.collection('platform_settings').doc('admin').get(),
+  ]);
+
+  const pub = publicSnap.exists ? (publicSnap.data() ?? {}) : {};
+  const adm = adminSnap.exists ? (adminSnap.data() ?? {}) : {};
+
+  return {
+    publicSettings: {
+      publishingEnabled: pub.publishingEnabled !== false,
+      schedulingEnabled: pub.schedulingEnabled !== false,
+      featuredPostLimit:
+        typeof pub.featuredPostLimit === 'number'
+          ? pub.featuredPostLimit
+          : DEFAULT_PUBLIC_SETTINGS.featuredPostLimit,
+      maintenanceBannerAr:
+        typeof pub.maintenanceBannerAr === 'string'
+          ? pub.maintenanceBannerAr
+          : null,
+      maintenanceBannerEn:
+        typeof pub.maintenanceBannerEn === 'string'
+          ? pub.maintenanceBannerEn
+          : null,
+    },
+    adminSettings: {
+      maxImageBytes:
+        typeof adm.maxImageBytes === 'number'
+          ? adm.maxImageBytes
+          : DEFAULT_ADMIN_SETTINGS.maxImageBytes,
+      maxImageMegapixels:
+        typeof adm.maxImageMegapixels === 'number'
+          ? adm.maxImageMegapixels
+          : DEFAULT_ADMIN_SETTINGS.maxImageMegapixels,
+      maxVideoBytes:
+        typeof adm.maxVideoBytes === 'number'
+          ? adm.maxVideoBytes
+          : DEFAULT_ADMIN_SETTINGS.maxVideoBytes,
+      maxVideoDurationSec:
+        typeof adm.maxVideoDurationSec === 'number'
+          ? adm.maxVideoDurationSec
+          : DEFAULT_ADMIN_SETTINGS.maxVideoDurationSec,
+      cloudinaryWarnPercent:
+        typeof adm.cloudinaryWarnPercent === 'number'
+          ? adm.cloudinaryWarnPercent
+          : DEFAULT_ADMIN_SETTINGS.cloudinaryWarnPercent,
+      notificationsEnabled: adm.notificationsEnabled !== false,
+      enabledNotificationCategories: Array.isArray(
+        adm.enabledNotificationCategories,
+      )
+        ? adm.enabledNotificationCategories.filter((c): c is string =>
+            (ALL_NOTIFICATION_TYPES as readonly string[]).includes(String(c)),
+          )
+        : [...DEFAULT_ADMIN_SETTINGS.enabledNotificationCategories],
+      maxNotificationsPerHour:
+        typeof adm.maxNotificationsPerHour === 'number'
+          ? adm.maxNotificationsPerHour
+          : DEFAULT_ADMIN_SETTINGS.maxNotificationsPerHour,
+    },
+    environment: {
+      projectId: 'cyberelle-security',
+      region: 'me-central1',
+      plan: 'Spark (Free) — Local/Emulator mode',
+      appCheckMode: 'monitoring',
+      cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
+      cloudinaryUploadPreset: CLOUDINARY_UPLOAD_PRESET,
+      canEdit: actor.role === 'super_admin',
+    },
+    updatedAt:
+      adm.updatedAt?.toDate?.()?.toISOString?.() ??
+      pub.updatedAt?.toDate?.()?.toISOString?.() ??
+      null,
+  };
+}
+
 export async function updatePlatformSettingsService(
   db: Firestore,
   actor: VerifiedStaffActor,
@@ -189,6 +278,7 @@ export async function updatePlatformSettingsService(
 
   for (const key of [
     'publishingEnabled',
+    'schedulingEnabled',
     'featuredPostLimit',
     'maintenanceBannerAr',
     'maintenanceBannerEn',
@@ -204,6 +294,9 @@ export async function updatePlatformSettingsService(
     'maxVideoBytes',
     'maxVideoDurationSec',
     'cloudinaryWarnPercent',
+    'notificationsEnabled',
+    'enabledNotificationCategories',
+    'maxNotificationsPerHour',
   ] as const) {
     if (key in data && data[key] !== undefined) {
       adminPatch[key] = data[key];

@@ -180,6 +180,9 @@ export function uploadToCloudinaryWithTicket(
     form.append('context', ticket.signedParams.context);
     form.append('overwrite', ticket.signedParams.overwrite);
     form.append('type', ticket.signedParams.type);
+    if (ticket.signedParams.public_id) {
+      form.append('public_id', ticket.signedParams.public_id);
+    }
 
     const onAbort = () => {
       xhr.abort();

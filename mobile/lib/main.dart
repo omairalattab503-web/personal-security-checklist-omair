@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -20,6 +21,9 @@ import 'features/basirah/basirah_controller.dart';
 import 'features/basirah/basirah_intelligence_controller.dart';
 import 'features/gamification/gamification_controller.dart';
 import 'features/gamification/gamification_repository.dart';
+import 'features/notifications/notification_controller.dart';
+import 'features/notifications/notification_inbox_repository.dart';
+import 'features/notifications/push_messaging_gateway.dart';
 import 'features/protection/protection_controller.dart';
 import 'features/publishing/cloudinary_media_service.dart';
 import 'features/publishing/dynamic_posts_controller.dart';
@@ -43,6 +47,9 @@ Future<void> main() async {
 
   // Initialize Firebase safely; falls back to full offline Guest Mode if unavailable.
   final firebaseReady = await FirebaseBootstrap.initialize();
+  if (firebaseReady) {
+    FirebaseMessaging.onBackgroundMessage(cyberelleBackgroundMessageHandler);
+  }
   final AuthGateway authGateway = firebaseReady
       ? FirebaseAuthGateway(googleConfigured: true)
       : const UnconfiguredAuthGateway();
@@ -139,6 +146,21 @@ Future<void> main() async {
   // Load cached content immediately and refresh remotely without blocking startup.
   dynamicPostsController.init(fetchRemote: firebaseReady);
 
+  final notificationController = NotificationController(
+    messagingGateway: firebaseReady
+        ? FirebasePushMessagingGateway()
+        : const NoopPushMessagingGateway(),
+    inboxGateway: firebaseReady
+        ? FirestoreNotificationInboxGateway()
+        : const NoopNotificationInboxGateway(),
+    initialScopePrefix: activeScopePrefix,
+  );
+  // Loads saved preferences & checks permission WITHOUT prompting at launch.
+  notificationController.init(
+    isAr: themeController.isAr,
+    fetchRemote: firebaseReady,
+  );
+
   final accountCoordinator = AccountCoordinator(
     authController: authController,
     syncController: syncController,
@@ -147,6 +169,7 @@ Future<void> main() async {
     gamificationController: gamificationController,
     threatRadarController: threatRadarController,
     dynamicPostsController: dynamicPostsController,
+    notificationController: notificationController,
     onWipeTier1Local: () async {
       await basirahController.clearAllConversations();
       await basirahController.removeApiKey();
@@ -173,6 +196,7 @@ Future<void> main() async {
     threatRadarController: threatRadarController,
     accountCoordinator: accountCoordinator,
     dynamicPostsController: dynamicPostsController,
+    notificationController: notificationController,
   ));
 
   // Automatically checks for content & (on direct builds) signed APK updates.
