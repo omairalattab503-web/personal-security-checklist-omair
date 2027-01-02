@@ -306,7 +306,7 @@ if (!hasEmulator) {
             },
             now0 + 10_000,
           ),
-        /Hourly notification limit/i,
+        /Hourly (platform )?notification limit/i,
       );
 
       // Pause notifications kill-switch blocks sends

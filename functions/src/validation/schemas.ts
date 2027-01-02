@@ -212,7 +212,7 @@ export const postTransitionSchema = z
       'published',
       'archived',
     ]),
-    scheduledAtIso: z.string().datetime().optional(),
+    scheduledAtIso: z.string().datetime({ offset: true }).optional(),
     reviewNote: plainTextSchema(0, 400).optional(),
   })
   .strict();

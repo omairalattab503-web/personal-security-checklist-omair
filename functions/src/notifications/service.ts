@@ -4,6 +4,11 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { writeActivityLog } from '../audit/log';
 import type { VerifiedStaffActor } from '../auth/rbac';
 import {
+  NOTIFICATION_DEFAULT_PLATFORM_HOURLY_LIMIT,
+  NOTIFICATION_HARD_PLATFORM_HOURLY_CAP,
+  NOTIFICATION_PER_ADMIN_HOURLY_CAP,
+} from '../services/rateLimit';
+import {
   ALL_NOTIFICATION_TYPES,
   DEFAULT_ADMIN_SETTINGS,
   type NotificationAudience,
@@ -19,7 +24,8 @@ import {
 } from '../validation/schemas';
 import type { FcmTopicResult, FcmTransport } from './fcmClient';
 
-const MAX_HOURLY_NOTIFICATIONS_CAP = 20;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const MAX_HOURLY_NOTIFICATIONS_CAP = NOTIFICATION_HARD_PLATFORM_HOURLY_CAP;
 
 export function resolveTopicsForNotification(
   type: NotificationType,
@@ -78,7 +84,7 @@ async function loadNotificationPolicy(
     typeof data.maxNotificationsPerHour === 'number' &&
     Number.isFinite(data.maxNotificationsPerHour)
       ? Math.floor(data.maxNotificationsPerHour)
-      : DEFAULT_ADMIN_SETTINGS.maxNotificationsPerHour;
+      : NOTIFICATION_DEFAULT_PLATFORM_HOURLY_LIMIT;
   return {
     notificationsEnabled: data.notificationsEnabled !== false,
     enabledNotificationCategories: enabledCats,
@@ -92,6 +98,7 @@ async function loadNotificationPolicy(
 async function assertValidTargetPost(
   db: Firestore,
   targetPostId: string | null,
+  nowMs: number = Date.now(),
 ): Promise<{ titleAr: string; titleEn: string; contentType: string } | null> {
   if (!targetPostId) return null;
   const postSnap = await db.collection('posts').doc(targetPostId).get();
@@ -102,10 +109,15 @@ async function assertValidTargetPost(
     );
   }
   const post = postSnap.data() ?? {};
+  const publishedAtMs =
+    post.publishedAt instanceof Timestamp
+      ? post.publishedAt.toMillis()
+      : null;
   if (
     post.status !== 'published' ||
     post.visibility !== 'public' ||
-    !post.publishedAt
+    publishedAtMs === null ||
+    publishedAtMs > nowMs
   ) {
     throw new HttpsError(
       'failed-precondition',
@@ -419,55 +431,95 @@ export async function dispatchNotificationService(
     );
   }
 
-  await assertValidTargetPost(db, input.targetPostId);
+  await assertValidTargetPost(db, input.targetPostId, nowMs);
 
   const topics = resolveTopicsForNotification(input.type, input.audience);
   const route = buildNotificationRoute(input.type, input.targetPostId);
   const idemHash = hashIdempotencyKey(input.idempotencyKey);
   const idemRef = db.collection('notification_idempotency').doc(idemHash);
-
-  // Check durable Firestore hourly rate limit BEFORE claiming idempotency
-  const oneHourAgo = Timestamp.fromMillis(nowMs - 60 * 60 * 1000);
-  const recentSnap = await db
-    .collection('notifications')
-    .where('dispatchedAt', '>=', oneHourAgo)
-    .get();
-  const dispatchedLastHour = recentSnap.docs.filter((d) => {
-    const s = String(d.data()?.status ?? '');
-    return s === 'queued' || s === 'accepted' || s === 'partial_failure';
-  }).length;
-  if (dispatchedLastHour >= policy.maxNotificationsPerHour) {
-    throw new HttpsError(
-      'resource-exhausted',
-      `Hourly notification limit reached (${policy.maxNotificationsPerHour}/hour).`,
-    );
-  }
+  const platformBucketRef = db.collection('notification_rate_limits').doc('platform');
+  const adminBucketRef = db
+    .collection('notification_rate_limits')
+    .doc(`admin_${actor.uid}`);
+  const platformLimit = policy.maxNotificationsPerHour;
+  const perAdminLimit = Math.min(platformLimit, NOTIFICATION_PER_ADMIN_HOURLY_CAP);
+  const windowCutoff = nowMs - RATE_LIMIT_WINDOW_MS;
 
   const notifRef = input.notificationId
     ? db.collection('notifications').doc(input.notificationId)
     : db.collection('notifications').doc();
 
-  // Atomically claim idempotency key & transition document to `queued`
+  // Atomically check idempotency, enforce dual-scope rolling 60-min rate limits
+  // (platform-wide + per-admin), and claim notification doc as `queued`.
   let duplicateNotificationId: string | null = null;
   await db.runTransaction(async (tx) => {
-    const idemSnap = await tx.get(idemRef);
+    const [idemSnap, platformBucketSnap, adminBucketSnap] = await Promise.all([
+      tx.get(idemRef),
+      tx.get(platformBucketRef),
+      tx.get(adminBucketRef),
+    ]);
+    const existingDraftSnap = input.notificationId
+      ? await tx.get(notifRef)
+      : null;
+
     if (idemSnap.exists) {
       duplicateNotificationId = String(idemSnap.data()?.notificationId ?? '');
       return;
     }
 
     if (input.notificationId) {
-      const existing = await tx.get(notifRef);
-      if (!existing.exists) {
+      if (!existingDraftSnap || !existingDraftSnap.exists) {
         throw new HttpsError('not-found', 'Notification draft not found.');
       }
-      if (existing.data()?.status !== 'draft') {
+      if (existingDraftSnap.data()?.status !== 'draft') {
         throw new HttpsError(
           'failed-precondition',
           'Only draft notifications can be dispatched directly.',
         );
       }
     }
+
+    const extractActiveTimestamps = (raw: unknown): number[] => {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter((ts): ts is number => typeof ts === 'number' && Number.isFinite(ts))
+        .filter((ts) => ts > windowCutoff);
+    };
+
+    const platformActive = extractActiveTimestamps(
+      platformBucketSnap.data()?.timestamps,
+    );
+    if (platformActive.length >= platformLimit) {
+      throw new HttpsError(
+        'resource-exhausted',
+        `Hourly platform notification limit reached (${platformLimit}/hour).`,
+      );
+    }
+
+    const adminActive = extractActiveTimestamps(
+      adminBucketSnap.data()?.timestamps,
+    );
+    if (adminActive.length >= perAdminLimit) {
+      throw new HttpsError(
+        'resource-exhausted',
+        `Hourly per-administrator notification limit reached (${perAdminLimit}/hour).`,
+      );
+    }
+
+    tx.set(platformBucketRef, {
+      schemaVersion: 1,
+      scope: 'platform',
+      timestamps: [...platformActive, nowMs],
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    tx.set(adminBucketRef, {
+      schemaVersion: 1,
+      scope: 'admin',
+      actorUid: actor.uid,
+      timestamps: [...adminActive, nowMs],
+      updatedAt: FieldValue.serverTimestamp(),
+    });
 
     tx.set(idemRef, {
       schemaVersion: 1,
@@ -586,13 +638,18 @@ export async function dispatchNotificationService(
   }
 
   if (failedTopics.length > 0) {
-    batch.set(db.collection('publishing_jobs').doc(), {
+    batch.set(db.collection('publishing_jobs').doc(`notification_dispatch_${notifRef.id}`), {
       schemaVersion: 1,
-      type: 'notification_dispatch',
-      status: 'pending',
+      jobType: 'notification_dispatch',
+      targetId: notifRef.id,
       notificationId: notifRef.id,
+      status: 'pending',
+      runAt: FieldValue.serverTimestamp(),
       failedTopics,
       attempts: 1,
+      maxAttempts: 5,
+      lastError: null,
+      idempotencyKey: `notification_dispatch:${notifRef.id}`,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     });
@@ -645,41 +702,48 @@ export async function retryNotificationDispatchService(
   }
 
   const ref = db.collection('notifications').doc(notificationId);
-  const snap = await ref.get();
-  if (!snap.exists) {
-    throw new HttpsError('not-found', 'Notification not found.');
-  }
-  const data = snap.data() ?? {};
-  const status = String(data.status ?? '');
-  if (status !== 'failed' && status !== 'partial_failure') {
-    throw new HttpsError(
-      'failed-precondition',
-      `Cannot retry notification in status '${status}'.`,
-    );
-  }
+  // Atomically claim retry slot so concurrent retries cannot double-send topics.
+  const claimed = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new HttpsError('not-found', 'Notification not found.');
+    }
+    const data = snap.data() ?? {};
+    const status = String(data.status ?? '');
+    if (status !== 'failed' && status !== 'partial_failure') {
+      throw new HttpsError(
+        'failed-precondition',
+        `Cannot retry notification in status '${status}'.`,
+      );
+    }
+    const type = String(data.type ?? 'announcement') as NotificationType;
+    if (!policy.enabledNotificationCategories.includes(type)) {
+      throw new HttpsError(
+        'failed-precondition',
+        `Notification category '${type}' is currently disabled.`,
+      );
+    }
+    const retryTopics = (
+      Array.isArray(data.failedTopics) ? data.failedTopics : []
+    ).map(String) as NotificationTopic[];
+    if (retryTopics.length === 0) {
+      throw new HttpsError(
+        'failed-precondition',
+        'No failed topics remain to retry.',
+      );
+    }
+    tx.update(ref, {
+      status: 'queued',
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    return { data, type, retryTopics };
+  });
 
-  const type = String(data.type ?? 'announcement') as NotificationType;
-  if (!policy.enabledNotificationCategories.includes(type)) {
-    throw new HttpsError(
-      'failed-precondition',
-      `Notification category '${type}' is currently disabled.`,
-    );
-  }
-
+  const { data, type, retryTopics } = claimed;
   const prevResults = (Array.isArray(data.deliveryResults)
     ? data.deliveryResults
     : []) as FcmTopicResult[];
   const acceptedBefore = prevResults.filter((r) => r.outcome === 'accepted');
-  const retryTopics = (
-    Array.isArray(data.failedTopics) ? data.failedTopics : []
-  ).map(String) as NotificationTopic[];
-
-  if (retryTopics.length === 0) {
-    throw new HttpsError(
-      'failed-precondition',
-      'No failed topics remain to retry.',
-    );
-  }
 
   const retryResults = await sendToTopics(fcm, {
     notificationId,

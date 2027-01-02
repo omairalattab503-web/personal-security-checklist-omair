@@ -1,7 +1,10 @@
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { writeActivityLog } from '../audit/log';
 import type { ContentBlock, PostContentType, AlertSeverity, PostSeo } from '../types/models';
-import { writePostVersionSnapshot } from './posts';
+import {
+  syncPublicPostProjectionInTx,
+  writePostVersionSnapshot,
+} from './posts';
 
 export interface ScheduledPublishSummary {
   checked: number;
@@ -55,13 +58,26 @@ export async function runScheduledPublishingService(
       if (schedMs > nowMs) return null;
 
       const nextVersion = Number(d.currentVersion ?? 1) + 1;
+      const effectivePublishedAt = Timestamp.fromMillis(Math.min(schedMs, nowMs));
       tx.update(postRef, {
         status: 'published',
-        publishedAt: d.scheduledAt,
+        publishedAt: effectivePublishedAt,
         scheduledAt: null,
         currentVersion: nextVersion,
         updatedAt: FieldValue.serverTimestamp(),
       });
+      syncPublicPostProjectionInTx(
+        tx,
+        db,
+        docSnap.id,
+        {
+          ...d,
+          status: 'published',
+          publishedAt: effectivePublishedAt,
+          scheduledAt: null,
+        },
+        nowMs,
+      );
       tx.set(
         postRef.collection('editorial').doc('meta'),
         {

@@ -130,7 +130,7 @@ function resolveCloudinaryRuntime(): {
 export const healthCheck = onCall({ enforceAppCheck: false }, () => ({
   ok: true,
   service: 'cyberelle-functions',
-  phase: '04-m8',
+  phase: '04-m9',
   region: 'me-central1',
   cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
   cloudinaryUploadPreset: CLOUDINARY_UPLOAD_PRESET,

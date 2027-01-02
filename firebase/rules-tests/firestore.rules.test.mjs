@@ -321,8 +321,8 @@ describe('CYBERELLE Phase 04 M2 — /users/{uid}/private/post_bookmarks', () => 
   });
 });
 
-describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => {
-  it('exposes only published+public+past posts to anon/users and allows editorial staff to read drafts', async () => {
+describe('CYBERELLE Phase 04 M2/M9 — Posts (Staff-Only), Public Posts, Categories & Tags Visibility', () => {
+  it('locks raw /posts strictly to editorial staff while exposing only published+public /public_posts to public', async () => {
     const past = Timestamp.fromMillis(Date.now() - 60_000);
 
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -331,7 +331,7 @@ describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => 
         status: 'published',
         visibility: 'public',
         publishedAt: past,
-        titleEn: 'Public Guide',
+        titleEn: 'Editorial Copy',
       });
       await setDoc(doc(db, 'posts', 'pub-internal'), {
         status: 'published',
@@ -360,6 +360,12 @@ describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => 
         visibility: 'public',
         publishedAt: past,
       });
+      await setDoc(doc(db, 'public_posts', 'pub-public'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: past,
+        titleEn: 'Public Guide',
+      });
     });
 
     await seedAdminRole('ed-1', 'editor', true);
@@ -373,12 +379,10 @@ describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => 
     const mismatchAdminDb = staffCtx('mismatch-1', 'admin', true).firestore();
     const editorDb = staffCtx('ed-1', 'editor', true).firestore();
 
-    // Public/normal users: allowed on published+public (timestamped) posts only.
-    // Backend Admin SDK keeps future-dated posts in `status: 'scheduled'` so mobile
-    // queries remain clock-skew safe without passing client timestamps into rules.
+    // Raw editorial /posts is STRICTLY hidden from anon and ordinary users (even if published!)
     for (const db of [anonDb, userDb]) {
-      await assertSucceeds(getDoc(doc(db, 'posts', 'pub-public')));
-      await assertSucceeds(getDocs(query(
+      await assertFails(getDoc(doc(db, 'posts', 'pub-public')));
+      await assertFails(getDocs(query(
         collection(db, 'posts'),
         where('status', '==', 'published'),
         where('visibility', '==', 'public'),
@@ -389,14 +393,23 @@ describe('CYBERELLE Phase 04 M2 — Posts, Categories & Tags Visibility', () => 
       await assertFails(getDoc(doc(db, 'posts', 'sched-1')));
       await assertFails(getDoc(doc(db, 'posts', 'arch-1')));
       await assertFails(getDocs(collection(db, 'posts')));
+
+      // Public reads go exclusively through /public_posts
+      await assertSucceeds(getDoc(doc(db, 'public_posts', 'pub-public')));
+      await assertSucceeds(getDocs(query(
+        collection(db, 'public_posts'),
+        where('status', '==', 'published'),
+        where('visibility', '==', 'public'),
+      )));
     }
 
-    // Unverified email, revoked admin, or mismatched role claim CANNOT read drafts
+    // Unverified email, revoked admin, or mismatched role claim CANNOT read /posts
     for (const db of [unverifiedEdDb, revokedAdminDb, mismatchAdminDb]) {
       await assertFails(getDoc(doc(db, 'posts', 'draft-1')));
+      await assertFails(getDoc(doc(db, 'posts', 'pub-public')));
     }
 
-    // Active verified editor CAN read drafts/internal/archived
+    // Active verified editor CAN read drafts/internal/archived in /posts
     await assertSucceeds(getDoc(doc(editorDb, 'posts', 'draft-1')));
     await assertSucceeds(getDoc(doc(editorDb, 'posts', 'pub-internal')));
     await assertSucceeds(getDoc(doc(editorDb, 'posts', 'arch-1')));
@@ -544,8 +557,8 @@ describe('CYBERELLE Phase 04 M5 — Post Versions & Content-Type Visibility', ()
     const adminDb = staffCtx('ad-1', 'admin', true).firestore();
     const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
 
-    // Public visibility checks for security_alert and story
-    await assertSucceeds(getDoc(doc(anonDb, 'posts', 'alert-pub')));
+    // Public visibility checks for security_alert and story on /posts (staff-only in M9)
+    await assertFails(getDoc(doc(anonDb, 'posts', 'alert-pub')));
     await assertFails(getDoc(doc(anonDb, 'posts', 'story-draft')));
 
     // Versions: strictly hidden from anon, regular users, and unverified staff
@@ -570,21 +583,48 @@ describe('CYBERELLE Phase 04 M5 — Post Versions & Content-Type Visibility', ()
   });
 });
 
-describe('CYBERELLE Phase 04 M8 — Editorial Metadata, Published Timestamp & Public Notifications', () => {
-  it('enforces publishedAt timestamp on /posts get and protects /posts/{id}/editorial/meta', async () => {
+describe('CYBERELLE Phase 04 M8/M9 — Editorial Metadata, /public_posts Scheduled Visibility & Rate-Limit Isolation', () => {
+  it('enforces publishedAt <= request.time on /public_posts get and blocks premature/malformed docs', async () => {
+    const past = Timestamp.fromMillis(Date.now() - 60_000);
+    const future = Timestamp.fromMillis(Date.now() + 60 * 60_000);
+
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'posts', 'pub-valid'), {
+      await setDoc(doc(db, 'public_posts', 'pub-valid'), {
         status: 'published',
         visibility: 'public',
-        publishedAt: Timestamp.now(),
+        publishedAt: past,
         titleEn: 'Clean Public Post',
       });
-      await setDoc(doc(db, 'posts', 'pub-no-ts'), {
+      await setDoc(doc(db, 'public_posts', 'pub-future'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: future,
+        titleEn: 'Future Scheduled Post',
+      });
+      await setDoc(doc(db, 'public_posts', 'pub-no-ts'), {
         status: 'published',
         visibility: 'public',
         publishedAt: null,
         titleEn: 'Missing Timestamp Post',
+      });
+      await setDoc(doc(db, 'public_posts', 'pub-str-ts'), {
+        status: 'published',
+        visibility: 'public',
+        publishedAt: '2026-01-01T00:00:00Z',
+        titleEn: 'String Timestamp Post',
+      });
+      await setDoc(doc(db, 'public_posts', 'pub-scheduled'), {
+        status: 'scheduled',
+        visibility: 'public',
+        publishedAt: past,
+        titleEn: 'Scheduled Status',
+      });
+      await setDoc(doc(db, 'public_posts', 'pub-internal'), {
+        status: 'published',
+        visibility: 'internal',
+        publishedAt: past,
+        titleEn: 'Internal Visibility',
       });
       await setDoc(doc(db, 'posts', 'pub-valid', 'editorial', 'meta'), {
         authorUid: 'ed-1',
@@ -592,21 +632,59 @@ describe('CYBERELLE Phase 04 M8 — Editorial Metadata, Published Timestamp & Pu
         lastReviewNote: 'Confidential reviewer feedback',
         notificationSentAt: Timestamp.now(),
       });
+      await setDoc(doc(db, 'notification_idempotency', 'hash-1'), {
+        notificationId: 'n1',
+      });
+      await setDoc(doc(db, 'notification_rate_limits', 'platform'), {
+        timestamps: [Date.now()],
+      });
     });
 
     await seedAdminRole('ed-1', 'editor', true);
     await seedAdminRole('ad-1', 'admin', true);
+    await seedAdminRole('sa-1', 'super_admin', true);
 
     const anonDb = testEnv.unauthenticatedContext().firestore();
     const userDb = testEnv.authenticatedContext('u-1', { email_verified: true }).firestore();
     const unverifiedEdDb = staffCtx('ed-1', 'editor', false).firestore();
     const editorDb = staffCtx('ed-1', 'editor', true).firestore();
     const adminDb = staffCtx('ad-1', 'admin', true).firestore();
+    const superDb = staffCtx('sa-1', 'super_admin', true).firestore();
 
-    // Public post has valid timestamp -> readable; null publishedAt -> denied on get
-    await assertSucceeds(getDoc(doc(anonDb, 'posts', 'pub-valid')));
-    await assertFails(getDoc(doc(anonDb, 'posts', 'pub-no-ts')));
-    await assertSucceeds(getDoc(doc(editorDb, 'posts', 'pub-no-ts')));
+    // Valid past public_posts -> readable on get; unfiltered list denied
+    for (const db of [anonDb, userDb]) {
+      await assertSucceeds(getDoc(doc(db, 'public_posts', 'pub-valid')));
+      await assertFails(getDocs(collection(db, 'public_posts')));
+
+      // Future-dated, null-ts, string-ts, scheduled, and internal docs MUST be denied on direct get
+      await assertFails(getDoc(doc(db, 'public_posts', 'pub-future')));
+      await assertFails(getDoc(doc(db, 'public_posts', 'pub-no-ts')));
+      await assertFails(getDoc(doc(db, 'public_posts', 'pub-str-ts')));
+      await assertFails(getDoc(doc(db, 'public_posts', 'pub-scheduled')));
+      await assertFails(getDoc(doc(db, 'public_posts', 'pub-internal')));
+    }
+
+    // Filtered public list works for legitimate mobile queries
+    await assertSucceeds(getDocs(query(
+      collection(anonDb, 'public_posts'),
+      where('status', '==', 'published'),
+      where('visibility', '==', 'public'),
+    )));
+
+    // Staff can inspect future/malformed projection entries for debugging, zero client writes
+    await assertSucceeds(getDoc(doc(editorDb, 'public_posts', 'pub-future')));
+    await assertFails(setDoc(doc(superDb, 'public_posts', 'forged'), { status: 'published', visibility: 'public', publishedAt: past }));
+    await assertFails(updateDoc(doc(superDb, 'public_posts', 'pub-valid'), { titleEn: 'Hijack' }));
+    await assertFails(deleteDoc(doc(superDb, 'public_posts', 'pub-valid')));
+
+    // Internal notification idempotency & rate-limit buckets strictly denied to ALL clients
+    for (const db of [anonDb, userDb, adminDb, superDb]) {
+      await assertFails(getDoc(doc(db, 'notification_idempotency', 'hash-1')));
+      await assertFails(setDoc(doc(db, 'notification_idempotency', 'hash-2'), { x: 1 }));
+      await assertFails(getDoc(doc(db, 'notification_rate_limits', 'platform')));
+      await assertFails(setDoc(doc(db, 'notification_rate_limits', 'platform'), { timestamps: [] }));
+      await assertFails(deleteDoc(doc(db, 'notification_rate_limits', 'platform')));
+    }
 
     // Confidential editorial metadata: strictly staff-only, zero client writes
     await assertFails(getDoc(doc(anonDb, 'posts', 'pub-valid', 'editorial', 'meta')));

@@ -1,4 +1,10 @@
-import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  Timestamp,
+  type Firestore,
+  type Transaction,
+  type WriteBatch,
+} from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { writeActivityLog } from '../audit/log';
 import type { VerifiedStaffActor } from '../auth/rbac';
@@ -37,6 +43,97 @@ import { assertValidTransition, canDeletePost } from './transitions';
 
 function versionDocId(versionNumber: number): string {
   return `v${String(versionNumber).padStart(4, '0')}`;
+}
+
+/**
+ * Builds the strictly sanitized public projection stored at `/public_posts/{postId}`.
+ * Never includes editorial/internal metadata (`authorUid`, `updatedByUid`,
+ * `lastReviewNote`, `notificationSentAt`, `scheduledAt`, or `currentVersion`).
+ */
+export function buildPublicPostProjection(
+  data: Record<string, unknown>,
+  publishedAtTs: Timestamp,
+): Record<string, unknown> {
+  if (data.status !== 'published' || data.visibility !== 'public') {
+    throw new Error('Only published public posts may enter /public_posts.');
+  }
+  return {
+    schemaVersion: 1,
+    slug: String(data.slug ?? ''),
+    contentType: (data.contentType as PostContentType) ?? 'article',
+    alertSeverity: (data.alertSeverity as AlertSeverity | null) ?? null,
+    titleAr: String(data.titleAr ?? ''),
+    titleEn: String(data.titleEn ?? ''),
+    summaryAr: String(data.summaryAr ?? ''),
+    summaryEn: String(data.summaryEn ?? ''),
+    blocksAr: Array.isArray(data.blocksAr) ? data.blocksAr : [],
+    blocksEn: Array.isArray(data.blocksEn) ? data.blocksEn : [],
+    markdownAr: String(data.markdownAr ?? ''),
+    markdownEn: String(data.markdownEn ?? ''),
+    coverMediaId: typeof data.coverMediaId === 'string' ? data.coverMediaId : null,
+    coverUrls: data.coverUrls ?? null,
+    galleryMediaIds: Array.isArray(data.galleryMediaIds)
+      ? data.galleryMediaIds.map(String)
+      : [],
+    galleryItems: Array.isArray(data.galleryItems) ? data.galleryItems : [],
+    videoMediaId: typeof data.videoMediaId === 'string' ? data.videoMediaId : null,
+    videoDelivery: data.videoDelivery ?? null,
+    categoryId: String(data.categoryId ?? ''),
+    tagIds: Array.isArray(data.tagIds) ? data.tagIds.map(String) : [],
+    authorDisplayName: String(data.authorDisplayName ?? 'CYBERELLE Editorial'),
+    status: 'published',
+    visibility: 'public',
+    featured: data.featured === true,
+    readingTimeMin: Number(data.readingTimeMin ?? 1),
+    seo: data.seo ?? {},
+    publishedAt: publishedAtTs,
+    updatedAt: FieldValue.serverTimestamp(),
+  };
+}
+
+function resolveEligiblePublishedAt(
+  postData: Record<string, unknown>,
+  nowMs: number,
+): Timestamp | null {
+  if (postData.status !== 'published' || postData.visibility !== 'public') {
+    return null;
+  }
+  const raw = postData.publishedAt;
+  if (!(raw instanceof Timestamp)) return null;
+  if (raw.toMillis() > nowMs) return null;
+  return raw;
+}
+
+export function syncPublicPostProjectionInTx(
+  tx: Transaction,
+  db: Firestore,
+  postId: string,
+  postData: Record<string, unknown>,
+  nowMs: number,
+): void {
+  const pubRef = db.collection('public_posts').doc(postId);
+  const eligibleTs = resolveEligiblePublishedAt(postData, nowMs);
+  if (eligibleTs) {
+    tx.set(pubRef, buildPublicPostProjection(postData, eligibleTs));
+  } else {
+    tx.delete(pubRef);
+  }
+}
+
+export function syncPublicPostProjectionInBatch(
+  batch: WriteBatch,
+  db: Firestore,
+  postId: string,
+  postData: Record<string, unknown>,
+  nowMs: number,
+): void {
+  const pubRef = db.collection('public_posts').doc(postId);
+  const eligibleTs = resolveEligiblePublishedAt(postData, nowMs);
+  if (eligibleTs) {
+    batch.set(pubRef, buildPublicPostProjection(postData, eligibleTs));
+  } else {
+    batch.delete(pubRef);
+  }
 }
 
 interface VerifiedMediaDoc {
@@ -1023,6 +1120,13 @@ export async function updatePostService(
     },
     { merge: true },
   );
+  syncPublicPostProjectionInBatch(
+    editBatch,
+    db,
+    postId,
+    { ...prev, ...nextFields, status: currentStatus },
+    nowMs,
+  );
   await editBatch.commit();
 
   const prevMediaIds = collectMediaIdsFromRawPost(prev);
@@ -1183,6 +1287,13 @@ export async function transitionPostStatusService(
     await db.runTransaction(async (tx) => {
       tx.update(postRef, patch);
       tx.set(editorialMetaRef, editorialPatch, { merge: true });
+      syncPublicPostProjectionInTx(
+        tx,
+        db,
+        postId,
+        { ...prev, ...patch },
+        nowMs,
+      );
       tx.set(jobRef, {
         schemaVersion: 1,
         jobType: 'scheduled_publish',
@@ -1200,12 +1311,19 @@ export async function transitionPostStatusService(
   } else {
     patch.scheduledAt = null;
     if (targetStatus === 'published') {
-      patch.publishedAt = FieldValue.serverTimestamp();
+      patch.publishedAt = Timestamp.fromMillis(nowMs);
     }
     await db.runTransaction(async (tx) => {
       const jobSnap = await tx.get(jobRef);
       tx.update(postRef, patch);
       tx.set(editorialMetaRef, editorialPatch, { merge: true });
+      syncPublicPostProjectionInTx(
+        tx,
+        db,
+        postId,
+        { ...prev, ...patch },
+        nowMs,
+      );
       if (jobSnap.exists && jobSnap.data()?.status === 'pending') {
         tx.update(jobRef, {
           status: 'cancelled',
@@ -1254,6 +1372,7 @@ export async function restorePostVersionService(
   db: Firestore,
   actor: VerifiedStaffActor,
   rawInput: unknown,
+  nowMs: number = Date.now(),
 ) {
   const parsed = postVersionRestoreSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -1365,6 +1484,13 @@ export async function restorePostVersionService(
     },
     { merge: true },
   );
+  syncPublicPostProjectionInBatch(
+    restoreBatch,
+    db,
+    postId,
+    { ...prev, ...restoredFields, status: currentStatus },
+    nowMs,
+  );
   await restoreBatch.commit();
 
   const prevMediaIds = collectMediaIdsFromRawPost(prev);
@@ -1452,6 +1578,7 @@ export async function deletePostService(
     batch.delete(vDoc.ref);
   }
   batch.delete(postRef.collection('editorial').doc('meta'));
+  batch.delete(db.collection('public_posts').doc(postId));
   const jobRef = db.collection('publishing_jobs').doc(`scheduled_publish_${postId}`);
   const jobSnap = await jobRef.get();
   if (jobSnap.exists) {

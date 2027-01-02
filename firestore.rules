@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// CYBERELLE — Cloud Firestore Security Rules (Phase 02 + Phase 04 M2/M8)
+// CYBERELLE — Cloud Firestore Security Rules (Phase 02 + Phase 04 M2/M8/M9)
 // Plan: Phase 02 (client-owned private sync) + Phase 04 (backend-managed CMS)
 // ===============================================================
 //
@@ -66,16 +66,22 @@ rules_version = '2';
 //      - postIds: list (size <= 300)
 //      - updatedAt: timestamp (must equal request.time on create and update)
 //
-// B. Phase 04 M2/M8 — Dual-Layer RBAC & Backend-Managed Collections
+// B. Phase 04 M2/M8/M9 — Dual-Layer RBAC & Backend-Managed Collections
 //    All client writes are denied; mutations occur exclusively via Admin SDK.
 //    RBAC requires verified email + matching custom claim `cyberelleRole` +
 //    live active `/admin_roles/{uid}` document.
-//    - /posts/{postId}: public get only when published, public visibility, and
-//      publishedAt is timestamp; public list when published and public
-//      visibility (Firestore's static query analyzer cannot prove
-//      `publishedAt is timestamp` on list queries; all writes are Admin SDK
-//      backend-only and published posts always carry a timestamp publishedAt);
-//      full read for editorial staff.
+//    - /posts/{postId}: internal editorial records; strictly editorial
+//      staff-only (get, list); all client writes denied (M9).
+//    - /public_posts/{postId}: dedicated, backend-projected, sanitized public
+//      post collection containing only documents atomically projected by Admin
+//      SDK transactions when status == 'published' && visibility == 'public' &&
+//      publishedAt <= nowMs (never draft/scheduled/archived/future posts or
+//      editorial metadata). Public get requires status == 'published',
+//      visibility == 'public', publishedAt is timestamp, and
+//      publishedAt <= request.time; public list requires status == 'published'
+//      && visibility == 'public' (Firestore's static query analyzer rejects
+//      `is timestamp` on list queries); full read for editorial staff; all
+//      client writes denied (M9).
 //    - /posts/{postId}/versions/{versionId}: read for editorial staff only;
 //      all client writes denied (Admin SDK backend-only).
 //    - /posts/{postId}/editorial/{metaDoc}: confidential editorial metadata
@@ -89,6 +95,10 @@ rules_version = '2';
 //    - /public_notifications/{notificationId}: backend-managed non-PII public
 //      notification inbox; public read when published == true; all client writes
 //      denied (M8).
+//    - /notification_idempotency/{keyHash}: internal idempotency store;
+//      explicitly denied to all clients (M9).
+//    - /notification_rate_limits/{bucketId}: internal rate-limit buckets;
+//      explicitly denied to all clients (M9).
 //    - /admin_roles/{uid}: get for owner or super_admin; list for super_admin only.
 //    - /admin_activity_logs/{logId}: read for admin/super_admin, or editorial staff
 //      for their own actorUid entries.
@@ -455,20 +465,10 @@ service cloud.firestore {
     // Phase 04 M2 — Backend-Managed Collections (Admin SDK Writes Only)
     // ---------------------------------------------------------------
 
-    // All /posts writes are Admin SDK backend-only; future-dated posts strictly
-    // hold status == 'scheduled', and published posts always carry publishedAt.
-    // Note: `publishedAt is timestamp` is enforced on `get`, while `list` checks
-    // `status` and `visibility` because Firestore's static query analyzer
-    // rejects `is timestamp` on list queries (even with orderBy/range filters).
+    // Internal editorial records: strictly editorial staff-only (M9).
+    // All mutations occur exclusively via Admin SDK backend transactions.
     match /posts/{postId} {
-      allow get: if (resource.data.status == 'published' &&
-                     resource.data.visibility == 'public' &&
-                     ('publishedAt' in resource.data) &&
-                     resource.data.publishedAt is timestamp) ||
-                    isEditorialStaff();
-      allow list: if (resource.data.status == 'published' &&
-                      resource.data.visibility == 'public') ||
-                     isEditorialStaff();
+      allow get, list: if isEditorialStaff();
       allow create, update, delete: if false;
 
       match /versions/{versionId} {
@@ -480,6 +480,28 @@ service cloud.firestore {
         allow get, list: if isEditorialStaff();
         allow create, update, delete: if false;
       }
+    }
+
+    // Dedicated, backend-projected, sanitized public post collection (M9).
+    // `/public_posts/{postId}` documents are exclusively projected atomically
+    // by Admin SDK transactions only when `status == 'published' &&
+    // visibility == 'public' && publishedAt <= nowMs` (never containing draft,
+    // scheduled, archived, or future-dated posts, or editorial metadata).
+    // Note: `publishedAt is timestamp && publishedAt <= request.time` is
+    // enforced on `get`, while `list` enforces `status == 'published' &&
+    // visibility == 'public'` because Firestore's static query analyzer
+    // rejects `is timestamp` on `list` queries.
+    match /public_posts/{postId} {
+      allow get: if (resource.data.status == 'published' &&
+                     resource.data.visibility == 'public' &&
+                     ('publishedAt' in resource.data) &&
+                     resource.data.publishedAt is timestamp &&
+                     resource.data.publishedAt <= request.time) ||
+                    isEditorialStaff();
+      allow list: if (resource.data.status == 'published' &&
+                      resource.data.visibility == 'public') ||
+                     isEditorialStaff();
+      allow create, update, delete: if false;
     }
 
     match /categories/{categoryId} {
@@ -509,6 +531,14 @@ service cloud.firestore {
     match /public_notifications/{notificationId} {
       allow get, list: if resource.data.published == true;
       allow create, update, delete: if false;
+    }
+
+    match /notification_idempotency/{keyHash} {
+      allow read, write: if false;
+    }
+
+    match /notification_rate_limits/{bucketId} {
+      allow read, write: if false;
     }
 
     match /admin_roles/{uid} {

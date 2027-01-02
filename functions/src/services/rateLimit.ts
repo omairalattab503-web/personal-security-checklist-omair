@@ -3,9 +3,22 @@ export interface RateLimitRule {
   maxRequests: number;
 }
 
+/**
+ * Reconciled Phase 04 M1 + M8 notification rate-limit policy.
+ * Enforced atomically inside Firestore transactions in `notifications/service.ts`
+ * using rolling 60-minute buckets at `/notification_rate_limits/platform` and
+ * `/notification_rate_limits/admin_<uid>`.
+ */
+export const NOTIFICATION_DEFAULT_PLATFORM_HOURLY_LIMIT = 5;
+export const NOTIFICATION_HARD_PLATFORM_HOURLY_CAP = 20;
+export const NOTIFICATION_PER_ADMIN_HOURLY_CAP = 5;
+
 export const RATE_LIMIT_RULES = {
   createUploadTicket: { windowMs: 60 * 60 * 1000, maxRequests: 20 },
-  sendNotification: { windowMs: 60 * 60 * 1000, maxRequests: 5 },
+  sendNotification: {
+    windowMs: 60 * 60 * 1000,
+    maxRequests: NOTIFICATION_PER_ADMIN_HOURLY_CAP,
+  },
   adminWrite: { windowMs: 60 * 1000, maxRequests: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 

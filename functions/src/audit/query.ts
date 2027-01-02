@@ -19,6 +19,7 @@ export function deriveAuditSeverity(action: string): AuditSeverity {
   if (
     a.includes('retry') ||
     a.includes('settings.update') ||
+    a.includes('role.assign') ||
     a.includes('role.set') ||
     a.includes('cleanup') ||
     a.includes('restore')

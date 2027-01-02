@@ -8,6 +8,12 @@ import {
   resolveTopicsForNotification,
 } from '../src/notifications/service';
 import {
+  NOTIFICATION_DEFAULT_PLATFORM_HOURLY_LIMIT,
+  NOTIFICATION_HARD_PLATFORM_HOURLY_CAP,
+  NOTIFICATION_PER_ADMIN_HOURLY_CAP,
+  RATE_LIMIT_RULES,
+} from '../src/services/rateLimit';
+import {
   dispatchNotificationSchema,
   platformSettingsUpdateSchema,
   saveNotificationDraftSchema,
@@ -153,12 +159,23 @@ describe('Phase 04 M8 — Unit Tests (Topics, Routes, Schemas, Expiring URLs & S
     assert.equal(url.includes(secret), false);
   });
 
-  it('derives audit severities deterministically', () => {
+  it('derives audit severities deterministically (including role.assign as warning)', () => {
     assert.equal(deriveAuditSeverity('role.revoke'), 'critical');
     assert.equal(deriveAuditSeverity('media.delete'), 'critical');
     assert.equal(deriveAuditSeverity('media.upload_rejected'), 'critical');
+    assert.equal(deriveAuditSeverity('role.assign'), 'warning');
     assert.equal(deriveAuditSeverity('settings.update'), 'warning');
     assert.equal(deriveAuditSeverity('notifications.retry'), 'warning');
     assert.equal(deriveAuditSeverity('post.publish'), 'info');
+  });
+
+  it('reconciles M1 and M8 notification rate-limit constants', () => {
+    assert.equal(NOTIFICATION_DEFAULT_PLATFORM_HOURLY_LIMIT, 5);
+    assert.equal(NOTIFICATION_PER_ADMIN_HOURLY_CAP, 5);
+    assert.equal(NOTIFICATION_HARD_PLATFORM_HOURLY_CAP, 20);
+    assert.equal(
+      RATE_LIMIT_RULES.sendNotification.maxRequests,
+      NOTIFICATION_PER_ADMIN_HOURLY_CAP,
+    );
   });
 });
